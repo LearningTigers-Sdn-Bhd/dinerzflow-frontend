@@ -1,0 +1,22 @@
+import { Building2, LayoutDashboard } from "lucide-react";
+import type { NavMainItem } from "./nav-main";
+
+export type AppRole = "member" | "super_admin" | "admin" | "organizer";
+
+export type NavMainItemWithRoles = NavMainItem & {
+	roles?: AppRole[];
+};
+
+export const navMainItems: NavMainItemWithRoles[] = [
+	{
+		title: "Dashboard",
+		url: "/dashboard",
+		icon: LayoutDashboard,
+	},
+	{
+		title: "Premises",
+		url: "/premises",
+		icon: Building2,
+		roles: ["super_admin", "admin", "organizer", "member"],
+	},
+];

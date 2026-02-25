@@ -1,0 +1,79 @@
+import type { Row, Table } from "@tanstack/react-table";
+import { createContext, useContext } from "react";
+
+export interface DataTableBulkActionContext<TData> {
+	table: Table<TData>;
+	selectedRows: Row<TData>[];
+	selectedItems: TData[];
+	selectedIds: string[];
+}
+
+export interface DataTableBulkAction<TData = unknown> {
+	id: string;
+	label: string;
+	variant?: "default" | "outline" | "destructive" | "secondary" | "ghost";
+	className?: string;
+	onClick(context: DataTableBulkActionContext<TData>): void | Promise<void>;
+	when?(context: DataTableBulkActionContext<TData>): boolean;
+}
+
+export interface DataTableConfig<TData = unknown> {
+	search?: {
+		columnId: string;
+		placeholder?: string;
+	};
+	filters?: {
+		columnId: string;
+		title: string;
+		variant?: "single" | "multiple";
+		options: {
+			label: string;
+			value: string;
+			icon?: React.ComponentType<{ className?: string }>;
+		}[];
+	}[];
+	sorts?: {
+		columnId: string;
+		label: string;
+	}[];
+	skeleton?: {
+		rows?: number;
+		columns?: number;
+		cards?: number;
+		searchWidth?: string;
+		filterCount?: number;
+	};
+	empty?: {
+		title: string;
+		description?: string;
+		action?: {
+			label: string;
+			onClick: () => void;
+		};
+	};
+	bulkActions?: DataTableBulkAction<TData>[];
+	isFiltered?: (table: Table<TData>) => boolean;
+	onRowClick?: (row: TData) => void;
+}
+
+interface DataTableContextValue<TData> {
+	table: Table<TData>;
+	config?: DataTableConfig<TData>;
+	entityName?: string;
+}
+
+const DataTableContext = createContext<
+	DataTableContextValue<unknown> | undefined
+>(undefined);
+
+export function useDataTableContext<TData>() {
+	const context = useContext(DataTableContext);
+	if (!context) {
+		throw new Error(
+			"useDataTableContext must be used within a DataTableProvider",
+		);
+	}
+	return context as DataTableContextValue<TData>;
+}
+
+export { DataTableContext };

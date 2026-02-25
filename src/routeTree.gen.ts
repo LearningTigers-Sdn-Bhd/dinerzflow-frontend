@@ -9,38 +9,221 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
+import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
+import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
+import { Route as AuthenticatedPremisesRouteRouteImport } from './routes/_authenticated/premises/route'
+import { Route as AuthenticatedPremisesIndexRouteImport } from './routes/_authenticated/premises/index'
+import { Route as AuthenticatedSettingsUserSessionsRouteImport } from './routes/_authenticated/settings/user-sessions'
+import { Route as AuthenticatedSettingsProfileRouteImport } from './routes/_authenticated/settings/profile'
+import { Route as AuthenticatedSettingsPreferencesRouteImport } from './routes/_authenticated/settings/preferences'
+import { Route as AuthenticatedPremisesPublicIdRouteRouteImport } from './routes/_authenticated/premises/$publicId/route'
+import { Route as AuthenticatedPremisesPublicIdIndexRouteImport } from './routes/_authenticated/premises/$publicId/index'
+import { Route as AuthenticatedPremisesPublicIdTeamRouteImport } from './routes/_authenticated/premises/$publicId/team'
 
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRouteRoute = AuthRouteRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthSignUpRoute = AuthSignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthSignInRoute = AuthSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthenticatedSettingsRouteRoute =
+  AuthenticatedSettingsRouteRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPremisesRouteRoute =
+  AuthenticatedPremisesRouteRouteImport.update({
+    id: '/premises',
+    path: '/premises',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPremisesIndexRoute =
+  AuthenticatedPremisesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedPremisesRouteRoute,
+  } as any)
+const AuthenticatedSettingsUserSessionsRoute =
+  AuthenticatedSettingsUserSessionsRouteImport.update({
+    id: '/user-sessions',
+    path: '/user-sessions',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
+const AuthenticatedSettingsProfileRoute =
+  AuthenticatedSettingsProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
+const AuthenticatedSettingsPreferencesRoute =
+  AuthenticatedSettingsPreferencesRouteImport.update({
+    id: '/preferences',
+    path: '/preferences',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
+const AuthenticatedPremisesPublicIdRouteRoute =
+  AuthenticatedPremisesPublicIdRouteRouteImport.update({
+    id: '/$publicId',
+    path: '/$publicId',
+    getParentRoute: () => AuthenticatedPremisesRouteRoute,
+  } as any)
+const AuthenticatedPremisesPublicIdIndexRoute =
+  AuthenticatedPremisesPublicIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedPremisesPublicIdRouteRoute,
+  } as any)
+const AuthenticatedPremisesPublicIdTeamRoute =
+  AuthenticatedPremisesPublicIdTeamRouteImport.update({
+    id: '/team',
+    path: '/team',
+    getParentRoute: () => AuthenticatedPremisesPublicIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/premises': typeof AuthenticatedPremisesRouteRouteWithChildren
+  '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
+  '/sign-in': typeof AuthSignInRoute
+  '/sign-up': typeof AuthSignUpRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/premises/$publicId': typeof AuthenticatedPremisesPublicIdRouteRouteWithChildren
+  '/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
+  '/settings/profile': typeof AuthenticatedSettingsProfileRoute
+  '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
+  '/premises/': typeof AuthenticatedPremisesIndexRoute
+  '/premises/$publicId/team': typeof AuthenticatedPremisesPublicIdTeamRoute
+  '/premises/$publicId/': typeof AuthenticatedPremisesPublicIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
+  '/sign-in': typeof AuthSignInRoute
+  '/sign-up': typeof AuthSignUpRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
+  '/settings/profile': typeof AuthenticatedSettingsProfileRoute
+  '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
+  '/premises': typeof AuthenticatedPremisesIndexRoute
+  '/premises/$publicId/team': typeof AuthenticatedPremisesPublicIdTeamRoute
+  '/premises/$publicId': typeof AuthenticatedPremisesPublicIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_auth': typeof AuthRouteRouteWithChildren
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_authenticated/premises': typeof AuthenticatedPremisesRouteRouteWithChildren
+  '/_authenticated/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
+  '/_auth/sign-in': typeof AuthSignInRoute
+  '/_auth/sign-up': typeof AuthSignUpRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/premises/$publicId': typeof AuthenticatedPremisesPublicIdRouteRouteWithChildren
+  '/_authenticated/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
+  '/_authenticated/settings/profile': typeof AuthenticatedSettingsProfileRoute
+  '/_authenticated/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
+  '/_authenticated/premises/': typeof AuthenticatedPremisesIndexRoute
+  '/_authenticated/premises/$publicId/team': typeof AuthenticatedPremisesPublicIdTeamRoute
+  '/_authenticated/premises/$publicId/': typeof AuthenticatedPremisesPublicIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/premises'
+    | '/settings'
+    | '/sign-in'
+    | '/sign-up'
+    | '/dashboard'
+    | '/premises/$publicId'
+    | '/settings/preferences'
+    | '/settings/profile'
+    | '/settings/user-sessions'
+    | '/premises/'
+    | '/premises/$publicId/team'
+    | '/premises/$publicId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/settings'
+    | '/sign-in'
+    | '/sign-up'
+    | '/dashboard'
+    | '/settings/preferences'
+    | '/settings/profile'
+    | '/settings/user-sessions'
+    | '/premises'
+    | '/premises/$publicId/team'
+    | '/premises/$publicId'
+  id:
+    | '__root__'
+    | '/'
+    | '/_auth'
+    | '/_authenticated'
+    | '/_authenticated/premises'
+    | '/_authenticated/settings'
+    | '/_auth/sign-in'
+    | '/_auth/sign-up'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/premises/$publicId'
+    | '/_authenticated/settings/preferences'
+    | '/_authenticated/settings/profile'
+    | '/_authenticated/settings/user-sessions'
+    | '/_authenticated/premises/'
+    | '/_authenticated/premises/$publicId/team'
+    | '/_authenticated/premises/$publicId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +231,181 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_auth/sign-up': {
+      id: '/_auth/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof AuthSignUpRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/sign-in': {
+      id: '/_auth/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof AuthSignInRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/premises': {
+      id: '/_authenticated/premises'
+      path: '/premises'
+      fullPath: '/premises'
+      preLoaderRoute: typeof AuthenticatedPremisesRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/premises/': {
+      id: '/_authenticated/premises/'
+      path: '/'
+      fullPath: '/premises/'
+      preLoaderRoute: typeof AuthenticatedPremisesIndexRouteImport
+      parentRoute: typeof AuthenticatedPremisesRouteRoute
+    }
+    '/_authenticated/settings/user-sessions': {
+      id: '/_authenticated/settings/user-sessions'
+      path: '/user-sessions'
+      fullPath: '/settings/user-sessions'
+      preLoaderRoute: typeof AuthenticatedSettingsUserSessionsRouteImport
+      parentRoute: typeof AuthenticatedSettingsRouteRoute
+    }
+    '/_authenticated/settings/profile': {
+      id: '/_authenticated/settings/profile'
+      path: '/profile'
+      fullPath: '/settings/profile'
+      preLoaderRoute: typeof AuthenticatedSettingsProfileRouteImport
+      parentRoute: typeof AuthenticatedSettingsRouteRoute
+    }
+    '/_authenticated/settings/preferences': {
+      id: '/_authenticated/settings/preferences'
+      path: '/preferences'
+      fullPath: '/settings/preferences'
+      preLoaderRoute: typeof AuthenticatedSettingsPreferencesRouteImport
+      parentRoute: typeof AuthenticatedSettingsRouteRoute
+    }
+    '/_authenticated/premises/$publicId': {
+      id: '/_authenticated/premises/$publicId'
+      path: '/$publicId'
+      fullPath: '/premises/$publicId'
+      preLoaderRoute: typeof AuthenticatedPremisesPublicIdRouteRouteImport
+      parentRoute: typeof AuthenticatedPremisesRouteRoute
+    }
+    '/_authenticated/premises/$publicId/': {
+      id: '/_authenticated/premises/$publicId/'
+      path: '/'
+      fullPath: '/premises/$publicId/'
+      preLoaderRoute: typeof AuthenticatedPremisesPublicIdIndexRouteImport
+      parentRoute: typeof AuthenticatedPremisesPublicIdRouteRoute
+    }
+    '/_authenticated/premises/$publicId/team': {
+      id: '/_authenticated/premises/$publicId/team'
+      path: '/team'
+      fullPath: '/premises/$publicId/team'
+      preLoaderRoute: typeof AuthenticatedPremisesPublicIdTeamRouteImport
+      parentRoute: typeof AuthenticatedPremisesPublicIdRouteRoute
+    }
   }
 }
 
+interface AuthRouteRouteChildren {
+  AuthSignInRoute: typeof AuthSignInRoute
+  AuthSignUpRoute: typeof AuthSignUpRoute
+}
+
+const AuthRouteRouteChildren: AuthRouteRouteChildren = {
+  AuthSignInRoute: AuthSignInRoute,
+  AuthSignUpRoute: AuthSignUpRoute,
+}
+
+const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
+  AuthRouteRouteChildren,
+)
+
+interface AuthenticatedPremisesPublicIdRouteRouteChildren {
+  AuthenticatedPremisesPublicIdTeamRoute: typeof AuthenticatedPremisesPublicIdTeamRoute
+  AuthenticatedPremisesPublicIdIndexRoute: typeof AuthenticatedPremisesPublicIdIndexRoute
+}
+
+const AuthenticatedPremisesPublicIdRouteRouteChildren: AuthenticatedPremisesPublicIdRouteRouteChildren =
+  {
+    AuthenticatedPremisesPublicIdTeamRoute:
+      AuthenticatedPremisesPublicIdTeamRoute,
+    AuthenticatedPremisesPublicIdIndexRoute:
+      AuthenticatedPremisesPublicIdIndexRoute,
+  }
+
+const AuthenticatedPremisesPublicIdRouteRouteWithChildren =
+  AuthenticatedPremisesPublicIdRouteRoute._addFileChildren(
+    AuthenticatedPremisesPublicIdRouteRouteChildren,
+  )
+
+interface AuthenticatedPremisesRouteRouteChildren {
+  AuthenticatedPremisesPublicIdRouteRoute: typeof AuthenticatedPremisesPublicIdRouteRouteWithChildren
+  AuthenticatedPremisesIndexRoute: typeof AuthenticatedPremisesIndexRoute
+}
+
+const AuthenticatedPremisesRouteRouteChildren: AuthenticatedPremisesRouteRouteChildren =
+  {
+    AuthenticatedPremisesPublicIdRouteRoute:
+      AuthenticatedPremisesPublicIdRouteRouteWithChildren,
+    AuthenticatedPremisesIndexRoute: AuthenticatedPremisesIndexRoute,
+  }
+
+const AuthenticatedPremisesRouteRouteWithChildren =
+  AuthenticatedPremisesRouteRoute._addFileChildren(
+    AuthenticatedPremisesRouteRouteChildren,
+  )
+
+interface AuthenticatedSettingsRouteRouteChildren {
+  AuthenticatedSettingsPreferencesRoute: typeof AuthenticatedSettingsPreferencesRoute
+  AuthenticatedSettingsProfileRoute: typeof AuthenticatedSettingsProfileRoute
+  AuthenticatedSettingsUserSessionsRoute: typeof AuthenticatedSettingsUserSessionsRoute
+}
+
+const AuthenticatedSettingsRouteRouteChildren: AuthenticatedSettingsRouteRouteChildren =
+  {
+    AuthenticatedSettingsPreferencesRoute:
+      AuthenticatedSettingsPreferencesRoute,
+    AuthenticatedSettingsProfileRoute: AuthenticatedSettingsProfileRoute,
+    AuthenticatedSettingsUserSessionsRoute:
+      AuthenticatedSettingsUserSessionsRoute,
+  }
+
+const AuthenticatedSettingsRouteRouteWithChildren =
+  AuthenticatedSettingsRouteRoute._addFileChildren(
+    AuthenticatedSettingsRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedPremisesRouteRoute: typeof AuthenticatedPremisesRouteRouteWithChildren
+  AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedPremisesRouteRoute: AuthenticatedPremisesRouteRouteWithChildren,
+  AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRouteRoute: AuthRouteRouteWithChildren,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
