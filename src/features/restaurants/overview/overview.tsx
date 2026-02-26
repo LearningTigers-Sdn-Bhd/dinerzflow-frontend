@@ -2,12 +2,14 @@ import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import type { Restaurant } from "@/server/api/restaurants/schema";
+import { useOverviewContext } from "./overview-context";
 
 export function OverviewDetails({ restaurant }: { restaurant: Restaurant }) {
 	const isArchived = restaurant.deleted_at !== null;
-	const { canEditRestaurant } = useRestaurantPermissions(restaurant);
+	const {
+		permissions: { canEditRestaurant },
+	} = useOverviewContext();
 
 	return (
 		<div className="grid gap-4 md:grid-cols-2">

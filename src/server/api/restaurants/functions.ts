@@ -119,3 +119,42 @@ export const forceDeleteRestaurantFn = createServerFn({ method: "POST" })
 			})
 			.json();
 	});
+
+export const bulkArchiveRestaurantsFn = createServerFn({ method: "POST" })
+	.inputValidator((ids: string[]) => ids)
+	.handler(
+		async ({ data: ids }): Promise<{ success: boolean; message: string }> => {
+			return ky
+				.post(`${getApiBaseUrl()}/api/v1/restaurants/bulk_archive`, {
+					headers: getAuthJsonHeaders(),
+					json: { ids },
+				})
+				.json();
+		},
+	);
+
+export const bulkRestoreRestaurantsFn = createServerFn({ method: "POST" })
+	.inputValidator((ids: string[]) => ids)
+	.handler(
+		async ({ data: ids }): Promise<{ success: boolean; message: string }> => {
+			return ky
+				.post(`${getApiBaseUrl()}/api/v1/restaurants/bulk_restore`, {
+					headers: getAuthJsonHeaders(),
+					json: { ids },
+				})
+				.json();
+		},
+	);
+
+export const bulkForceDeleteRestaurantsFn = createServerFn({ method: "POST" })
+	.inputValidator((ids: string[]) => ids)
+	.handler(
+		async ({ data: ids }): Promise<{ success: boolean; message: string }> => {
+			return ky
+				.delete(`${getApiBaseUrl()}/api/v1/restaurants/bulk_force_delete`, {
+					headers: getAuthJsonHeaders(),
+					json: { ids },
+				})
+				.json();
+		},
+	);

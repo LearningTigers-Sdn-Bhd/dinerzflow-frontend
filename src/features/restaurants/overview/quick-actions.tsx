@@ -2,11 +2,11 @@ import { Archive, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Restaurant } from "@/server/api/restaurants/schema";
-import { useRestaurantsMutations } from "../entry/hooks/use-mutations";
+import { useOverviewContext } from "./overview-context";
 
 export function QuickActions({ restaurant }: { restaurant: Restaurant }) {
 	const { openArchiveConfirm, openRestoreConfirm, openForceDeleteConfirm } =
-		useRestaurantsMutations();
+		useOverviewContext();
 	const isArchived = restaurant.deleted_at !== null;
 
 	return (

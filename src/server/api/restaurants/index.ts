@@ -1,0 +1,191 @@
+import { queryCollectionOptions } from "@tanstack/query-db-collection";
+import { createCollection } from "@tanstack/react-db";
+import { queryOptions } from "@tanstack/react-query";
+import { getContext } from "@/components/provider/root-provider";
+import type { PaginationMeta } from "@/server/lib/types";
+import {
+	archiveRestaurantFn,
+	bulkArchiveRestaurantsFn,
+	bulkForceDeleteRestaurantsFn,
+	bulkRestoreRestaurantsFn,
+	createRestaurantFn,
+	forceDeleteRestaurantFn,
+	getRestaurantFn,
+	getRestaurantsFn,
+	restoreRestaurantFn,
+	updateRestaurantFn,
+} from "./functions";
+import type {
+	Restaurant,
+	RestaurantFormOutput,
+	RestaurantSearch,
+} from "./schema";
+
+export const restaurantsKeys = {
+	all: ["restaurants"] as const,
+	lists: () => ["restaurants", "list"] as const,
+	list: (search: RestaurantSearch) => ["restaurants", "list", search] as const,
+	details: () => ["restaurants", "detail"] as const,
+	detail: (id: string) => ["restaurants", "detail", id] as const,
+};
+
+export const restaurantsQueryOptions = (search: RestaurantSearch) =>
+	queryOptions({
+		queryKey: restaurantsKeys.list(search),
+		queryFn: () => getRestaurantsFn({ data: search }),
+	});
+
+export const restaurantQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: restaurantsKeys.detail(id),
+		queryFn: () => getRestaurantFn({ data: id }),
+	});
+
+const { queryClient } = getContext();
+
+export const restaurantsCollection = createCollection(
+	queryCollectionOptions<Restaurant>({
+		id: "restaurants",
+		queryKey: restaurantsKeys.lists(),
+		queryClient,
+		getKey: (item) => item.public_id,
+		queryFn: async () => {
+			const result = await getRestaurantsFn({
+				data: {
+					page: 1,
+					per_page: 1000,
+					status: "all",
+					active_status: "all",
+					sort_by: "created_at",
+					sort_order: "desc",
+				},
+			});
+			return result.data;
+		},
+
+		onInsert: async ({ transaction }) => {
+			const item = transaction.mutations[0]?.modified as RestaurantFormOutput;
+			const result = await createRestaurantFn({ data: item });
+			restaurantsCollection.utils.writeBatch(() => {
+				restaurantsCollection.utils.writeInsert(result.data);
+			});
+			return { refetch: false };
+		},
+
+		onUpdate: async ({ transaction }) => {
+			await Promise.all(
+				transaction.mutations.map((mutation) => {
+					const id = mutation.key as string;
+					const changes = mutation.changes as Partial<RestaurantFormOutput>;
+					return updateRestaurantFn({
+						data: { id, values: changes as RestaurantFormOutput },
+					});
+				}),
+			);
+		},
+
+		onDelete: async ({ transaction }) => {
+			await Promise.all(
+				transaction.mutations.map((mutation) => {
+					const id = mutation.key as string;
+					const item = mutation.original as Restaurant;
+					if (item?.deleted_at == null) {
+						return archiveRestaurantFn({ data: id });
+					}
+					return forceDeleteRestaurantFn({ data: id });
+				}),
+			);
+		},
+	}),
+);
+
+// Returns a transaction — await .isPersisted.promise for server confirmation
+export function createRestaurant(values: RestaurantFormOutput) {
+	return restaurantsCollection.insert({
+		// Temporary placeholder — replaced by server response via writeInsert in onInsert
+		id: -1,
+		public_id: `temp-${crypto.randomUUID()}`,
+		slug: values.slug,
+		name: values.name,
+		description: values.description ?? null,
+		active_status: values.active_status,
+		payment_status: false,
+		webhook_url: values.webhook_url ?? null,
+		deleted_at: null,
+		created_at: new Date().toISOString(),
+		updated_at: new Date().toISOString(),
+	} as Restaurant);
+}
+
+export function updateRestaurant(params: {
+	id: string;
+	values: RestaurantFormOutput;
+}) {
+	return restaurantsCollection.update(params.id, (draft) => {
+		Object.assign(draft, params.values);
+	});
+}
+
+export function archiveRestaurant(id: string) {
+	return restaurantsCollection.update(id, (draft) => {
+		draft.deleted_at = new Date().toISOString();
+	});
+}
+
+// restore has no onUpdate handler — call server directly then write to synced store
+export async function restoreRestaurant(id: string) {
+	await restoreRestaurantFn({ data: id });
+	restaurantsCollection.utils.writeBatch(() => {
+		restaurantsCollection.utils.writeUpdate({
+			public_id: id,
+			deleted_at: null,
+		});
+	});
+}
+
+export function forceDeleteRestaurant(id: string) {
+	return restaurantsCollection.delete(id);
+}
+
+export async function bulkArchiveRestaurants(ids: string[]) {
+	if (ids.length === 0) return;
+	await bulkArchiveRestaurantsFn({ data: ids });
+	restaurantsCollection.utils.writeBatch(() => {
+		for (const id of ids) {
+			restaurantsCollection.utils.writeUpdate({
+				public_id: id,
+				deleted_at: new Date().toISOString(),
+			});
+		}
+	});
+}
+
+export async function bulkRestoreRestaurants(ids: string[]) {
+	if (ids.length === 0) return;
+	await bulkRestoreRestaurantsFn({ data: ids });
+	restaurantsCollection.utils.writeBatch(() => {
+		for (const id of ids) {
+			restaurantsCollection.utils.writeUpdate({
+				public_id: id,
+				deleted_at: null,
+			});
+		}
+	});
+}
+
+export async function bulkForceDeleteRestaurants(ids: string[]) {
+	if (ids.length === 0) return;
+	await bulkForceDeleteRestaurantsFn({ data: ids });
+	restaurantsCollection.utils.writeBatch(() => {
+		for (const id of ids) {
+			restaurantsCollection.utils.writeDelete(id);
+		}
+	});
+}
+
+export type {
+	Restaurant,
+	RestaurantFormOutput,
+	RestaurantSearch,
+	PaginationMeta,
+};

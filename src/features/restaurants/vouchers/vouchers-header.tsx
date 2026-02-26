@@ -1,16 +1,13 @@
 import { Plus, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
-import { useVouchersMutations } from "./hooks/use-vouchers-mutations";
+import { useVouchersActions } from "./vouchers-actions-context";
 
-export function VouchersHeader({
-	restaurantId,
-	canCreate,
-}: {
-	restaurantId: string;
-	canCreate: boolean;
-}) {
-	const { openCreateModal } = useVouchersMutations(restaurantId);
+export function VouchersHeader() {
+	const {
+		openCreateModal,
+		permissions: { canCreateVouchers },
+	} = useVouchersActions();
 
 	return (
 		<Heading
@@ -19,7 +16,7 @@ export function VouchersHeader({
 			icon={Ticket}
 		>
 			<div className="flex w-full items-center gap-2 md:w-auto">
-				{canCreate && (
+				{canCreateVouchers && (
 					<Button onClick={openCreateModal} className="w-full md:w-auto">
 						<Plus className="mr-2 h-4 w-4" />
 						New Voucher

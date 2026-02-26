@@ -1,12 +1,13 @@
 import { Building2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
-import { useUserPermissions } from "@/hooks/use-user-permissions";
-import { useRestaurantsMutations } from "./hooks/use-mutations";
+import { useRestaurantsActions } from "./restaurants-actions-context";
 
 export function RestaurantsHeader() {
-	const { openCreateModal } = useRestaurantsMutations();
-	const { isSystemStaff } = useUserPermissions();
+	const {
+		openCreateModal,
+		permissions: { isSystemStaff },
+	} = useRestaurantsActions();
 
 	return (
 		<Heading

@@ -1,18 +1,15 @@
 import { Plus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
+import { useRestaurantTeamContext } from "./restaurant-team-context";
 
-export function RestaurantTeamHeader({
-	canAssignMember,
-	canCreateMember,
-	onAssignMember,
-	onCreateMember,
-}: {
-	canAssignMember: boolean;
-	canCreateMember: boolean;
-	onAssignMember: () => void;
-	onCreateMember: () => void;
-}) {
+export function RestaurantTeamHeader() {
+	const {
+		openAddModal,
+		openCreateMemberModal,
+		permissions: { canAssignMember, canCreateMember },
+	} = useRestaurantTeamContext();
+
 	return (
 		<Heading
 			title="Team Management"
@@ -22,7 +19,7 @@ export function RestaurantTeamHeader({
 			<div className="flex w-full flex-col-reverse items-center gap-2 md:w-auto md:flex-row">
 				{canCreateMember && (
 					<Button
-						onClick={onCreateMember}
+						onClick={openCreateMemberModal}
 						variant="outline"
 						size="sm"
 						className="w-full md:w-auto"
@@ -32,11 +29,7 @@ export function RestaurantTeamHeader({
 					</Button>
 				)}
 				{canAssignMember && (
-					<Button
-						onClick={onAssignMember}
-						size="sm"
-						className="w-full md:w-auto"
-					>
+					<Button onClick={openAddModal} size="sm" className="w-full md:w-auto">
 						<Plus className="mr-2 h-4 w-4" />
 						Assign Member
 					</Button>

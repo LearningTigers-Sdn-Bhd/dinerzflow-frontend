@@ -22,28 +22,19 @@ import type { Voucher, VoucherSearch } from "@/server/api/vouchers/schema";
 import type { VoucherActionHandlers } from "./data/action-menu";
 import { getVoucherColumns } from "./data/columns";
 import { useVouchersMobileSelection } from "./hooks/use-vouchers-mobile-selection";
-import { useVouchersMutations } from "./hooks/use-vouchers-mutations";
 import { useVouchersTableConfig } from "./hooks/use-vouchers-table-config";
 import { useVouchersTableUrlState } from "./hooks/use-vouchers-table-url-state";
+import { useVouchersActions } from "./vouchers-actions-context";
 import { VoucherCard } from "./vouchers-card";
 
 export function VouchersTable({
-	restaurantId,
 	data,
 	search,
 	pageCount,
-	permissions,
 }: {
-	restaurantId: string;
 	data: Voucher[];
 	search: VoucherSearch;
 	pageCount: number;
-	permissions: {
-		canCreateVouchers: boolean;
-		canEditVouchers: boolean;
-		canArchiveVouchers: boolean;
-		canForceDeleteVouchers: boolean;
-	};
 }) {
 	const {
 		openCreateModal,
@@ -54,7 +45,8 @@ export function VouchersTable({
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,
-	} = useVouchersMutations(restaurantId);
+		permissions,
+	} = useVouchersActions();
 	const actions = useMemo<VoucherActionHandlers>(
 		() => ({
 			onEdit: openEditModal,

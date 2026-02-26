@@ -17,7 +17,6 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { useUserPermissions } from "@/hooks/use-user-permissions";
 import { cn } from "@/lib/utils";
 import type {
 	Restaurant,
@@ -26,10 +25,10 @@ import type {
 import { RestaurantCard } from "./card";
 import type { RestaurantActionHandlers } from "./data/action-menu";
 import { getRestaurantColumns } from "./data/columns";
-import { useRestaurantsMutations } from "./hooks/use-mutations";
 import { useRestaurantsMobileSelection } from "./hooks/use-restaurants-mobile-selection";
 import { useRestaurantsTableConfig } from "./hooks/use-restaurants-table-config";
 import { useRestaurantsTableUrlState } from "./hooks/use-restaurants-table-url-state";
+import { useRestaurantsActions } from "./restaurants-actions-context";
 
 export function RestaurantsTable({
 	data,
@@ -40,7 +39,6 @@ export function RestaurantsTable({
 	search: RestaurantSearch;
 	pageCount: number;
 }) {
-	const { isSystemStaff } = useUserPermissions();
 	const {
 		openCreateModal,
 		openEditModal,
@@ -50,7 +48,8 @@ export function RestaurantsTable({
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,
-	} = useRestaurantsMutations();
+		permissions: { isSystemStaff },
+	} = useRestaurantsActions();
 	const actions = useMemo<RestaurantActionHandlers>(
 		() => ({
 			onEdit: openEditModal,

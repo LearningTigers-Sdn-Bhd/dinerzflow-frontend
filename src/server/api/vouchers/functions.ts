@@ -138,3 +138,45 @@ export const forceDeleteVoucherFn = createServerFn({ method: "POST" })
 			)
 			.json();
 	});
+
+export const bulkArchiveVouchersFn = createServerFn({ method: "POST" })
+	.inputValidator((data: { restaurantId: string; ids: string[] }) => data)
+	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
+		return ky
+			.post(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/bulk_archive`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: { ids: data.ids },
+				},
+			)
+			.json();
+	});
+
+export const bulkRestoreVouchersFn = createServerFn({ method: "POST" })
+	.inputValidator((data: { restaurantId: string; ids: string[] }) => data)
+	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
+		return ky
+			.post(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/bulk_restore`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: { ids: data.ids },
+				},
+			)
+			.json();
+	});
+
+export const bulkForceDeleteVouchersFn = createServerFn({ method: "POST" })
+	.inputValidator((data: { restaurantId: string; ids: string[] }) => data)
+	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
+		return ky
+			.delete(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/bulk_force_delete`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: { ids: data.ids },
+				},
+			)
+			.json();
+	});

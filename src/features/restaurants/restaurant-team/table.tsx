@@ -28,6 +28,7 @@ import { RestaurantMemberCard } from "./card";
 import type { RestaurantMemberActionHandlers } from "./data/action-menu";
 import { getRestaurantTeamColumns } from "./data/columns";
 import { restaurantTeamTableConfig } from "./data/control";
+import { useRestaurantTeamContext } from "./restaurant-team-context";
 
 interface RestaurantTeamTableProps {
 	data: RestaurantMember[];
@@ -46,8 +47,6 @@ interface RestaurantTeamTableProps {
 		pageCount: number,
 		opts?: { resetTo?: "first" | "last" },
 	) => void;
-	canManageMember: (member: RestaurantMember) => boolean;
-	actions: RestaurantMemberActionHandlers;
 }
 
 export function RestaurantTeamTable({
@@ -56,9 +55,20 @@ export function RestaurantTeamTable({
 	isFiltered,
 	controlled,
 	ensurePageInRange,
-	canManageMember,
-	actions,
 }: RestaurantTeamTableProps) {
+	const {
+		openEditModal,
+		openRemoveConfirm,
+		permissions: { canManageMember },
+	} = useRestaurantTeamContext();
+	const actions = useMemo<RestaurantMemberActionHandlers>(
+		() => ({
+			onEdit: openEditModal,
+			onRemove: openRemoveConfirm,
+		}),
+		[openEditModal, openRemoveConfirm],
+	);
+
 	useEffect(() => {
 		ensurePageInRange(pageCount);
 	}, [ensurePageInRange, pageCount]);
