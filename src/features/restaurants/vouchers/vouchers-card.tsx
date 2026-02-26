@@ -3,22 +3,25 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Voucher } from "@/server/api/vouchers/schema";
-import { VoucherActionMenu } from "./data/action-menu";
+import {
+	type VoucherActionHandlers,
+	VoucherActionMenu,
+} from "./data/action-menu";
 
 type VoucherCardProps = React.ComponentPropsWithoutRef<typeof Card> & {
-	restaurantId: string;
 	voucher: Voucher;
 	permissions: {
 		canEditVouchers: boolean;
 		canArchiveVouchers: boolean;
 		canForceDeleteVouchers: boolean;
 	};
+	actions: VoucherActionHandlers;
 };
 
 export function VoucherCard({
-	restaurantId,
 	voucher,
 	permissions,
+	actions,
 	className,
 	...props
 }: VoucherCardProps) {
@@ -41,9 +44,9 @@ export function VoucherCard({
 					</p>
 				</div>
 				<VoucherActionMenu
-					restaurantId={restaurantId}
 					voucher={voucher}
 					permissions={permissions}
+					actions={actions}
 				/>
 			</CardHeader>
 			<CardContent className="p-4 pt-0">

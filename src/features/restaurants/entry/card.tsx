@@ -4,14 +4,19 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Restaurant } from "@/server/api/restaurants/schema";
-import { RestaurantActionMenu } from "./data/action-menu";
+import {
+	type RestaurantActionHandlers,
+	RestaurantActionMenu,
+} from "./data/action-menu";
 
 type RestaurantCardProps = React.ComponentPropsWithoutRef<typeof Card> & {
 	restaurant: Restaurant;
+	actions: RestaurantActionHandlers;
 };
 
 export function RestaurantCard({
 	restaurant,
+	actions,
 	className,
 	...props
 }: RestaurantCardProps) {
@@ -28,7 +33,7 @@ export function RestaurantCard({
 						Created {format(new Date(restaurant.created_at), "MMM d, yyyy")}
 					</p>
 				</div>
-				<RestaurantActionMenu restaurant={restaurant} />
+				<RestaurantActionMenu restaurant={restaurant} actions={actions} />
 			</CardHeader>
 			<CardContent className="p-4 pt-0">
 				<div className="flex flex-col gap-2">

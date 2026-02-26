@@ -3,9 +3,15 @@ import { format } from "date-fns";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import type { RestaurantMember } from "@/server/api/restaurant-team/schema";
-import { RestaurantMemberActionMenu } from "./action-menu";
+import {
+	type RestaurantMemberActionHandlers,
+	RestaurantMemberActionMenu,
+} from "./action-menu";
 
-export const getRestaurantTeamColumns = (): ColumnDef<RestaurantMember>[] => [
+export const getRestaurantTeamColumns = (
+	canManageMember: (member: RestaurantMember) => boolean,
+	actions: RestaurantMemberActionHandlers,
+): ColumnDef<RestaurantMember>[] => [
 	{
 		accessorKey: "name",
 		header: ({ column }) => (
@@ -53,6 +59,12 @@ export const getRestaurantTeamColumns = (): ColumnDef<RestaurantMember>[] => [
 	},
 	{
 		id: "actions",
-		cell: ({ row }) => <RestaurantMemberActionMenu member={row.original} />,
+		cell: ({ row }) => (
+			<RestaurantMemberActionMenu
+				member={row.original}
+				canManage={canManageMember(row.original)}
+				actions={actions}
+			/>
+		),
 	},
 ];

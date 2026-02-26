@@ -10,27 +10,27 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Voucher } from "@/server/api/vouchers/schema";
-import { useVouchersMutations } from "../hooks/use-vouchers-mutations";
+
+export type VoucherActionHandlers = {
+	onEdit: (voucher: Voucher) => void;
+	onArchive: (voucher: Voucher) => void;
+	onRestore: (voucher: Voucher) => void;
+	onForceDelete: (voucher: Voucher) => void;
+};
 
 export function VoucherActionMenu({
-	restaurantId,
 	voucher,
 	permissions,
+	actions,
 }: {
-	restaurantId: string;
 	voucher: Voucher;
 	permissions: {
 		canEditVouchers: boolean;
 		canArchiveVouchers: boolean;
 		canForceDeleteVouchers: boolean;
 	};
+	actions: VoucherActionHandlers;
 }) {
-	const {
-		openEditModal,
-		openArchiveConfirm,
-		openRestoreConfirm,
-		openForceDeleteConfirm,
-	} = useVouchersMutations(restaurantId);
 	const isArchived = voucher.deleted_at !== null;
 
 	if (
@@ -55,7 +55,7 @@ export function VoucherActionMenu({
 				<DropdownMenuGroup>
 					<DropdownMenuLabel>Actions</DropdownMenuLabel>
 					{permissions.canEditVouchers && (
-						<DropdownMenuItem onClick={() => openEditModal(voucher)}>
+						<DropdownMenuItem onClick={() => actions.onEdit(voucher)}>
 							<Edit className="mr-2 h-4 w-4" />
 							Edit
 						</DropdownMenuItem>
@@ -65,14 +65,14 @@ export function VoucherActionMenu({
 				{isArchived ? (
 					<DropdownMenuGroup>
 						{permissions.canArchiveVouchers && (
-							<DropdownMenuItem onClick={() => openRestoreConfirm(voucher)}>
+							<DropdownMenuItem onClick={() => actions.onRestore(voucher)}>
 								<RotateCcw className="mr-2 h-4 w-4" />
 								Restore
 							</DropdownMenuItem>
 						)}
 						{permissions.canForceDeleteVouchers && (
 							<DropdownMenuItem
-								onClick={() => openForceDeleteConfirm(voucher)}
+								onClick={() => actions.onForceDelete(voucher)}
 								className="text-destructive"
 							>
 								<Trash2 className="mr-2 h-4 w-4" />
@@ -84,7 +84,7 @@ export function VoucherActionMenu({
 					<DropdownMenuGroup>
 						{permissions.canArchiveVouchers && (
 							<DropdownMenuItem
-								onClick={() => openArchiveConfirm(voucher)}
+								onClick={() => actions.onArchive(voucher)}
 								className="text-destructive"
 							>
 								<Archive className="mr-2 h-4 w-4" />

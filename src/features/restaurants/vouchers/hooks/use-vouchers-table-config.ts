@@ -1,8 +1,8 @@
+import type { Table } from "@tanstack/react-table";
 import { useMemo } from "react";
 import type { DataTableConfig } from "@/components/data-table";
 import type { Voucher } from "@/server/api/vouchers/schema";
 import { vouchersTableConfig } from "../data/control";
-import { isVouchersFilterDirty } from "./vouchers-filter-dirty";
 
 type BulkConfirmHandler = (ids: string[], onSuccess?: () => void) => void;
 
@@ -14,6 +14,8 @@ type UseVouchersTableConfigParams = {
 	canCreateVouchers: boolean;
 	canArchiveVouchers: boolean;
 	canForceDeleteVouchers: boolean;
+	// biome-ignore lint/suspicious/noExplicitAny: Table generic is contravariant; any is required for assignability
+	isFiltered: (table: Table<any>) => boolean;
 };
 
 export function useVouchersTableConfig({
@@ -24,11 +26,12 @@ export function useVouchersTableConfig({
 	canCreateVouchers,
 	canArchiveVouchers,
 	canForceDeleteVouchers,
+	isFiltered,
 }: UseVouchersTableConfigParams) {
 	return useMemo<DataTableConfig<Voucher>>(
 		() => ({
 			...vouchersTableConfig,
-			isFiltered: isVouchersFilterDirty,
+			isFiltered,
 			empty: {
 				...(vouchersTableConfig.empty ?? { title: "No vouchers found" }),
 				action: canCreateVouchers
@@ -115,6 +118,7 @@ export function useVouchersTableConfig({
 			canCreateVouchers,
 			canArchiveVouchers,
 			canForceDeleteVouchers,
+			isFiltered,
 		],
 	);
 }

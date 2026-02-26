@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import ky from "@/server/lib/ky";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
-import type { Voucher, VoucherFormValues, VoucherSearch } from "./schema";
+import type { Voucher, VoucherFormOutput, VoucherSearch } from "./schema";
 
 type VouchersIndexRawResponse = {
 	success?: boolean;
@@ -69,7 +69,7 @@ export const getVoucherFn = createServerFn({ method: "GET" })
 
 export const createVoucherFn = createServerFn({ method: "POST" })
 	.inputValidator(
-		(data: { restaurantId: string; values: VoucherFormValues }) => data,
+		(data: { restaurantId: string; values: VoucherFormOutput }) => data,
 	)
 	.handler(async ({ data }): Promise<{ data: Voucher }> => {
 		return ky
@@ -85,7 +85,7 @@ export const createVoucherFn = createServerFn({ method: "POST" })
 
 export const updateVoucherFn = createServerFn({ method: "POST" })
 	.inputValidator(
-		(data: { restaurantId: string; id: string; values: VoucherFormValues }) =>
+		(data: { restaurantId: string; id: string; values: VoucherFormOutput }) =>
 			data,
 	)
 	.handler(async ({ data }): Promise<{ data: Voucher }> => {

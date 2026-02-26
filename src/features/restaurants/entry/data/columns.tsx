@@ -3,10 +3,14 @@ import { format } from "date-fns";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import type { Restaurant } from "@/server/api/restaurants/schema";
-import { RestaurantActionMenu } from "./action-menu";
+import {
+	type RestaurantActionHandlers,
+	RestaurantActionMenu,
+} from "./action-menu";
 
 export const getRestaurantColumns = (
 	isSystemStaff: boolean,
+	actions: RestaurantActionHandlers,
 ): ColumnDef<Restaurant>[] => {
 	const columns: ColumnDef<Restaurant>[] = [
 		{
@@ -80,7 +84,9 @@ export const getRestaurantColumns = (
 	if (isSystemStaff) {
 		columns.push({
 			id: "actions",
-			cell: ({ row }) => <RestaurantActionMenu restaurant={row.original} />,
+			cell: ({ row }) => (
+				<RestaurantActionMenu restaurant={row.original} actions={actions} />
+			),
 		});
 	}
 

@@ -30,25 +30,46 @@ export const voucherSchema = z.object({
 
 export type Voucher = z.infer<typeof voucherSchema>;
 
-export const voucherFormSchema = z.object({
-	name: z.string().min(1, "Name is required"),
-	code: z.string().min(1, "Code is required"),
-	description: z.string().optional().nullable(),
-	voucher_type: z.enum(["percentage", "fixed", "free_items"]),
-	value: z.number().min(0, "Value must be positive").optional().nullable(),
-	active_status: z.boolean().default(true),
-	valid_from: z.string().optional().nullable(),
-	valid_until: z.string().optional().nullable(),
-	is_limited: z.boolean().default(false),
-	count_limit: z
-		.number()
-		.min(1, "Limit must be at least 1")
-		.optional()
-		.nullable(),
-	max_redemption: z.number().min(1, "Redemption must be at least 1").default(1),
-});
+export const voucherFormSchema = z
+	.object({
+		name: z.string().min(1, "Name is required"),
+		code: z.string().min(1, "Code is required"),
+		description: z.string().optional().nullable(),
+		voucher_type: z.enum(["percentage", "fixed", "free_items"]),
+		value: z.number().min(0, "Value must be positive").optional().nullable(),
+		active_status: z.boolean().default(true),
+		valid_from: z.string().optional().nullable(),
+		valid_until: z.string().optional().nullable(),
+		is_limited: z.boolean().default(false),
+		count_limit: z
+			.number()
+			.min(1, "Limit must be at least 1")
+			.optional()
+			.nullable(),
+		max_redemption: z
+			.number()
+			.min(1, "Redemption must be at least 1")
+			.default(1),
+	})
+	.transform((data) => ({
+		...data,
+		// Set value to null if free_items
+		value: data.voucher_type === "free_items" ? null : data.value,
+		// Set count_limit to null if not limited
+		count_limit: data.is_limited ? data.count_limit : null,
+		// Convert local datetime strings to ISO if present, else null
+		valid_from:
+			data.valid_from && data.valid_from !== ""
+				? new Date(data.valid_from).toISOString()
+				: null,
+		valid_until:
+			data.valid_until && data.valid_until !== ""
+				? new Date(data.valid_until).toISOString()
+				: null,
+	}));
 
-export type VoucherFormValues = z.infer<typeof voucherFormSchema>;
+export type VoucherFormValues = z.input<typeof voucherFormSchema>;
+export type VoucherFormOutput = z.output<typeof voucherFormSchema>;
 
 export const voucherSearchSchema = z.object({
 	page: z.number().catch(voucherSearchDefaults.page),

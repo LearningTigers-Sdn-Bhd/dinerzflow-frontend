@@ -5,6 +5,7 @@ export const restaurantsTableConfig: DataTableConfig = {
 	search: {
 		columnId: "name",
 		placeholder: "Search restaurants by name...",
+		debounceMs: 400,
 	},
 	filters: [
 		{

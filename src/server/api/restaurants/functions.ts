@@ -4,7 +4,7 @@ import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
 import type {
 	Restaurant,
-	RestaurantFormValues,
+	RestaurantFormOutput,
 	RestaurantSearch,
 } from "./schema";
 
@@ -69,7 +69,7 @@ export const getRestaurantFn = createServerFn({ method: "GET" })
 	});
 
 export const createRestaurantFn = createServerFn({ method: "POST" })
-	.inputValidator((data: RestaurantFormValues) => data)
+	.inputValidator((data: RestaurantFormOutput) => data)
 	.handler(async ({ data }): Promise<{ data: Restaurant }> => {
 		return ky
 			.post(`${getApiBaseUrl()}/api/v1/restaurants`, {
@@ -80,7 +80,7 @@ export const createRestaurantFn = createServerFn({ method: "POST" })
 	});
 
 export const updateRestaurantFn = createServerFn({ method: "POST" })
-	.inputValidator((data: { id: string; values: RestaurantFormValues }) => data)
+	.inputValidator((data: { id: string; values: RestaurantFormOutput }) => data)
 	.handler(async ({ data }): Promise<{ data: Restaurant }> => {
 		return ky
 			.patch(`${getApiBaseUrl()}/api/v1/restaurants/${data.id}`, {

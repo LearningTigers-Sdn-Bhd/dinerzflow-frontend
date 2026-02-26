@@ -10,19 +10,21 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Restaurant } from "@/server/api/restaurants/schema";
-import { useRestaurantsMutations } from "../hooks/use-mutations";
+
+export type RestaurantActionHandlers = {
+	onEdit: (restaurant: Restaurant) => void;
+	onArchive: (restaurant: Restaurant) => void;
+	onRestore: (restaurant: Restaurant) => void;
+	onForceDelete: (restaurant: Restaurant) => void;
+};
 
 export function RestaurantActionMenu({
 	restaurant,
+	actions,
 }: {
 	restaurant: Restaurant;
+	actions: RestaurantActionHandlers;
 }) {
-	const {
-		openEditModal,
-		openArchiveConfirm,
-		openRestoreConfirm,
-		openForceDeleteConfirm,
-	} = useRestaurantsMutations();
 	const isArchived = restaurant.deleted_at !== null;
 
 	return (
@@ -38,7 +40,7 @@ export function RestaurantActionMenu({
 			<DropdownMenuContent align="end" className="w-56">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel>Actions</DropdownMenuLabel>
-					<DropdownMenuItem onClick={() => openEditModal(restaurant)}>
+					<DropdownMenuItem onClick={() => actions.onEdit(restaurant)}>
 						<Edit className="mr-2 h-4 w-4" />
 						Edit
 					</DropdownMenuItem>
@@ -46,12 +48,12 @@ export function RestaurantActionMenu({
 				<DropdownMenuSeparator />
 				{isArchived ? (
 					<DropdownMenuGroup>
-						<DropdownMenuItem onClick={() => openRestoreConfirm(restaurant)}>
+						<DropdownMenuItem onClick={() => actions.onRestore(restaurant)}>
 							<RotateCcw className="mr-2 h-4 w-4" />
 							Restore
 						</DropdownMenuItem>
 						<DropdownMenuItem
-							onClick={() => openForceDeleteConfirm(restaurant)}
+							onClick={() => actions.onForceDelete(restaurant)}
 							className="text-destructive"
 						>
 							<Trash2 className="mr-2 h-4 w-4" />
@@ -61,7 +63,7 @@ export function RestaurantActionMenu({
 				) : (
 					<DropdownMenuGroup>
 						<DropdownMenuItem
-							onClick={() => openArchiveConfirm(restaurant)}
+							onClick={() => actions.onArchive(restaurant)}
 							className="text-destructive"
 						>
 							<Archive className="mr-2 h-4 w-4" />

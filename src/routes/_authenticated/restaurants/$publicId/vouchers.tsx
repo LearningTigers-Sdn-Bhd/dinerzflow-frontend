@@ -1,15 +1,13 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Suspense } from "react";
-import { DataTableSkeleton } from "@/components/data-table";
 import { Main } from "@/components/layout/main";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
-import { vouchersTableConfig } from "@/features/restaurants/vouchers/data/control";
 import { VouchersHeader } from "@/features/restaurants/vouchers/vouchers-header";
 import { VouchersTable } from "@/features/restaurants/vouchers/vouchers-table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { restaurantQueryOptions } from "@/server/api/restaurants/queries";
 import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
+
 import { vouchersListQueryOptions } from "@/server/api/vouchers/queries";
 import { voucherSearchSchema } from "@/server/api/vouchers/schema";
 
@@ -20,14 +18,9 @@ export const Route = createFileRoute(
 	loaderDeps: ({ search }) => ({ search }),
 	loader: async ({ context, params, deps }) => {
 		try {
-			await Promise.all([
-				context.queryClient.ensureQueryData(
-					restaurantQueryOptions(params.publicId),
-				),
-				context.queryClient.ensureQueryData(
-					vouchersListQueryOptions(params.publicId, deps.search),
-				),
-			]);
+			await context.queryClient.ensureQueryData(
+				vouchersListQueryOptions(params.publicId, deps.search),
+			);
 		} catch (error) {
 			if (
 				error &&
@@ -81,18 +74,13 @@ function VouchersPageComponent() {
 				restaurantId={publicId}
 				canCreate={permissions.canCreateVouchers}
 			/>
-
-			<Suspense
-				fallback={<DataTableSkeleton {...vouchersTableConfig.skeleton} />}
-			>
-				<VouchersTable
-					restaurantId={publicId}
-					data={vouchersData.data}
-					search={search}
-					pageCount={vouchersData.meta.totalPages}
-					permissions={permissions}
-				/>
-			</Suspense>
+			<VouchersTable
+				restaurantId={publicId}
+				data={vouchersData.data}
+				search={search}
+				pageCount={vouchersData.meta.totalPages}
+				permissions={permissions}
+			/>
 		</Main>
 	);
 }

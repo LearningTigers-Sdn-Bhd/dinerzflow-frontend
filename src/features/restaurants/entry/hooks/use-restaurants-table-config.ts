@@ -1,9 +1,9 @@
 import { getRouteApi } from "@tanstack/react-router";
+import type { Table } from "@tanstack/react-table";
 import { useMemo } from "react";
 import type { DataTableConfig } from "@/components/data-table";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import { restaurantsTableConfig } from "../data/control";
-import { isRestaurantsFilterDirty } from "./restaurants-filter-dirty";
 
 const routeApi = getRouteApi("/_authenticated/restaurants/");
 
@@ -15,6 +15,8 @@ type UseRestaurantsTableConfigParams = {
 	openBulkRestoreConfirm: BulkConfirmHandler;
 	openBulkForceDeleteConfirm: BulkConfirmHandler;
 	canCreateRestaurant: boolean;
+	// biome-ignore lint/suspicious/noExplicitAny: Table generic is contravariant; any is required for assignability
+	isFiltered: (table: Table<any>) => boolean;
 };
 
 export function useRestaurantsTableConfig({
@@ -23,13 +25,14 @@ export function useRestaurantsTableConfig({
 	openBulkRestoreConfirm,
 	openBulkForceDeleteConfirm,
 	canCreateRestaurant,
+	isFiltered,
 }: UseRestaurantsTableConfigParams) {
 	const navigate = routeApi.useNavigate();
 
 	return useMemo<DataTableConfig<Restaurant>>(
 		() => ({
 			...restaurantsTableConfig,
-			isFiltered: isRestaurantsFilterDirty,
+			isFiltered,
 			onRowClick: (restaurant) => {
 				void navigate({
 					to: "/restaurants/$publicId",
@@ -117,6 +120,7 @@ export function useRestaurantsTableConfig({
 			openBulkRestoreConfirm,
 			openCreateModal,
 			canCreateRestaurant,
+			isFiltered,
 			navigate,
 		],
 	);

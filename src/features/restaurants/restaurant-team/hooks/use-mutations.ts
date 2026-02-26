@@ -9,6 +9,7 @@ import {
 	removeRestaurantMemberFn,
 	updateRestaurantMemberFn,
 } from "@/server/api/restaurant-team/functions";
+import { restaurantTeamKeys } from "@/server/api/restaurant-team/queries";
 import type { RestaurantMember } from "@/server/api/restaurant-team/schema";
 import { CreateMemberForm } from "../form/create-member-form";
 import { RestaurantMemberForm } from "../form/restaurant-member-form";
@@ -20,7 +21,7 @@ export function useRestaurantTeamMutations(publicId: string) {
 	const invalidate = useCallback(
 		() =>
 			queryClient.invalidateQueries({
-				queryKey: ["restaurant-team", publicId],
+				queryKey: restaurantTeamKeys.lists(publicId),
 			}),
 		[queryClient, publicId],
 	);

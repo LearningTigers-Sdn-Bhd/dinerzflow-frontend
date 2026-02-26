@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import type { Voucher } from "@/server/api/vouchers/schema";
-import { VoucherActionMenu } from "./action-menu";
+import { type VoucherActionHandlers, VoucherActionMenu } from "./action-menu";
 
 const voucherTypeLabels: Record<string, string> = {
 	percentage: "Percentage (%)",
@@ -12,12 +12,12 @@ const voucherTypeLabels: Record<string, string> = {
 };
 
 export const getVoucherColumns = (
-	restaurantId: string,
 	permissions: {
 		canEditVouchers: boolean;
 		canArchiveVouchers: boolean;
 		canForceDeleteVouchers: boolean;
 	},
+	actions: VoucherActionHandlers,
 ): ColumnDef<Voucher>[] => {
 	const columns: ColumnDef<Voucher>[] = [
 		{
@@ -142,9 +142,9 @@ export const getVoucherColumns = (
 			id: "actions",
 			cell: ({ row }) => (
 				<VoucherActionMenu
-					restaurantId={restaurantId}
 					voucher={row.original}
 					permissions={permissions}
+					actions={actions}
 				/>
 			),
 		},

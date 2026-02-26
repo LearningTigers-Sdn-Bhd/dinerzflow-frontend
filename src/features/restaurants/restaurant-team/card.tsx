@@ -3,15 +3,22 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { RestaurantMember } from "@/server/api/restaurant-team/schema";
-import { RestaurantMemberActionMenu } from "./data/action-menu";
+import {
+	type RestaurantMemberActionHandlers,
+	RestaurantMemberActionMenu,
+} from "./data/action-menu";
 
 interface RestaurantMemberCardProps
 	extends React.ComponentPropsWithoutRef<typeof Card> {
 	member: RestaurantMember;
+	canManage: boolean;
+	actions: RestaurantMemberActionHandlers;
 }
 
 export function RestaurantMemberCard({
 	member,
+	canManage,
+	actions,
 	className,
 	...props
 }: RestaurantMemberCardProps) {
@@ -28,7 +35,11 @@ export function RestaurantMemberCard({
 						{member.user_details.email}
 					</p>
 				</div>
-				<RestaurantMemberActionMenu member={member} />
+				<RestaurantMemberActionMenu
+					member={member}
+					canManage={canManage}
+					actions={actions}
+				/>
 			</CardHeader>
 			<CardContent className="p-4 pt-0">
 				<div className="flex items-center justify-between">

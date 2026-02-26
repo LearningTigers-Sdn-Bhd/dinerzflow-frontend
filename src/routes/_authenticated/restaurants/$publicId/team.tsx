@@ -1,6 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
+import type { RestaurantMemberActionHandlers } from "@/features/restaurants/restaurant-team/data/action-menu";
 import { RestaurantTeamHeader } from "@/features/restaurants/restaurant-team/header";
+import { useRestaurantTeamMutations } from "@/features/restaurants/restaurant-team/hooks/use-mutations";
 import { useRestaurantTeamUrlState } from "@/features/restaurants/restaurant-team/hooks/use-team-url-state";
 import { RestaurantTeamTable } from "@/features/restaurants/restaurant-team/table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
@@ -16,14 +20,9 @@ export const Route = createFileRoute(
 	loaderDeps: ({ search }) => ({ search }),
 	loader: async ({ context, params, deps }) => {
 		try {
-			await Promise.all([
-				context.queryClient.ensureQueryData(
-					restaurantTeamQueryOptions(params.publicId, deps.search),
-				),
-				context.queryClient.ensureQueryData(
-					restaurantQueryOptions(params.publicId),
-				),
-			]);
+			await context.queryClient.ensureQueryData(
+				restaurantTeamQueryOptions(params.publicId, deps.search),
+			);
 		} catch (error) {
 			if (
 				error &&
@@ -54,6 +53,21 @@ function RouteComponent() {
 	const urlState = useRestaurantTeamUrlState(search);
 
 	const restaurant = restaurantData.data;
+	const { canAssignMember, canCreateMember, canManageMember } =
+		useRestaurantPermissions(restaurant);
+	const {
+		openAddModal,
+		openCreateMemberModal,
+		openEditModal,
+		openRemoveConfirm,
+	} = useRestaurantTeamMutations(publicId);
+	const actions = useMemo<RestaurantMemberActionHandlers>(
+		() => ({
+			onEdit: openEditModal,
+			onRemove: openRemoveConfirm,
+		}),
+		[openEditModal, openRemoveConfirm],
+	);
 
 	useBreadcrumbs([
 		{ label: "Dashboard", link: "/dashboard" },
@@ -64,11 +78,20 @@ function RouteComponent() {
 
 	return (
 		<div className="space-y-6">
-			<RestaurantTeamHeader />
+			<RestaurantTeamHeader
+				canAssignMember={canAssignMember}
+				canCreateMember={canCreateMember}
+				onAssignMember={openAddModal}
+				onCreateMember={openCreateMemberModal}
+			/>
 			<RestaurantTeamTable
 				data={rawData.data}
 				pageCount={rawData.meta.totalPages}
+				isFiltered={urlState.isFiltered}
 				controlled={urlState}
+				ensurePageInRange={urlState.ensurePageInRange}
+				canManageMember={canManageMember}
+				actions={actions}
 			/>
 		</div>
 	);

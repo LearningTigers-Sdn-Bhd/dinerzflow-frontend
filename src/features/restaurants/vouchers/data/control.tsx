@@ -5,6 +5,7 @@ export const vouchersTableConfig: DataTableConfig = {
 	search: {
 		columnId: "name",
 		placeholder: "Search vouchers by name or code...",
+		debounceMs: 400,
 	},
 	filters: [
 		{

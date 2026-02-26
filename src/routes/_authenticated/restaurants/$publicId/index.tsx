@@ -1,34 +1,13 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { OverviewHeader } from "@/features/restaurants/overview/header";
 import { OverviewDetails } from "@/features/restaurants/overview/overview";
 import { QuickActions } from "@/features/restaurants/overview/quick-actions";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { restaurantQueryOptions } from "@/server/api/restaurants/queries";
-import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 
 export const Route = createFileRoute("/_authenticated/restaurants/$publicId/")({
-	loader: async ({ context, params }) => {
-		try {
-			await context.queryClient.ensureQueryData(
-				restaurantQueryOptions(params.publicId),
-			);
-		} catch (error) {
-			if (
-				error &&
-				typeof error === "object" &&
-				"status" in error &&
-				(error.status === 403 || error.status === 404)
-			) {
-				throw redirect({
-					to: "/restaurants",
-					search: restaurantSearchDefaults,
-				});
-			}
-			throw error;
-		}
-	},
 	component: RouteComponent,
 });
 

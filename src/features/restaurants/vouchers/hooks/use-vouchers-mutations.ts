@@ -10,7 +10,9 @@ import {
 	restoreVoucherFn,
 	updateVoucherFn,
 } from "@/server/api/vouchers/functions";
-import type { Voucher, VoucherFormValues } from "@/server/api/vouchers/schema";
+import { vouchersKeys } from "@/server/api/vouchers/queries";
+import type { Voucher, VoucherFormOutput } from "@/server/api/vouchers/schema";
+import type { PaginationMeta } from "@/server/lib/types";
 import { VoucherForm } from "../form/voucher-form";
 import { useVouchersBulkMutation } from "./use-vouchers-bulk-mutation";
 
@@ -20,12 +22,14 @@ export function useVouchersMutations(restaurantId: string) {
 
 	const invalidate = useCallback(
 		() =>
-			queryClient.invalidateQueries({ queryKey: ["vouchers", restaurantId] }),
+			queryClient.invalidateQueries({
+				queryKey: vouchersKeys.lists(restaurantId),
+			}),
 		[queryClient, restaurantId],
 	);
 
 	const createMutation = useMutation({
-		mutationFn: (values: VoucherFormValues) =>
+		mutationFn: (values: VoucherFormOutput) =>
 			createVoucherFn({ data: { restaurantId, values } }),
 		onSuccess: () => {
 			toast.success("Voucher created successfully");
@@ -35,7 +39,7 @@ export function useVouchersMutations(restaurantId: string) {
 	});
 
 	const updateMutation = useMutation({
-		mutationFn: (params: { id: string; values: VoucherFormValues }) =>
+		mutationFn: (params: { id: string; values: VoucherFormOutput }) =>
 			updateVoucherFn({
 				data: { restaurantId, id: params.id, values: params.values },
 			}),
@@ -49,8 +53,43 @@ export function useVouchersMutations(restaurantId: string) {
 	const archiveMutation = useMutation({
 		mutationFn: (id: string) =>
 			archiveVoucherFn({ data: { restaurantId, id } }),
+		onMutate: async (id) => {
+			await queryClient.cancelQueries({
+				queryKey: vouchersKeys.lists(restaurantId),
+			});
+			const previousQueries = queryClient.getQueriesData<{
+				data: Voucher[];
+				meta: PaginationMeta;
+			}>({ queryKey: vouchersKeys.lists(restaurantId) });
+
+			queryClient.setQueriesData<{ data: Voucher[]; meta: PaginationMeta }>(
+				{ queryKey: vouchersKeys.lists(restaurantId) },
+				(old) => {
+					if (!old) return old;
+					return {
+						...old,
+						data: old.data.map((v) =>
+							v.public_id === id
+								? { ...v, deleted_at: new Date().toISOString() }
+								: v,
+						),
+					};
+				},
+			);
+
+			return { previousQueries };
+		},
+		onError: (_err, _id, context) => {
+			if (context?.previousQueries) {
+				for (const [queryKey, previousData] of context.previousQueries) {
+					queryClient.setQueryData(queryKey, previousData);
+				}
+			}
+		},
 		onSuccess: () => {
 			toast.success("Voucher archived successfully");
+		},
+		onSettled: () => {
 			invalidate();
 		},
 	});
@@ -58,8 +97,41 @@ export function useVouchersMutations(restaurantId: string) {
 	const restoreMutation = useMutation({
 		mutationFn: (id: string) =>
 			restoreVoucherFn({ data: { restaurantId, id } }),
+		onMutate: async (id) => {
+			await queryClient.cancelQueries({
+				queryKey: vouchersKeys.lists(restaurantId),
+			});
+			const previousQueries = queryClient.getQueriesData<{
+				data: Voucher[];
+				meta: PaginationMeta;
+			}>({ queryKey: vouchersKeys.lists(restaurantId) });
+
+			queryClient.setQueriesData<{ data: Voucher[]; meta: PaginationMeta }>(
+				{ queryKey: vouchersKeys.lists(restaurantId) },
+				(old) => {
+					if (!old) return old;
+					return {
+						...old,
+						data: old.data.map((v) =>
+							v.public_id === id ? { ...v, deleted_at: null } : v,
+						),
+					};
+				},
+			);
+
+			return { previousQueries };
+		},
+		onError: (_err, _id, context) => {
+			if (context?.previousQueries) {
+				for (const [queryKey, previousData] of context.previousQueries) {
+					queryClient.setQueryData(queryKey, previousData);
+				}
+			}
+		},
 		onSuccess: () => {
 			toast.success("Voucher restored successfully");
+		},
+		onSettled: () => {
 			invalidate();
 		},
 	});
@@ -67,8 +139,39 @@ export function useVouchersMutations(restaurantId: string) {
 	const forceDeleteMutation = useMutation({
 		mutationFn: (id: string) =>
 			forceDeleteVoucherFn({ data: { restaurantId, id } }),
+		onMutate: async (id) => {
+			await queryClient.cancelQueries({
+				queryKey: vouchersKeys.lists(restaurantId),
+			});
+			const previousQueries = queryClient.getQueriesData<{
+				data: Voucher[];
+				meta: PaginationMeta;
+			}>({ queryKey: vouchersKeys.lists(restaurantId) });
+
+			queryClient.setQueriesData<{ data: Voucher[]; meta: PaginationMeta }>(
+				{ queryKey: vouchersKeys.lists(restaurantId) },
+				(old) => {
+					if (!old) return old;
+					return {
+						...old,
+						data: old.data.filter((v) => v.public_id !== id),
+					};
+				},
+			);
+
+			return { previousQueries };
+		},
+		onError: (_err, _id, context) => {
+			if (context?.previousQueries) {
+				for (const [queryKey, previousData] of context.previousQueries) {
+					queryClient.setQueryData(queryKey, previousData);
+				}
+			}
+		},
 		onSuccess: () => {
 			toast.success("Voucher permanently deleted");
+		},
+		onSettled: () => {
 			invalidate();
 		},
 	});

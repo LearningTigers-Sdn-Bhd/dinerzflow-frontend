@@ -16,13 +16,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
 	type Voucher,
+	type VoucherFormOutput,
 	type VoucherFormValues,
 	voucherFormSchema,
 } from "@/server/api/vouchers/schema";
 
 interface VoucherFormPayload {
 	initialData?: Voucher;
-	onSubmit: (values: VoucherFormValues) => void | Promise<void>;
+	onSubmit: (values: VoucherFormOutput) => void | Promise<void>;
 }
 
 const voucherTypeLabels: Record<VoucherFormValues["voucher_type"], string> = {
@@ -66,37 +67,13 @@ export function VoucherForm({
 			},
 		},
 		onSubmit: async ({ value }) => {
-			const submissionValue = { ...value };
-			if (submissionValue.voucher_type === "free_items") {
-				submissionValue.value = null;
-			}
-			if (!submissionValue.is_limited) {
-				submissionValue.count_limit = null;
-			}
-			// Convert local datetime strings to ISO for the backend
-			if (submissionValue.valid_from) {
-				submissionValue.valid_from = new Date(
-					submissionValue.valid_from,
-				).toISOString();
-			}
-			if (submissionValue.valid_until) {
-				submissionValue.valid_until = new Date(
-					submissionValue.valid_until,
-				).toISOString();
-			}
-			await payload.onSubmit(submissionValue);
+			const validatedValue = voucherFormSchema.parse(value);
+			await payload.onSubmit(validatedValue);
 		},
 	});
 
 	return (
-		<form
-			onSubmit={(e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				form.handleSubmit();
-			}}
-			className="space-y-4"
-		>
+		<form action={form.handleSubmit} className="space-y-4">
 			{/* Name */}
 			<form.Field name="name">
 				{(field) => (

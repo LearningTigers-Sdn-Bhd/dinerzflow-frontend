@@ -4,8 +4,9 @@ import {
 	type OnChangeFn,
 	type PaginationState,
 	type SortingState,
+	type Table as TableInstance,
 } from "@tanstack/react-table";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
 	DataTableEmpty,
 	DataTablePagination,
@@ -24,12 +25,15 @@ import {
 } from "@/components/ui/table";
 import type { RestaurantMember } from "@/server/api/restaurant-team/schema";
 import { RestaurantMemberCard } from "./card";
+import type { RestaurantMemberActionHandlers } from "./data/action-menu";
 import { getRestaurantTeamColumns } from "./data/columns";
 import { restaurantTeamTableConfig } from "./data/control";
 
 interface RestaurantTeamTableProps {
 	data: RestaurantMember[];
 	pageCount: number;
+	// biome-ignore lint/suspicious/noExplicitAny: Table generic is contravariant; any is required for assignability
+	isFiltered: (table: TableInstance<any>) => boolean;
 	controlled: {
 		pagination: PaginationState;
 		sorting: SortingState;
@@ -38,20 +42,41 @@ interface RestaurantTeamTableProps {
 		onSortingChange: OnChangeFn<SortingState>;
 		onColumnFiltersChange: OnChangeFn<ColumnFiltersState>;
 	};
+	ensurePageInRange: (
+		pageCount: number,
+		opts?: { resetTo?: "first" | "last" },
+	) => void;
+	canManageMember: (member: RestaurantMember) => boolean;
+	actions: RestaurantMemberActionHandlers;
 }
 
 export function RestaurantTeamTable({
 	data,
 	pageCount,
+	isFiltered,
 	controlled,
+	ensurePageInRange,
+	canManageMember,
+	actions,
 }: RestaurantTeamTableProps) {
-	const columns = useMemo(() => getRestaurantTeamColumns(), []);
+	useEffect(() => {
+		ensurePageInRange(pageCount);
+	}, [ensurePageInRange, pageCount]);
+
+	const columns = useMemo(
+		() => getRestaurantTeamColumns(canManageMember, actions),
+		[canManageMember, actions],
+	);
+	const config = useMemo(
+		() => ({ ...restaurantTeamTableConfig, isFiltered }),
+		[isFiltered],
+	);
 
 	return (
 		<DataTableProvider<RestaurantMember>
 			data={data}
 			columns={columns}
-			config={restaurantTeamTableConfig}
+			config={config}
 			entityName="Member"
 			enableRowSelection={false}
 			controlled={{
@@ -79,7 +104,7 @@ export function RestaurantTeamTable({
 				</DataTableView>
 
 				<DataTableView mode="mobile">
-					<TeamMobileList />
+					<TeamMobileList canManageMember={canManageMember} actions={actions} />
 				</DataTableView>
 
 				<DataTablePagination />
@@ -142,7 +167,13 @@ function TeamTableBody() {
 	);
 }
 
-function TeamMobileList() {
+function TeamMobileList({
+	canManageMember,
+	actions,
+}: {
+	canManageMember: (member: RestaurantMember) => boolean;
+	actions: RestaurantMemberActionHandlers;
+}) {
 	const { table } = useDataTableContext<RestaurantMember>();
 	const rows = table.getRowModel().rows;
 
@@ -153,7 +184,12 @@ function TeamMobileList() {
 	return (
 		<div className="space-y-3">
 			{rows.map((row) => (
-				<RestaurantMemberCard key={row.id} member={row.original} />
+				<RestaurantMemberCard
+					key={row.id}
+					member={row.original}
+					canManage={canManageMember(row.original)}
+					actions={actions}
+				/>
 			))}
 		</div>
 	);

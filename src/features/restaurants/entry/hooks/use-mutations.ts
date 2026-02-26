@@ -10,10 +10,12 @@ import {
 	restoreRestaurantFn,
 	updateRestaurantFn,
 } from "@/server/api/restaurants/functions";
+import { restaurantsKeys } from "@/server/api/restaurants/queries";
 import type {
 	Restaurant,
-	RestaurantFormValues,
+	RestaurantFormOutput,
 } from "@/server/api/restaurants/schema";
+import type { PaginationMeta } from "@/server/lib/types";
 import { RestaurantForm } from "../form/restaurant-form";
 import { useRestaurantsBulkMutation } from "./use-bulk-mutation";
 
@@ -22,12 +24,12 @@ export function useRestaurantsMutations() {
 	const queryClient = useQueryClient();
 
 	const invalidate = useCallback(
-		() => queryClient.invalidateQueries({ queryKey: ["restaurants"] }),
+		() => queryClient.invalidateQueries({ queryKey: restaurantsKeys.all }),
 		[queryClient],
 	);
 
 	const createMutation = useMutation({
-		mutationFn: (values: RestaurantFormValues) =>
+		mutationFn: (values: RestaurantFormOutput) =>
 			createRestaurantFn({ data: values }),
 		onSuccess: () => {
 			toast.success("Restaurant created successfully");
@@ -37,7 +39,7 @@ export function useRestaurantsMutations() {
 	});
 
 	const updateMutation = useMutation({
-		mutationFn: (params: { id: string; values: RestaurantFormValues }) =>
+		mutationFn: (params: { id: string; values: RestaurantFormOutput }) =>
 			updateRestaurantFn({ data: params }),
 		onSuccess: () => {
 			toast.success("Restaurant updated successfully");
@@ -48,24 +50,122 @@ export function useRestaurantsMutations() {
 
 	const archiveMutation = useMutation({
 		mutationFn: (id: string) => archiveRestaurantFn({ data: id }),
+		onMutate: async (id) => {
+			await queryClient.cancelQueries({ queryKey: restaurantsKeys.lists() });
+			const previousQueries = queryClient.getQueriesData<{
+				data: Restaurant[];
+				meta: PaginationMeta;
+			}>({ queryKey: restaurantsKeys.lists() });
+
+			queryClient.setQueriesData<{ data: Restaurant[]; meta: PaginationMeta }>(
+				{ queryKey: restaurantsKeys.lists() },
+				(old) => {
+					if (!old) return old;
+					return {
+						...old,
+						data: old.data
+							.map((r) =>
+								r.public_id === id
+									? { ...r, deleted_at: new Date().toISOString() }
+									: r,
+							)
+							.filter((r) => {
+								// Optimistically remove from list if it's likely a "Visible" only list
+								return r.public_id !== id || r.deleted_at === null;
+							}),
+					};
+				},
+			);
+
+			return { previousQueries };
+		},
+		onError: (_err, _id, context) => {
+			if (context?.previousQueries) {
+				for (const [queryKey, previousData] of context.previousQueries) {
+					queryClient.setQueryData(queryKey, previousData);
+				}
+			}
+		},
 		onSuccess: () => {
 			toast.success("Restaurant archived successfully");
+		},
+		onSettled: () => {
 			invalidate();
 		},
 	});
 
 	const restoreMutation = useMutation({
 		mutationFn: (id: string) => restoreRestaurantFn({ data: id }),
+		onMutate: async (id) => {
+			await queryClient.cancelQueries({ queryKey: restaurantsKeys.lists() });
+			const previousQueries = queryClient.getQueriesData<{
+				data: Restaurant[];
+				meta: PaginationMeta;
+			}>({ queryKey: restaurantsKeys.lists() });
+
+			queryClient.setQueriesData<{ data: Restaurant[]; meta: PaginationMeta }>(
+				{ queryKey: restaurantsKeys.lists() },
+				(old) => {
+					if (!old) return old;
+					return {
+						...old,
+						data: old.data.map((r) =>
+							r.public_id === id ? { ...r, deleted_at: null } : r,
+						),
+					};
+				},
+			);
+
+			return { previousQueries };
+		},
+		onError: (_err, _id, context) => {
+			if (context?.previousQueries) {
+				for (const [queryKey, previousData] of context.previousQueries) {
+					queryClient.setQueryData(queryKey, previousData);
+				}
+			}
+		},
 		onSuccess: () => {
 			toast.success("Restaurant restored successfully");
+		},
+		onSettled: () => {
 			invalidate();
 		},
 	});
 
 	const forceDeleteMutation = useMutation({
 		mutationFn: (id: string) => forceDeleteRestaurantFn({ data: id }),
+		onMutate: async (id) => {
+			await queryClient.cancelQueries({ queryKey: restaurantsKeys.lists() });
+			const previousQueries = queryClient.getQueriesData<{
+				data: Restaurant[];
+				meta: PaginationMeta;
+			}>({ queryKey: restaurantsKeys.lists() });
+
+			queryClient.setQueriesData<{ data: Restaurant[]; meta: PaginationMeta }>(
+				{ queryKey: restaurantsKeys.lists() },
+				(old) => {
+					if (!old) return old;
+					return {
+						...old,
+						data: old.data.filter((r) => r.public_id !== id),
+					};
+				},
+			);
+
+			return { previousQueries };
+		},
+		onError: (_err, _id, context) => {
+			if (context?.previousQueries) {
+				for (const [queryKey, previousData] of context.previousQueries) {
+					queryClient.setQueryData(queryKey, previousData);
+				}
+			}
+		},
 		onSuccess: () => {
 			toast.success("Restaurant permanently deleted");
+		},
+		onSettled: () => {
 			invalidate();
 		},
 	});

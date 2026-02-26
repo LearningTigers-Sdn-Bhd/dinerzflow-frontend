@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
@@ -8,6 +8,9 @@ import {
 	forceDeleteVoucherFn,
 	restoreVoucherFn,
 } from "@/server/api/vouchers/functions";
+import { vouchersKeys } from "@/server/api/vouchers/queries";
+import type { Voucher } from "@/server/api/vouchers/schema";
+import type { PaginationMeta } from "@/server/lib/types";
 
 type UseVouchersBulkMutationParams = {
 	restaurantId: string;
@@ -22,14 +25,51 @@ export function useVouchersBulkMutation({
 	close,
 	invalidate,
 }: UseVouchersBulkMutationParams) {
+	const queryClient = useQueryClient();
+
 	const bulkArchiveMutation = useMutation({
 		mutationFn: async (ids: string[]) => {
 			return Promise.all(
 				ids.map((id) => archiveVoucherFn({ data: { restaurantId, id } })),
 			);
 		},
+		onMutate: async (ids) => {
+			await queryClient.cancelQueries({
+				queryKey: vouchersKeys.lists(restaurantId),
+			});
+			const previousQueries = queryClient.getQueriesData<{
+				data: Voucher[];
+				meta: PaginationMeta;
+			}>({ queryKey: vouchersKeys.lists(restaurantId) });
+
+			queryClient.setQueriesData<{ data: Voucher[]; meta: PaginationMeta }>(
+				{ queryKey: vouchersKeys.lists(restaurantId) },
+				(old) => {
+					if (!old) return old;
+					return {
+						...old,
+						data: old.data.map((v) =>
+							ids.includes(v.public_id)
+								? { ...v, deleted_at: new Date().toISOString() }
+								: v,
+						),
+					};
+				},
+			);
+
+			return { previousQueries };
+		},
+		onError: (_err, _ids, context) => {
+			if (context?.previousQueries) {
+				for (const [queryKey, previousData] of context.previousQueries) {
+					queryClient.setQueryData(queryKey, previousData);
+				}
+			}
+		},
 		onSuccess: () => {
 			toast.success("Selected vouchers archived successfully");
+		},
+		onSettled: () => {
 			invalidate();
 			close();
 		},
@@ -41,8 +81,41 @@ export function useVouchersBulkMutation({
 				ids.map((id) => restoreVoucherFn({ data: { restaurantId, id } })),
 			);
 		},
+		onMutate: async (ids) => {
+			await queryClient.cancelQueries({
+				queryKey: vouchersKeys.lists(restaurantId),
+			});
+			const previousQueries = queryClient.getQueriesData<{
+				data: Voucher[];
+				meta: PaginationMeta;
+			}>({ queryKey: vouchersKeys.lists(restaurantId) });
+
+			queryClient.setQueriesData<{ data: Voucher[]; meta: PaginationMeta }>(
+				{ queryKey: vouchersKeys.lists(restaurantId) },
+				(old) => {
+					if (!old) return old;
+					return {
+						...old,
+						data: old.data.map((v) =>
+							ids.includes(v.public_id) ? { ...v, deleted_at: null } : v,
+						),
+					};
+				},
+			);
+
+			return { previousQueries };
+		},
+		onError: (_err, _ids, context) => {
+			if (context?.previousQueries) {
+				for (const [queryKey, previousData] of context.previousQueries) {
+					queryClient.setQueryData(queryKey, previousData);
+				}
+			}
+		},
 		onSuccess: () => {
 			toast.success("Selected vouchers restored successfully");
+		},
+		onSettled: () => {
 			invalidate();
 			close();
 		},
@@ -54,8 +127,39 @@ export function useVouchersBulkMutation({
 				ids.map((id) => forceDeleteVoucherFn({ data: { restaurantId, id } })),
 			);
 		},
+		onMutate: async (ids) => {
+			await queryClient.cancelQueries({
+				queryKey: vouchersKeys.lists(restaurantId),
+			});
+			const previousQueries = queryClient.getQueriesData<{
+				data: Voucher[];
+				meta: PaginationMeta;
+			}>({ queryKey: vouchersKeys.lists(restaurantId) });
+
+			queryClient.setQueriesData<{ data: Voucher[]; meta: PaginationMeta }>(
+				{ queryKey: vouchersKeys.lists(restaurantId) },
+				(old) => {
+					if (!old) return old;
+					return {
+						...old,
+						data: old.data.filter((v) => !ids.includes(v.public_id)),
+					};
+				},
+			);
+
+			return { previousQueries };
+		},
+		onError: (_err, _ids, context) => {
+			if (context?.previousQueries) {
+				for (const [queryKey, previousData] of context.previousQueries) {
+					queryClient.setQueryData(queryKey, previousData);
+				}
+			}
+		},
 		onSuccess: () => {
 			toast.success("Selected vouchers permanently deleted");
+		},
+		onSettled: () => {
 			invalidate();
 			close();
 		},

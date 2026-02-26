@@ -1,5 +1,5 @@
 import { flexRender } from "@tanstack/react-table";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
 	DataTableBulkActions,
 	DataTableEmpty,
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { Voucher, VoucherSearch } from "@/server/api/vouchers/schema";
+import type { VoucherActionHandlers } from "./data/action-menu";
 import { getVoucherColumns } from "./data/columns";
 import { useVouchersMobileSelection } from "./hooks/use-vouchers-mobile-selection";
 import { useVouchersMutations } from "./hooks/use-vouchers-mutations";
@@ -44,16 +45,41 @@ export function VouchersTable({
 		canForceDeleteVouchers: boolean;
 	};
 }) {
-	const columns = useMemo(
-		() => getVoucherColumns(restaurantId, permissions),
-		[restaurantId, permissions],
-	);
 	const {
 		openCreateModal,
+		openEditModal,
+		openArchiveConfirm,
+		openRestoreConfirm,
+		openForceDeleteConfirm,
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,
 	} = useVouchersMutations(restaurantId);
+	const actions = useMemo<VoucherActionHandlers>(
+		() => ({
+			onEdit: openEditModal,
+			onArchive: openArchiveConfirm,
+			onRestore: openRestoreConfirm,
+			onForceDelete: openForceDeleteConfirm,
+		}),
+		[
+			openEditModal,
+			openArchiveConfirm,
+			openRestoreConfirm,
+			openForceDeleteConfirm,
+		],
+	);
+	const columns = useMemo(
+		() => getVoucherColumns(permissions, actions),
+		[permissions, actions],
+	);
+	const tableUrlState = useVouchersTableUrlState(search);
+	const { ensurePageInRange } = tableUrlState;
+
+	useEffect(() => {
+		ensurePageInRange(pageCount);
+	}, [ensurePageInRange, pageCount]);
+
 	const configWithActions = useVouchersTableConfig({
 		openCreateModal,
 		openBulkArchiveConfirm,
@@ -62,8 +88,8 @@ export function VouchersTable({
 		canCreateVouchers: permissions.canCreateVouchers,
 		canArchiveVouchers: permissions.canArchiveVouchers,
 		canForceDeleteVouchers: permissions.canForceDeleteVouchers,
+		isFiltered: tableUrlState.isFiltered,
 	});
-	const tableUrlState = useVouchersTableUrlState(search);
 
 	const getRowId = useCallback((row: Voucher) => row.public_id, []);
 
@@ -100,10 +126,7 @@ export function VouchersTable({
 				</DataTableView>
 
 				<DataTableView mode="mobile">
-					<VouchersMobileList
-						restaurantId={restaurantId}
-						permissions={permissions}
-					/>
+					<VouchersMobileList permissions={permissions} actions={actions} />
 				</DataTableView>
 
 				<DataTablePagination />
@@ -185,15 +208,15 @@ function VouchersTableBody() {
 }
 
 function VouchersMobileList({
-	restaurantId,
 	permissions,
+	actions,
 }: {
-	restaurantId: string;
 	permissions: {
 		canEditVouchers: boolean;
 		canArchiveVouchers: boolean;
 		canForceDeleteVouchers: boolean;
 	};
+	actions: VoucherActionHandlers;
 }) {
 	const { table, config } = useDataTableContext<Voucher>();
 	const rows = table.getRowModel().rows;
@@ -210,9 +233,9 @@ function VouchersMobileList({
 			{rows.map((row) => (
 				<VoucherCard
 					key={row.id}
-					restaurantId={restaurantId}
 					voucher={row.original}
 					permissions={permissions}
+					actions={actions}
 					className={cn(
 						"cursor-pointer select-none border transition-colors",
 						row.getIsSelected() && "border-primary ring-1 ring-primary/40",

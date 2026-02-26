@@ -1,5 +1,5 @@
 import { flexRender } from "@tanstack/react-table";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
 	DataTableBulkActions,
 	DataTableEmpty,
@@ -24,6 +24,7 @@ import type {
 	RestaurantSearch,
 } from "@/server/api/restaurants/schema";
 import { RestaurantCard } from "./card";
+import type { RestaurantActionHandlers } from "./data/action-menu";
 import { getRestaurantColumns } from "./data/columns";
 import { useRestaurantsMutations } from "./hooks/use-mutations";
 import { useRestaurantsMobileSelection } from "./hooks/use-restaurants-mobile-selection";
@@ -40,24 +41,49 @@ export function RestaurantsTable({
 	pageCount: number;
 }) {
 	const { isSystemStaff } = useUserPermissions();
-	const columns = useMemo(
-		() => getRestaurantColumns(isSystemStaff),
-		[isSystemStaff],
-	);
 	const {
 		openCreateModal,
+		openEditModal,
+		openArchiveConfirm,
+		openRestoreConfirm,
+		openForceDeleteConfirm,
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,
 	} = useRestaurantsMutations();
+	const actions = useMemo<RestaurantActionHandlers>(
+		() => ({
+			onEdit: openEditModal,
+			onArchive: openArchiveConfirm,
+			onRestore: openRestoreConfirm,
+			onForceDelete: openForceDeleteConfirm,
+		}),
+		[
+			openEditModal,
+			openArchiveConfirm,
+			openRestoreConfirm,
+			openForceDeleteConfirm,
+		],
+	);
+	const columns = useMemo(
+		() => getRestaurantColumns(isSystemStaff, actions),
+		[isSystemStaff, actions],
+	);
+	const tableUrlState = useRestaurantsTableUrlState(search);
+	const { ensurePageInRange } = tableUrlState;
+
+	useEffect(() => {
+		ensurePageInRange(pageCount);
+	}, [ensurePageInRange, pageCount]);
+
 	const configWithActions = useRestaurantsTableConfig({
 		openCreateModal,
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,
 		canCreateRestaurant: isSystemStaff,
+		isFiltered: tableUrlState.isFiltered,
 	});
-	const tableUrlState = useRestaurantsTableUrlState(search);
 
 	const getRowId = useCallback((row: Restaurant) => row.public_id, []);
 
@@ -94,7 +120,7 @@ export function RestaurantsTable({
 				</DataTableView>
 
 				<DataTableView mode="mobile">
-					<RestaurantsMobileList />
+					<RestaurantsMobileList actions={actions} />
 				</DataTableView>
 
 				<DataTablePagination />
@@ -175,7 +201,11 @@ function RestaurantsTableBody() {
 	);
 }
 
-function RestaurantsMobileList() {
+function RestaurantsMobileList({
+	actions,
+}: {
+	actions: RestaurantActionHandlers;
+}) {
 	const { table, config } = useDataTableContext<Restaurant>();
 	const rows = table.getRowModel().rows;
 	const hasSelectedRows = table.getFilteredSelectedRowModel().rows.length > 0;
@@ -192,6 +222,7 @@ function RestaurantsMobileList() {
 				<RestaurantCard
 					key={row.id}
 					restaurant={row.original}
+					actions={actions}
 					className={cn(
 						"cursor-pointer select-none border transition-colors",
 						row.getIsSelected() && "border-primary ring-1 ring-primary/40",

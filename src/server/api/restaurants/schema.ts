@@ -35,15 +35,22 @@ export const restaurantSchema = z.object({
 
 export type Restaurant = z.infer<typeof restaurantSchema>;
 
-export const restaurantFormSchema = z.object({
-	name: z.string().min(1, "Name is required"),
-	slug: z.string().min(1, "Slug is required"),
-	description: z.string().optional().nullable(),
-	active_status: z.boolean().default(true),
-	webhook_url: z.string().url().optional().nullable().or(z.literal("")),
-});
+export const restaurantFormSchema = z
+	.object({
+		name: z.string().min(1, "Name is required"),
+		slug: z.string().min(1, "Slug is required"),
+		description: z.string().optional().nullable(),
+		active_status: z.boolean().default(true),
+		webhook_url: z.string().url().optional().nullable().or(z.literal("")),
+	})
+	.transform((data) => ({
+		...data,
+		slug: data.slug.trim().toLowerCase(),
+		webhook_url: data.webhook_url === "" ? null : data.webhook_url,
+	}));
 
-export type RestaurantFormValues = z.infer<typeof restaurantFormSchema>;
+export type RestaurantFormValues = z.input<typeof restaurantFormSchema>;
+export type RestaurantFormOutput = z.output<typeof restaurantFormSchema>;
 
 export const restaurantSearchSchema = z.object({
 	page: z.number().catch(restaurantSearchDefaults.page),

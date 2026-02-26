@@ -1,6 +1,6 @@
 import type { Table } from "@tanstack/react-table";
 import { X } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -24,29 +24,65 @@ function ToolbarSearchInput({
 	table,
 	searchKey,
 	searchPlaceholder,
+	debounceMs = 0,
 }: {
 	table: Table<unknown>;
 	searchKey?: string;
 	searchPlaceholder: string;
+	debounceMs?: number;
 }) {
-	if (searchKey) {
-		return (
-			<Input
-				placeholder={searchPlaceholder}
-				value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
-				onChange={(event) =>
-					table.getColumn(searchKey)?.setFilterValue(event.target.value)
-				}
-				className="h-8 w-full"
-			/>
-		);
-	}
+	const urlValue = searchKey
+		? ((table.getColumn(searchKey)?.getFilterValue() as string) ?? "")
+		: (table.getState().globalFilter ?? "");
+
+	const [localValue, setLocalValue] = useState(urlValue);
+
+	const prevUrlValueRef = useRef(urlValue);
+	useEffect(() => {
+		if (urlValue !== prevUrlValueRef.current) {
+			prevUrlValueRef.current = urlValue;
+			setLocalValue(urlValue);
+		}
+	}, [urlValue]);
+
+	const debounceTimerRef = useRef<number | null>(null);
+	useEffect(() => {
+		return () => {
+			if (debounceTimerRef.current !== null) {
+				window.clearTimeout(debounceTimerRef.current);
+			}
+		};
+	}, []);
+
+	const handleChange = (value: string) => {
+		setLocalValue(value);
+
+		if (debounceTimerRef.current !== null) {
+			window.clearTimeout(debounceTimerRef.current);
+		}
+
+		const commit = () => {
+			prevUrlValueRef.current = value;
+			if (searchKey) {
+				table.getColumn(searchKey)?.setFilterValue(value || undefined);
+			} else {
+				table.setGlobalFilter(value || undefined);
+			}
+			debounceTimerRef.current = null;
+		};
+
+		if (debounceMs > 0) {
+			debounceTimerRef.current = window.setTimeout(commit, debounceMs);
+		} else {
+			commit();
+		}
+	};
 
 	return (
 		<Input
 			placeholder={searchPlaceholder}
-			value={table.getState().globalFilter ?? ""}
-			onChange={(event) => table.setGlobalFilter(event.target.value)}
+			value={localValue}
+			onChange={(event) => handleChange(event.target.value)}
 			className="h-8 w-full"
 		/>
 	);
@@ -118,6 +154,7 @@ function ToolbarResetButton({
 			onClick={() => {
 				table.resetColumnFilters();
 				table.setGlobalFilter("");
+				table.setSorting([]);
 			}}
 			className={className}
 		>
@@ -144,6 +181,7 @@ export function DataTableToolbar() {
 
 	const searchKey = config?.search?.columnId;
 	const searchPlaceholder = config?.search?.placeholder ?? "Filter...";
+	const searchDebounceMs = config?.search?.debounceMs ?? 0;
 
 	return (
 		<div className="flex flex-col gap-2">
@@ -151,6 +189,7 @@ export function DataTableToolbar() {
 				table={table}
 				searchKey={searchKey}
 				searchPlaceholder={searchPlaceholder}
+				debounceMs={searchDebounceMs}
 			/>
 
 			<div className="md:hidden">

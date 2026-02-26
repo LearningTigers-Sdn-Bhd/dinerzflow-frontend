@@ -21,6 +21,7 @@ export interface DataTableConfig<TData = unknown> {
 	search?: {
 		columnId: string;
 		placeholder?: string;
+		debounceMs?: number;
 	};
 	filters?: {
 		columnId: string;
@@ -52,7 +53,8 @@ export interface DataTableConfig<TData = unknown> {
 		};
 	};
 	bulkActions?: DataTableBulkAction<TData>[];
-	isFiltered?: (table: Table<TData>) => boolean;
+	// biome-ignore lint/suspicious/noExplicitAny: Table generic is contravariant; any is required for assignability
+	isFiltered?: (table: Table<any>) => boolean;
 	onRowClick?: (row: TData) => void;
 }
 

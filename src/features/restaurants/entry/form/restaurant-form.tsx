@@ -7,13 +7,14 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
 	type Restaurant,
+	type RestaurantFormOutput,
 	type RestaurantFormValues,
 	restaurantFormSchema,
 } from "@/server/api/restaurants/schema";
 
 interface RestaurantFormPayload {
 	initialData?: Restaurant;
-	onSubmit: (values: RestaurantFormValues) => void | Promise<void>;
+	onSubmit: (values: RestaurantFormOutput) => void | Promise<void>;
 }
 
 export function RestaurantForm({
@@ -39,19 +40,13 @@ export function RestaurantForm({
 			},
 		},
 		onSubmit: async ({ value }) => {
-			await payload.onSubmit(value);
+			const validatedValue = restaurantFormSchema.parse(value);
+			await payload.onSubmit(validatedValue);
 		},
 	});
 
 	return (
-		<form
-			onSubmit={(e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				form.handleSubmit();
-			}}
-			className="space-y-4"
-		>
+		<form action={form.handleSubmit} className="space-y-4">
 			<div className="space-y-2">
 				<form.Field name="name">
 					{(field) => (
