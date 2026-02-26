@@ -1,0 +1,154 @@
+import type { ColumnDef } from "@tanstack/react-table";
+import { format } from "date-fns";
+import { DataTableColumnHeader } from "@/components/data-table";
+import { Badge } from "@/components/ui/badge";
+import type { Voucher } from "@/server/api/vouchers/schema";
+import { VoucherActionMenu } from "./action-menu";
+
+const voucherTypeLabels: Record<string, string> = {
+	percentage: "Percentage (%)",
+	fixed: "Fixed Amount",
+	free_items: "Free Items",
+};
+
+export const getVoucherColumns = (
+	restaurantId: string,
+	permissions: {
+		canEditVouchers: boolean;
+		canArchiveVouchers: boolean;
+		canForceDeleteVouchers: boolean;
+	},
+): ColumnDef<Voucher>[] => {
+	const columns: ColumnDef<Voucher>[] = [
+		{
+			accessorKey: "name",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Name" />
+			),
+			cell: ({ row }) => (
+				<div className="flex flex-col">
+					<span className="font-medium text-sm">{row.original.name}</span>
+					<span className="text-xs text-muted-foreground font-mono">
+						{row.original.code}
+					</span>
+				</div>
+			),
+		},
+		{
+			accessorKey: "voucher_type",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Type" />
+			),
+			cell: ({ row }) => {
+				const type = row.getValue("voucher_type") as string;
+				return <span className="text-sm">{voucherTypeLabels[type]}</span>;
+			},
+		},
+		{
+			accessorKey: "value",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Value" />
+			),
+			cell: ({ row }) => {
+				const type = row.original.voucher_type;
+				const value = row.original.value;
+
+				if (type === "percentage")
+					return <span className="text-sm">{value}%</span>;
+				if (type === "fixed") return <span className="text-sm">RM{value}</span>;
+				return (
+					<span className="text-muted-foreground italic text-xs">N/A</span>
+				);
+			},
+		},
+	];
+
+	if (permissions.canArchiveVouchers) {
+		columns.push({
+			accessorKey: "status",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Visibility" />
+			),
+			cell: ({ row }) => {
+				const isArchived = row.original.deleted_at !== null;
+				return (
+					<Badge variant={isArchived ? "outline" : "default"}>
+						{isArchived ? "Archived" : "Visible"}
+					</Badge>
+				);
+			},
+		});
+	}
+
+	columns.push(
+		{
+			accessorKey: "active_status",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Voucher Status" />
+			),
+			cell: ({ row }) => {
+				const isActive = row.getValue("active_status") as boolean;
+				return (
+					<Badge variant={isActive ? "default" : "secondary"}>
+						{isActive ? "Running" : "Closed"}
+					</Badge>
+				);
+			},
+		},
+		{
+			accessorKey: "usage",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Total Vouchers" />
+			),
+			cell: ({ row }) => {
+				const isLimited = row.original.is_limited;
+				const limit = row.original.count_limit;
+				return (
+					<span className="text-sm">{isLimited ? limit : "Unlimited"}</span>
+				);
+			},
+		},
+		{
+			accessorKey: "valid_from",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Start From" />
+			),
+			cell: ({ row }) => {
+				const date = row.getValue("valid_from") as string | null;
+				return date ? (
+					format(new Date(date), "MMM d, yyyy HH:mm")
+				) : (
+					<span className="text-muted-foreground italic text-xs">
+						Immediate
+					</span>
+				);
+			},
+		},
+		{
+			accessorKey: "valid_until",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Finish Until" />
+			),
+			cell: ({ row }) => {
+				const date = row.getValue("valid_until") as string | null;
+				return date ? (
+					format(new Date(date), "MMM d, yyyy HH:mm")
+				) : (
+					<span className="text-muted-foreground italic text-xs">Never</span>
+				);
+			},
+		},
+		{
+			id: "actions",
+			cell: ({ row }) => (
+				<VoucherActionMenu
+					restaurantId={restaurantId}
+					voucher={row.original}
+					permissions={permissions}
+				/>
+			),
+		},
+	);
+
+	return columns;
+};

@@ -1,0 +1,120 @@
+import { useMemo } from "react";
+import type { DataTableConfig } from "@/components/data-table";
+import type { Voucher } from "@/server/api/vouchers/schema";
+import { vouchersTableConfig } from "../data/control";
+import { isVouchersFilterDirty } from "./vouchers-filter-dirty";
+
+type BulkConfirmHandler = (ids: string[], onSuccess?: () => void) => void;
+
+type UseVouchersTableConfigParams = {
+	openCreateModal: () => void;
+	openBulkArchiveConfirm: BulkConfirmHandler;
+	openBulkRestoreConfirm: BulkConfirmHandler;
+	openBulkForceDeleteConfirm: BulkConfirmHandler;
+	canCreateVouchers: boolean;
+	canArchiveVouchers: boolean;
+	canForceDeleteVouchers: boolean;
+};
+
+export function useVouchersTableConfig({
+	openCreateModal,
+	openBulkArchiveConfirm,
+	openBulkRestoreConfirm,
+	openBulkForceDeleteConfirm,
+	canCreateVouchers,
+	canArchiveVouchers,
+	canForceDeleteVouchers,
+}: UseVouchersTableConfigParams) {
+	return useMemo<DataTableConfig<Voucher>>(
+		() => ({
+			...vouchersTableConfig,
+			isFiltered: isVouchersFilterDirty,
+			empty: {
+				...(vouchersTableConfig.empty ?? { title: "No vouchers found" }),
+				action: canCreateVouchers
+					? {
+							label: "Create Voucher",
+							onClick: openCreateModal,
+						}
+					: undefined,
+			},
+			bulkActions: [
+				{
+					id: "archive",
+					label: "Archive Selected",
+					variant: "destructive",
+					when: ({ selectedRows }) =>
+						canArchiveVouchers &&
+						selectedRows.some(
+							(row) => (row.original.deleted_at ?? null) === null,
+						),
+					onClick: ({ table, selectedRows }) => {
+						const ids = selectedRows
+							.map((row) => row.original)
+							.filter((v) => v.deleted_at === null)
+							.map((v) => v.public_id);
+
+						if (ids.length > 0) {
+							openBulkArchiveConfirm(ids, () => {
+								table.resetRowSelection();
+							});
+						}
+					},
+				},
+				{
+					id: "restore",
+					label: "Restore Selected",
+					variant: "outline",
+					when: ({ selectedRows }) =>
+						canArchiveVouchers &&
+						selectedRows.some(
+							(row) => (row.original.deleted_at ?? null) !== null,
+						),
+					onClick: ({ table, selectedRows }) => {
+						const ids = selectedRows
+							.map((row) => row.original)
+							.filter((v) => v.deleted_at !== null)
+							.map((v) => v.public_id);
+
+						if (ids.length > 0) {
+							openBulkRestoreConfirm(ids, () => {
+								table.resetRowSelection();
+							});
+						}
+					},
+				},
+				{
+					id: "force-remove",
+					label: "Force Remove",
+					variant: "destructive",
+					when: ({ selectedRows }) =>
+						canForceDeleteVouchers &&
+						selectedRows.some(
+							(row) => (row.original.deleted_at ?? null) !== null,
+						),
+					onClick: ({ table, selectedRows }) => {
+						const ids = selectedRows
+							.map((row) => row.original)
+							.filter((v) => v.deleted_at !== null)
+							.map((v) => v.public_id);
+
+						if (ids.length > 0) {
+							openBulkForceDeleteConfirm(ids, () => {
+								table.resetRowSelection();
+							});
+						}
+					},
+				},
+			],
+		}),
+		[
+			openBulkArchiveConfirm,
+			openBulkForceDeleteConfirm,
+			openBulkRestoreConfirm,
+			openCreateModal,
+			canCreateVouchers,
+			canArchiveVouchers,
+			canForceDeleteVouchers,
+		],
+	);
+}

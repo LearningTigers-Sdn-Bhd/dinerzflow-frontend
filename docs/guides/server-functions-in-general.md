@@ -72,7 +72,7 @@ Example in current code:
 
 This is already implemented in:
 
-- `src/server/api/premises/functions.ts`
+- `src/server/api/restaurants/functions.ts`
 
 ## Recommended file split
 

@@ -27,9 +27,9 @@ Why:
 const { open, close } = useModal()
 
 open({
-  title: "Create Premise",
+  title: "Create Restaurant",
   description: "Add a new business location.",
-  Content: PremiseForm,
+  Content: RestaurantForm,
   payload: {
     onSubmit: (values) => createMutation.mutate(values),
   },

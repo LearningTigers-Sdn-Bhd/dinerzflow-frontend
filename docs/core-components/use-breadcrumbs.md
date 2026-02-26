@@ -21,7 +21,7 @@ Call in route page components (index/detail pages), for example:
 ```ts
 useBreadcrumbs([
   { label: "Dashboard", link: "/dashboard" },
-  { label: "Premises", link: null },
+  { label: "Restaurants", link: null },
 ])
 ```
 

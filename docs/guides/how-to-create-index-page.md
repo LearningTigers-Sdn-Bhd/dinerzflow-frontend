@@ -4,8 +4,8 @@ This is the full playbook for building a new index page in this frontend.
 
 Reference implementation:
 
-- `src/routes/_authenticated/premises/index.tsx`
-- `src/features/premises/entry/table.tsx`
+- `src/routes/_authenticated/restaurants/index.tsx`
+- `src/features/restaurants/entry/table.tsx`
 
 ## 0. Goal and output
 

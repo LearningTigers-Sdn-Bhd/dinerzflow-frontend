@@ -36,7 +36,7 @@ const mutation = useMutation({
 - `use-mutations.ts` for single-item flows
 - `use-bulk-mutation.ts` for bulk flows
 
-This structure is already used in premises feature.
+This structure is already used in restaurants feature.
 
 ## Destructive actions pattern
 
@@ -55,7 +55,7 @@ For archive/delete/force-remove:
 
 ## Query invalidation guidance
 
-- invalidate by stable feature key (example: `["premises"]`)
+- invalidate by stable feature key (example: `["restaurants"]`)
 - avoid broad invalidation if not needed
 
 ## Error strategy

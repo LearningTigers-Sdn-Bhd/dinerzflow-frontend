@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const envSchema = z.object({
 	PUBLIC_API_BASE_URL: z.string().url().default("http://localhost:3000"),
+	VITE_IMAGE_SERVICE_URL: z.string().url().default("http://localhost:3001"),
+	VITE_IMAGE_SERVICE_KEY: z.string().min(1),
 	NODE_ENV: z
 		.enum(["development", "test", "production"])
 		.default("development"),

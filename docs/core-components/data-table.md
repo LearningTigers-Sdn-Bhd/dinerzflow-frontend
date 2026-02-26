@@ -34,7 +34,7 @@ Use `controlled` for externally managed table state:
   columns={columns}
   getRowId={getRowId}
   config={config}
-  entityName="Premise"
+  entityName="Restaurant"
   controlled={{
     sorting,
     onSortingChange,

@@ -60,8 +60,10 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 			<SidebarFooter>
 				<NavUser
 					user={{
+						id: session.id,
 						name: displayName,
 						email: session.email,
+						image_token: session.image_token,
 					}}
 				/>
 			</SidebarFooter>

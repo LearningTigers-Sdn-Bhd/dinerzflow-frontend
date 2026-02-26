@@ -4,14 +4,14 @@ import { cn } from "@/lib/utils";
 
 function Spinner({
 	className,
-	icon,
-	strokeWidth,
+	icon = Loading03Icon,
+	strokeWidth = 2,
 	...props
-}: React.ComponentProps<typeof HugeiconsIcon>) {
+}: Partial<React.ComponentProps<typeof HugeiconsIcon>>) {
 	return (
 		<HugeiconsIcon
-			icon={Loading03Icon}
-			strokeWidth={2}
+			icon={icon}
+			strokeWidth={strokeWidth}
 			role="status"
 			aria-label="Loading"
 			className={cn("size-4 animate-spin", className)}

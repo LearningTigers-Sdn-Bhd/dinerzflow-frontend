@@ -1,0 +1,75 @@
+import { Archive, Edit, MoreHorizontal, RotateCcw, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { Restaurant } from "@/server/api/restaurants/schema";
+import { useRestaurantsMutations } from "../hooks/use-mutations";
+
+export function RestaurantActionMenu({
+	restaurant,
+}: {
+	restaurant: Restaurant;
+}) {
+	const {
+		openEditModal,
+		openArchiveConfirm,
+		openRestoreConfirm,
+		openForceDeleteConfirm,
+	} = useRestaurantsMutations();
+	const isArchived = restaurant.deleted_at !== null;
+
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger
+				render={
+					<Button variant="ghost" className="h-8 w-8 p-0">
+						<MoreHorizontal className="h-4 w-4" />
+						<span className="sr-only">Open menu</span>
+					</Button>
+				}
+			/>
+			<DropdownMenuContent align="end" className="w-56">
+				<DropdownMenuGroup>
+					<DropdownMenuLabel>Actions</DropdownMenuLabel>
+					<DropdownMenuItem onClick={() => openEditModal(restaurant)}>
+						<Edit className="mr-2 h-4 w-4" />
+						Edit
+					</DropdownMenuItem>
+				</DropdownMenuGroup>
+				<DropdownMenuSeparator />
+				{isArchived ? (
+					<DropdownMenuGroup>
+						<DropdownMenuItem onClick={() => openRestoreConfirm(restaurant)}>
+							<RotateCcw className="mr-2 h-4 w-4" />
+							Restore
+						</DropdownMenuItem>
+						<DropdownMenuItem
+							onClick={() => openForceDeleteConfirm(restaurant)}
+							className="text-destructive"
+						>
+							<Trash2 className="mr-2 h-4 w-4" />
+							Delete Permanently
+						</DropdownMenuItem>
+					</DropdownMenuGroup>
+				) : (
+					<DropdownMenuGroup>
+						<DropdownMenuItem
+							onClick={() => openArchiveConfirm(restaurant)}
+							className="text-destructive"
+						>
+							<Archive className="mr-2 h-4 w-4" />
+							Archive
+						</DropdownMenuItem>
+					</DropdownMenuGroup>
+				)}
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}

@@ -1,0 +1,67 @@
+import { z } from "zod";
+
+export const voucherSearchDefaults = {
+	page: 1,
+	per_page: 10,
+	status: "active",
+	active_status: "all",
+	sort_by: "valid_from",
+	sort_order: "desc",
+} as const;
+
+export const voucherSchema = z.object({
+	id: z.number(),
+	public_id: z.string(),
+	name: z.string(),
+	code: z.string(),
+	description: z.string().nullable(),
+	voucher_type: z.enum(["percentage", "fixed", "free_items"]),
+	value: z.string().nullable(),
+	active_status: z.boolean(),
+	valid_from: z.string().nullable(),
+	valid_until: z.string().nullable(),
+	is_limited: z.boolean(),
+	count_limit: z.number().nullable(),
+	max_redemption: z.number(),
+	deleted_at: z.string().nullable(),
+	created_at: z.string(),
+	updated_at: z.string(),
+});
+
+export type Voucher = z.infer<typeof voucherSchema>;
+
+export const voucherFormSchema = z.object({
+	name: z.string().min(1, "Name is required"),
+	code: z.string().min(1, "Code is required"),
+	description: z.string().optional().nullable(),
+	voucher_type: z.enum(["percentage", "fixed", "free_items"]),
+	value: z.number().min(0, "Value must be positive").optional().nullable(),
+	active_status: z.boolean().default(true),
+	valid_from: z.string().optional().nullable(),
+	valid_until: z.string().optional().nullable(),
+	is_limited: z.boolean().default(false),
+	count_limit: z
+		.number()
+		.min(1, "Limit must be at least 1")
+		.optional()
+		.nullable(),
+	max_redemption: z.number().min(1, "Redemption must be at least 1").default(1),
+});
+
+export type VoucherFormValues = z.infer<typeof voucherFormSchema>;
+
+export const voucherSearchSchema = z.object({
+	page: z.number().catch(voucherSearchDefaults.page),
+	per_page: z.number().catch(voucherSearchDefaults.per_page),
+	q: z.string().optional(),
+	status: z
+		.enum(["active", "archived", "all"])
+		.catch(voucherSearchDefaults.status),
+	active_status: z
+		.enum(["active", "inactive", "all"])
+		.catch(voucherSearchDefaults.active_status),
+	sort_by: z.string().catch(voucherSearchDefaults.sort_by),
+	sort_order: z.enum(["asc", "desc"]).catch(voucherSearchDefaults.sort_order),
+});
+
+export type VoucherSearch = z.infer<typeof voucherSearchSchema>;

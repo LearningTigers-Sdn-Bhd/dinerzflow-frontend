@@ -18,6 +18,7 @@ export type AuthUser = {
 	email: string;
 	name: string;
 	role: string;
+	image_token?: string;
 };
 
 export type AuthResponse = {

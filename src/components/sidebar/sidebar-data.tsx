@@ -14,8 +14,8 @@ export const navMainItems: NavMainItemWithRoles[] = [
 		icon: LayoutDashboard,
 	},
 	{
-		title: "Premises",
-		url: "/premises",
+		title: "Restaurants",
+		url: "/restaurants",
 		icon: Building2,
 		roles: ["super_admin", "admin", "organizer", "member"],
 	},

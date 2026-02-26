@@ -6,8 +6,8 @@ import {
 	ShieldCheck,
 	User,
 } from "lucide-react";
-
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Image } from "@/components/image-handler";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -27,9 +27,10 @@ import { getInitials } from "@/lib/utils";
 
 interface UserProps {
 	user: {
+		id: string;
 		name: string;
 		email: string;
-		avatar?: string;
+		image_token?: string;
 	};
 }
 
@@ -38,8 +39,19 @@ function UserAvatar({ user }: UserProps) {
 
 	return (
 		<Avatar className="h-8 w-8 rounded-md after:rounded-md">
-			<AvatarImage className="rounded-md" src={user.avatar} alt={user.name} />
-			<AvatarFallback className="rounded-md">{initials || "MK"}</AvatarFallback>
+			{user.image_token ? (
+				<Image
+					src={user.image_token}
+					width={32}
+					height={32}
+					alt={user.name}
+					className="h-full w-full rounded-md object-cover"
+				/>
+			) : (
+				<AvatarFallback className="rounded-md">
+					{initials || "MK"}
+				</AvatarFallback>
+			)}
 		</Avatar>
 	);
 }

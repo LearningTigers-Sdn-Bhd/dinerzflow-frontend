@@ -5,13 +5,15 @@ export function useUserPermissions() {
 
 	const isSuperAdmin = session?.role === "super_admin";
 	const isSystemAdmin = session?.role === "admin";
+	const isOrganizer = session?.role === "organizer";
 	const isSystemStaff = isSuperAdmin || isSystemAdmin;
 
 	return {
 		role: session?.role,
 		isSuperAdmin,
 		isSystemAdmin,
+		isOrganizer,
 		isSystemStaff,
-		canCreatePremise: isSystemStaff,
+		canCreateRestaurant: isSystemStaff,
 	};
 }
