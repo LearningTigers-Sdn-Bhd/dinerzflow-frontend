@@ -53,6 +53,12 @@ function createTeamCollection(publicId: string) {
 				return result.data;
 			},
 
+			onInsert: async ({ transaction }) => {
+				// Inserts are written directly via addRestaurantMember / createRestaurantMember
+				// which call the API themselves. No-op here to satisfy the collection contract.
+				void transaction;
+			},
+
 			onUpdate: async ({ transaction }) => {
 				const mutation = transaction.mutations[0];
 				const id = mutation?.key as number;

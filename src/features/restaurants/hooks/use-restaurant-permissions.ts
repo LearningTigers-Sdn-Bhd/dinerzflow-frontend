@@ -3,39 +3,44 @@ import type { RestaurantMember } from "@/server/api/restaurant-team/schema";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 
 export function useRestaurantPermissions(restaurant: Restaurant) {
-	const { isOrganizer } = useUserPermissions();
+	const { isSuperAdmin, isSystemAdmin } = useUserPermissions();
 	const role = restaurant.current_user_role;
 
-	const isSystemStaff = role === "super_admin" || role === "admin";
+	// System-level roles bypass restaurant-level role checks entirely
+	const isSystemStaff = isSuperAdmin || isSystemAdmin;
 	const isRestaurantOwner = role === "restaurant_owner";
 	const isRestaurantAdmin = role === "restaurant_admin";
 	const isRestaurantMember = role === "restaurant_member";
 
-	// Higher roles have all permissions of lower roles
-	const canEditRestaurant = isSystemStaff; // Per requirement: only super_admin/admin can edit overview
+	// Per requirement: only super_admin/admin can edit or archive a restaurant
+	const canEditRestaurant = isSystemStaff;
 	const canArchiveRestaurant = isSystemStaff;
 
-	const canAssignMember = isSystemStaff; // Per requirement: only super_admin/admin can assign
-	const canCreateMember = isSystemStaff || isRestaurantOwner; // Per requirement: system staff + owner
+	const canAssignMember =
+		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+	const canCreateMember =
+		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
 
+	// Voucher permissions mirror backend VoucherPolicy.
+	// organizer is intentionally excluded — the backend grants it no extra access over member.
+	// When organizer is activated on the backend, add isOrganizer back here.
 	const canViewVouchers =
 		isSystemStaff ||
-		isOrganizer ||
 		isRestaurantOwner ||
 		isRestaurantAdmin ||
 		isRestaurantMember;
 	const canCreateVouchers =
-		isSystemStaff || isOrganizer || isRestaurantOwner || isRestaurantAdmin;
+		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
 	const canEditVouchers =
-		isSystemStaff || isOrganizer || isRestaurantOwner || isRestaurantAdmin;
-	const canArchiveVouchers = isSystemStaff || isOrganizer || isRestaurantOwner;
+		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+	const canArchiveVouchers = isSystemStaff || isRestaurantOwner;
 	const canForceDeleteVouchers = isSystemStaff;
 
 	const canManageMember = (targetMember: RestaurantMember) => {
 		if (isSystemStaff) return true;
 		if (isRestaurantOwner) return true;
 
-		// Per requirement: admin can edit role up to admin
+		// Per requirement: restaurant admin can only manage members, not other admins or owners
 		if (isRestaurantAdmin) {
 			return targetMember.role !== "owner" && targetMember.role !== "admin";
 		}

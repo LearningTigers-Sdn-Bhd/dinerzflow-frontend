@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import AuthLayout from "@/components/layout/auth-layout";
+import { AuthLayoutSkeleton } from "@/components/layout/auth-layout-skeleton";
 import { sessionQueryOptions } from "@/server/api/auth/query";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -12,6 +13,8 @@ export const Route = createFileRoute("/_authenticated")({
 			});
 		}
 	},
+	pendingComponent: AuthLayoutSkeleton,
+	pendingMs: 0,
 	component: RouteComponent,
 });
 

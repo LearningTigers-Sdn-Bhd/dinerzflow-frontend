@@ -1,5 +1,6 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import { NotFound } from "./components/not-found";
 import { getContext } from "./components/provider/root-provider";
 import { routeTree } from "./routeTree.gen";
 
@@ -12,6 +13,7 @@ export const getRouter = () => {
 		scrollRestoration: true,
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 30 * 1000,
+		defaultNotFoundComponent: NotFound,
 	});
 
 	setupRouterSsrQueryIntegration({

@@ -1,5 +1,6 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useMatchRoute } from "@tanstack/react-router";
 import { ChevronDown, LayoutDashboard, Ticket, Users } from "lucide-react";
+import { useMemo } from "react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -8,39 +9,42 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
-export default function RestaurantsLayout({
+export function RestaurantsLayout({
 	publicId,
 	children,
 }: {
 	publicId: string;
 	children: React.ReactNode;
 }) {
-	const router = useRouter();
+	const matchRoute = useMatchRoute();
 
-	const navItems = [
-		{
-			title: "Overview",
-			href: `/restaurants/${publicId}`,
-			icon: LayoutDashboard,
-		},
-		{
-			title: "Team",
-			href: `/restaurants/${publicId}/team`,
-			icon: Users,
-		},
-		{
-			title: "Vouchers",
-			href: `/restaurants/${publicId}/vouchers`,
-			icon: Ticket,
-		},
-	];
+	const navItems = useMemo(
+		() => [
+			{
+				title: "Overview",
+				href: `/restaurants/${publicId}`,
+				icon: LayoutDashboard,
+			},
+			{
+				title: "Team",
+				href: `/restaurants/${publicId}/team`,
+				icon: Users,
+			},
+			{
+				title: "Vouchers",
+				href: `/restaurants/${publicId}/vouchers`,
+				icon: Ticket,
+			},
+		],
+		[publicId],
+	);
 
 	const activeItem =
 		navItems.find((item) =>
-			router.matchRoute(
-				{ to: item.href },
-				{ fuzzy: item.href === `/restaurants/${publicId}` },
-			),
+			matchRoute({
+				to: item.href,
+				fuzzy: item.href === `/restaurants/${publicId}`,
+			}),
 		) || navItems[0];
 
 	return (
@@ -65,7 +69,7 @@ export default function RestaurantsLayout({
 									to={item.href}
 									className={cn(
 										"flex w-full items-center px-3 py-2 cursor-pointer rounded-md transition-colors",
-										router.matchRoute({ to: item.href }, { fuzzy: false })
+										matchRoute({ to: item.href, fuzzy: false })
 											? "bg-primary text-primary-foreground"
 											: "hover:bg-accent",
 									)}

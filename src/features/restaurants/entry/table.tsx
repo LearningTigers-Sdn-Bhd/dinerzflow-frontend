@@ -1,22 +1,12 @@
-import { flexRender } from "@tanstack/react-table";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import {
-	DataTableBulkActions,
 	DataTableEmpty,
-	DataTablePagination,
+	DataTableLayout,
 	DataTableProvider,
-	DataTableToolbar,
-	DataTableView,
 	useDataTableContext,
+	useDataTableMobileSelection,
 } from "@/components/data-table";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@/components/ui/table";
+import { useEnsurePageInRange } from "@/hooks/use-table-url-state";
 import { cn } from "@/lib/utils";
 import type {
 	Restaurant,
@@ -25,7 +15,6 @@ import type {
 import { RestaurantCard } from "./card";
 import type { RestaurantActionHandlers } from "./data/action-menu";
 import { getRestaurantColumns } from "./data/columns";
-import { useRestaurantsMobileSelection } from "./hooks/use-restaurants-mobile-selection";
 import { useRestaurantsTableConfig } from "./hooks/use-restaurants-table-config";
 import { useRestaurantsTableUrlState } from "./hooks/use-restaurants-table-url-state";
 import { useRestaurantsActions } from "./restaurants-actions-context";
@@ -69,11 +58,7 @@ export function RestaurantsTable({
 		[isSystemStaff, actions],
 	);
 	const tableUrlState = useRestaurantsTableUrlState(search);
-	const { ensurePageInRange } = tableUrlState;
-
-	useEffect(() => {
-		ensurePageInRange(pageCount);
-	}, [ensurePageInRange, pageCount]);
+	useEnsurePageInRange(tableUrlState.ensurePageInRange, pageCount);
 
 	const configWithActions = useRestaurantsTableConfig({
 		openCreateModal,
@@ -97,106 +82,15 @@ export function RestaurantsTable({
 			controlled={{
 				...tableUrlState,
 				manualFiltering: true,
-				manualSorting: true,
 				manualPagination: true,
 				pageCount,
 			}}
 		>
-			<div className="space-y-4">
-				<DataTableToolbar />
-
-				<DataTableView mode="desktop">
-					<div className="rounded-md border bg-card overflow-hidden">
-						<Table>
-							<TableHeader className="bg-muted/50">
-								<RestaurantsTableHeader />
-							</TableHeader>
-							<TableBody>
-								<RestaurantsTableBody />
-							</TableBody>
-						</Table>
-					</div>
-				</DataTableView>
-
-				<DataTableView mode="mobile">
-					<RestaurantsMobileList actions={actions} />
-				</DataTableView>
-
-				<DataTablePagination />
-
-				{isSystemStaff && <DataTableBulkActions />}
-			</div>
+			<DataTableLayout<Restaurant>
+				mobileList={<RestaurantsMobileList actions={actions} />}
+				showBulkActions={isSystemStaff}
+			/>
 		</DataTableProvider>
-	);
-}
-
-function RestaurantsTableHeader() {
-	const { table } = useDataTableContext<Restaurant>();
-
-	return (
-		<>
-			{table.getHeaderGroups().map((headerGroup) => (
-				<TableRow key={headerGroup.id}>
-					{headerGroup.headers.map((header) => (
-						<TableHead key={header.id}>
-							{header.isPlaceholder
-								? null
-								: flexRender(
-										header.column.columnDef.header,
-										header.getContext(),
-									)}
-						</TableHead>
-					))}
-				</TableRow>
-			))}
-		</>
-	);
-}
-
-function RestaurantsTableBody() {
-	const { table, config } = useDataTableContext<Restaurant>();
-	const rows = table.getRowModel().rows;
-
-	if (rows.length === 0) {
-		return (
-			<TableRow>
-				<TableCell
-					colSpan={table.getAllColumns().length}
-					className="h-[400px] text-center"
-				>
-					<DataTableEmpty />
-				</TableCell>
-			</TableRow>
-		);
-	}
-
-	return (
-		<>
-			{rows.map((row) => (
-				<TableRow
-					key={row.id}
-					data-state={row.getIsSelected() && "selected"}
-					className={cn(config?.onRowClick && "cursor-pointer")}
-					onClick={() => config?.onRowClick?.(row.original)}
-				>
-					{row.getVisibleCells().map((cell) => (
-						<TableCell
-							key={cell.id}
-							onClick={(e) => {
-								if (
-									cell.column.id === "select" ||
-									cell.column.id === "actions"
-								) {
-									e.stopPropagation();
-								}
-							}}
-						>
-							{flexRender(cell.column.columnDef.cell, cell.getContext())}
-						</TableCell>
-					))}
-				</TableRow>
-			))}
-		</>
 	);
 }
 
@@ -208,7 +102,8 @@ function RestaurantsMobileList({
 	const { table, config } = useDataTableContext<Restaurant>();
 	const rows = table.getRowModel().rows;
 	const hasSelectedRows = table.getFilteredSelectedRowModel().rows.length > 0;
-	const { getCardSelectionHandlers } = useRestaurantsMobileSelection();
+	const { getCardSelectionHandlers } =
+		useDataTableMobileSelection<Restaurant>();
 	const enableRowSelection = table.options.enableRowSelection;
 
 	if (rows.length === 0) {

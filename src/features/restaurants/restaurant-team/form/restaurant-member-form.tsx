@@ -19,6 +19,7 @@ import { FetchUsersSelectInput } from "./fetch-users-select-input";
 interface RestaurantMemberFormPayload {
 	publicId: string;
 	initialData?: RestaurantMember;
+	isSystemStaff?: boolean;
 	onSubmit: (values: { email: string; role: string }) => void | Promise<void>;
 }
 
@@ -26,6 +27,7 @@ export function RestaurantMemberForm({
 	payload,
 	close,
 }: ModalContentProps<RestaurantMemberFormPayload>) {
+	const { isSystemStaff = false } = payload;
 	const form = useForm({
 		defaultValues: {
 			email: payload.initialData?.user_details.email ?? "",
@@ -105,7 +107,9 @@ export function RestaurantMemberForm({
 									</SelectValue>
 								</SelectTrigger>
 								<SelectContent>
-									<SelectItem value="owner">Owner</SelectItem>
+									{isSystemStaff && (
+										<SelectItem value="owner">Owner</SelectItem>
+									)}
 									<SelectItem value="admin">Admin</SelectItem>
 									<SelectItem value="member">Member</SelectItem>
 								</SelectContent>

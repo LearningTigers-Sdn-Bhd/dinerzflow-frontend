@@ -53,18 +53,30 @@ export type RestaurantFormValues = z.input<typeof restaurantFormSchema>;
 export type RestaurantFormOutput = z.output<typeof restaurantFormSchema>;
 
 export const restaurantSearchSchema = z.object({
-	page: z.number().catch(restaurantSearchDefaults.page),
-	per_page: z.number().catch(restaurantSearchDefaults.per_page),
+	page: z.coerce
+		.number()
+		.default(restaurantSearchDefaults.page)
+		.catch(restaurantSearchDefaults.page),
+	per_page: z.coerce
+		.number()
+		.default(restaurantSearchDefaults.per_page)
+		.catch(restaurantSearchDefaults.per_page),
 	q: z.string().optional(),
 	status: z
 		.enum(["active", "archived", "all"])
+		.default(restaurantSearchDefaults.status)
 		.catch(restaurantSearchDefaults.status),
 	active_status: z
 		.enum(["active", "inactive", "all"])
+		.default(restaurantSearchDefaults.active_status)
 		.catch(restaurantSearchDefaults.active_status),
-	sort_by: z.string().catch(restaurantSearchDefaults.sort_by),
+	sort_by: z
+		.string()
+		.default(restaurantSearchDefaults.sort_by)
+		.catch(restaurantSearchDefaults.sort_by),
 	sort_order: z
 		.enum(["asc", "desc"])
+		.default(restaurantSearchDefaults.sort_order)
 		.catch(restaurantSearchDefaults.sort_order),
 });
 

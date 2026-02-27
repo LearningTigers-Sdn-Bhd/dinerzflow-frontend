@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+export const restaurantMemberSearchDefaults = {
+	page: 1,
+	per_page: 10,
+	sort_by: "created_at",
+	sort_order: "desc",
+	role: "all",
+} as const;
+
 export const restaurantMemberSchema = z.object({
 	id: z.number(),
 	restaurant_id: z.number(),
@@ -25,22 +33,29 @@ export type RestaurantMemberFormValues = z.infer<
 >;
 
 export const restaurantMemberSearchSchema = z.object({
-	page: z.number().catch(1),
-	per_page: z.number().catch(10),
+	page: z.coerce
+		.number()
+		.default(restaurantMemberSearchDefaults.page)
+		.catch(restaurantMemberSearchDefaults.page),
+	per_page: z.coerce
+		.number()
+		.default(restaurantMemberSearchDefaults.per_page)
+		.catch(restaurantMemberSearchDefaults.per_page),
 	q: z.string().optional(),
-	sort_by: z.string().catch("created_at"),
-	sort_order: z.enum(["asc", "desc"]).catch("desc"),
-	role: z.enum(["all", "owner", "admin", "member"]).catch("all"),
+	sort_by: z
+		.string()
+		.default(restaurantMemberSearchDefaults.sort_by)
+		.catch(restaurantMemberSearchDefaults.sort_by),
+	sort_order: z
+		.enum(["asc", "desc"])
+		.default(restaurantMemberSearchDefaults.sort_order)
+		.catch(restaurantMemberSearchDefaults.sort_order),
+	role: z
+		.enum(["all", "owner", "admin", "member"])
+		.default(restaurantMemberSearchDefaults.role)
+		.catch(restaurantMemberSearchDefaults.role),
 });
 
 export type RestaurantMemberSearch = z.infer<
 	typeof restaurantMemberSearchSchema
 >;
-
-export const restaurantMemberSearchDefaults: RestaurantMemberSearch = {
-	page: 1,
-	per_page: 10,
-	sort_by: "created_at",
-	sort_order: "desc",
-	role: "all",
-};

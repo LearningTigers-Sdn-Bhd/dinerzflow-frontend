@@ -72,17 +72,31 @@ export type VoucherFormValues = z.input<typeof voucherFormSchema>;
 export type VoucherFormOutput = z.output<typeof voucherFormSchema>;
 
 export const voucherSearchSchema = z.object({
-	page: z.number().catch(voucherSearchDefaults.page),
-	per_page: z.number().catch(voucherSearchDefaults.per_page),
+	page: z.coerce
+		.number()
+		.default(voucherSearchDefaults.page)
+		.catch(voucherSearchDefaults.page),
+	per_page: z.coerce
+		.number()
+		.default(voucherSearchDefaults.per_page)
+		.catch(voucherSearchDefaults.per_page),
 	q: z.string().optional(),
 	status: z
 		.enum(["active", "archived", "all"])
+		.default(voucherSearchDefaults.status)
 		.catch(voucherSearchDefaults.status),
 	active_status: z
 		.enum(["active", "inactive", "all"])
+		.default(voucherSearchDefaults.active_status)
 		.catch(voucherSearchDefaults.active_status),
-	sort_by: z.string().catch(voucherSearchDefaults.sort_by),
-	sort_order: z.enum(["asc", "desc"]).catch(voucherSearchDefaults.sort_order),
+	sort_by: z
+		.string()
+		.default(voucherSearchDefaults.sort_by)
+		.catch(voucherSearchDefaults.sort_by),
+	sort_order: z
+		.enum(["asc", "desc"])
+		.default(voucherSearchDefaults.sort_order)
+		.catch(voucherSearchDefaults.sort_order),
 });
 
 export type VoucherSearch = z.infer<typeof voucherSearchSchema>;

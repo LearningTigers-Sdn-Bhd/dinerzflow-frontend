@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { z } from "zod";
-import RestaurantsLayout from "@/features/restaurants/layout/restaurants-layout";
+import { RestaurantsLayout } from "@/features/restaurants/layout/restaurants-layout";
 import { isForbiddenOrNotFoundError } from "@/lib/http-error";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
@@ -35,9 +35,7 @@ export const Route = createFileRoute("/_authenticated/restaurants/$publicId")({
 
 function RouteComponent() {
 	const { publicId } = Route.useParams();
-	const { data: restaurant } = useQuery(restaurantQueryOptions(publicId));
-
-	if (!restaurant) return null;
+	useSuspenseQuery(restaurantQueryOptions(publicId));
 
 	return (
 		<RestaurantsLayout publicId={publicId}>

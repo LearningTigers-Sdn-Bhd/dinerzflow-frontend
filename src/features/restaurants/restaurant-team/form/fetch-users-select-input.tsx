@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import {
 	Combobox,
 	ComboboxContent,
@@ -22,16 +22,8 @@ export function FetchUsersSelectInput({
 	onSelect,
 	disabled,
 }: FetchUsersSelectInputProps) {
-	const [search, setSearch] = useState("");
 	const [debouncedSearch, setDebouncedSearch] = useState("");
 	const id = useId();
-
-	useEffect(() => {
-		const timer = setTimeout(() => {
-			setDebouncedSearch(search);
-		}, 300);
-		return () => clearTimeout(timer);
-	}, [search]);
 
 	const { data: rawData, isLoading } = useQuery({
 		queryKey: ["available-users", restaurantId, debouncedSearch],
@@ -46,8 +38,14 @@ export function FetchUsersSelectInput({
 		<div className="space-y-1">
 			<Label htmlFor={id}>Search Member</Label>
 			<Combobox
-				onValueChange={(val) => {
-					const user = users.find((u) => u.email === val);
+				onInputValueChange={(inputValue) => {
+					const timer = setTimeout(() => {
+						setDebouncedSearch(inputValue);
+					}, 300);
+					return () => clearTimeout(timer);
+				}}
+				onValueChange={(email) => {
+					const user = users.find((u) => u.email === email);
 					if (user) {
 						onSelect({ email: user.email, name: user.name });
 					}
@@ -56,8 +54,6 @@ export function FetchUsersSelectInput({
 				<ComboboxInput
 					id={id}
 					placeholder="Search by name, email or phone..."
-					value={search}
-					onChange={(e) => setSearch(e.target.value)}
 					disabled={disabled}
 					autoComplete="off"
 				/>

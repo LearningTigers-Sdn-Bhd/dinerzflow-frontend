@@ -13,7 +13,8 @@ export const getRestaurantTeamColumns = (
 	actions: RestaurantMemberActionHandlers,
 ): ColumnDef<RestaurantMember>[] => [
 	{
-		accessorKey: "name",
+		id: "name",
+		accessorFn: (row) => row.user_details.name,
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="Name" />
 		),

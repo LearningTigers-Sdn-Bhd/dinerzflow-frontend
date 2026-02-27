@@ -6,15 +6,14 @@ import {
 	useEffect,
 	useRef,
 } from "react";
-import { useDataTableContext } from "@/components/data-table";
-import type { Voucher } from "@/server/api/vouchers/schema";
+import { useDataTableContext } from "./context";
 
 const SELECT_HOLD_DURATION = 450;
 const HOLD_EXCLUDE_SELECTOR =
 	"button, a, input, textarea, select, [role='button'], [data-no-select-hold]";
 
-export function useVouchersMobileSelection() {
-	const { config } = useDataTableContext<Voucher>();
+export function useDataTableMobileSelection<TData>() {
+	const { config } = useDataTableContext<TData>();
 	const longPressTimerRef = useRef<number | null>(null);
 	const didLongPressRef = useRef(false);
 
@@ -30,7 +29,7 @@ export function useVouchersMobileSelection() {
 	}, [clearLongPressTimer]);
 
 	const startRowHold = useCallback(
-		(row: Row<Voucher>, event: PointerEvent<HTMLDivElement>) => {
+		(row: Row<TData>, event: PointerEvent<HTMLDivElement>) => {
 			const target = event.target as HTMLElement;
 			if (target.closest(HOLD_EXCLUDE_SELECTOR)) {
 				return;
@@ -48,7 +47,7 @@ export function useVouchersMobileSelection() {
 	);
 
 	const getCardSelectionHandlers = useCallback(
-		(row: Row<Voucher>, hasSelectionMode: boolean) => ({
+		(row: Row<TData>, hasSelectionMode: boolean) => ({
 			onPointerDown: (event: PointerEvent<HTMLDivElement>) =>
 				startRowHold(row, event),
 			onPointerUp: clearLongPressTimer,

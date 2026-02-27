@@ -1,16 +1,18 @@
 import { useLiveSuspenseQuery } from "@tanstack/react-db";
-import { createFileRoute } from "@tanstack/react-router";
-import { createElement, lazy, Suspense, useMemo } from "react";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { zodValidator } from "@tanstack/zod-adapter";
+import { lazy, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { Main } from "@/components/layout/main";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
-import { Spinner } from "@/components/ui/spinner";
 import { RestaurantsHeader } from "@/features/restaurants/entry/header";
 import { RestaurantsActionsProvider } from "@/features/restaurants/entry/restaurants-actions-context";
 import { RestaurantsTable } from "@/features/restaurants/entry/table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
+import { useClientPaginatedFilter } from "@/hooks/use-client-paginated-filter";
 import { useModal } from "@/hooks/use-modal";
 import { useUserPermissions } from "@/hooks/use-user-permissions";
+import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
 import type {
 	Restaurant,
 	RestaurantFormOutput,
@@ -27,7 +29,11 @@ import {
 	restoreRestaurant,
 	updateRestaurant,
 } from "@/server/api/restaurants";
-import { restaurantSearchSchema } from "@/server/api/restaurants/schema";
+import {
+	type RestaurantSearch,
+	restaurantSearchDefaults,
+	restaurantSearchSchema,
+} from "@/server/api/restaurants/schema";
 
 const LazyRestaurantForm = lazy(() =>
 	import("@/features/restaurants/entry/form/restaurant-form").then(
@@ -35,22 +41,13 @@ const LazyRestaurantForm = lazy(() =>
 	),
 );
 
-function RestaurantFormModal(props: unknown) {
-	return createElement(
-		Suspense,
-		{
-			fallback: createElement(
-				"div",
-				{ className: "flex min-h-28 items-center justify-center" },
-				createElement(Spinner, { className: "h-5 w-5" }),
-			),
-		},
-		createElement(LazyRestaurantForm, props as never),
-	);
-}
+const RestaurantFormModal = createLazyFormModal(LazyRestaurantForm);
 
 export const Route = createFileRoute("/_authenticated/restaurants/")({
-	validateSearch: restaurantSearchSchema,
+	validateSearch: zodValidator(restaurantSearchSchema),
+	search: {
+		middlewares: [stripSearchParams(restaurantSearchDefaults)],
+	},
 	loaderDeps: ({ search }) => ({ search }),
 	loader: ({ context, deps }) =>
 		context.queryClient.ensureQueryData(restaurantsQueryOptions(deps.search)),
@@ -204,41 +201,45 @@ function RestaurantsPageComponent() {
 		[open, close],
 	);
 
-	useBreadcrumbs([
-		{ label: "Dashboard", link: "/dashboard" },
-		{ label: "Restaurants", link: null },
-	]);
-
-	// Filter and paginate client-side from the live collection using search params
-	const filtered = useMemo(() => {
-		let items = allRestaurants as Restaurant[];
-		if (search.status === "active") {
-			items = items.filter((r) => r.deleted_at === null);
-		} else if (search.status === "archived") {
-			items = items.filter((r) => r.deleted_at !== null);
-		}
-		if (search.q) {
-			const q = search.q.toLowerCase();
-			items = items.filter(
-				(r) =>
-					r.name.toLowerCase().includes(q) || r.slug.toLowerCase().includes(q),
-			);
-		}
-		if (search.active_status !== "all") {
-			const isActive = search.active_status === "active";
-			items = items.filter((r) => r.active_status === isActive);
-		}
-		return items;
-	}, [allRestaurants, search]);
-
-	const pageCount = Math.max(
-		1,
-		Math.ceil(filtered.length / (search.per_page ?? 10)),
+	const breadcrumbs = useMemo(
+		() => [
+			{ label: "Dashboard", link: "/dashboard" },
+			{ label: "Restaurants", link: null },
+		],
+		[],
 	);
-	const pageIndex = (search.page ?? 1) - 1;
-	const paginatedData = filtered.slice(
-		pageIndex * (search.per_page ?? 10),
-		(pageIndex + 1) * (search.per_page ?? 10),
+	useBreadcrumbs(breadcrumbs);
+
+	const filterRestaurants = useCallback(
+		(items: Restaurant[], s: RestaurantSearch) => {
+			let result = items;
+			if (s.status === "active") {
+				result = result.filter((r) => r.deleted_at === null);
+			} else if (s.status === "archived") {
+				result = result.filter((r) => r.deleted_at !== null);
+			}
+			if (s.q) {
+				const q = s.q.toLowerCase();
+				result = result.filter(
+					(r) =>
+						r.name.toLowerCase().includes(q) ||
+						r.slug.toLowerCase().includes(q),
+				);
+			}
+			if (s.active_status !== "all") {
+				const isActive = s.active_status === "active";
+				result = result.filter((r) => r.active_status === isActive);
+			}
+
+			return result;
+		},
+		[],
+	);
+
+	const { paginatedData, pageCount } = useClientPaginatedFilter(
+		allRestaurants as Restaurant[],
+		search,
+		filterRestaurants,
 	);
 
 	return (

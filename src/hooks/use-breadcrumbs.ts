@@ -1,4 +1,4 @@
-import { useEffect, useId } from "react";
+import { useId, useLayoutEffect } from "react";
 import type { BreadcrumbListItem } from "@/store/breadcrumbs-store";
 import { useBreadcrumbStore } from "@/store/breadcrumbs-store";
 
@@ -9,7 +9,7 @@ export function useBreadcrumbs(items: BreadcrumbListItem[]) {
 		(s) => s.unregisterBreadcrumbs,
 	);
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		registerBreadcrumbs(id, items);
 
 		return () => {

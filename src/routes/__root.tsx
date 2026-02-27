@@ -6,14 +6,13 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { AppToaster } from "@/components/app-toaster";
 import { ModalProvider } from "@/components/modal/modal-provider";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { AuthProvider } from "@/components/provider/auth-provider";
 import RootProvider from "@/components/provider/root-provider";
 import { ThemeProvider } from "@/components/provider/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { sessionQueryOptions } from "@/server/api/auth/query";
 
 import appCss from "@/styles.css?url";
@@ -54,13 +53,26 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 	shellComponent: RootDocument,
 });
 
+const themeScript = `
+(function() {
+  try {
+    var theme = localStorage.getItem('dinerzflow-theme');
+    var resolved = theme === 'dark' || theme === 'light'
+      ? theme
+      : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.classList.add(resolved);
+  } catch (e) {}
+})();
+`;
+
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const { queryClient } = Route.useRouteContext();
-	const isMobile = useIsMobile();
 
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
+				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: intentional inline script to prevent theme FOUC on SSR */}
+				<script dangerouslySetInnerHTML={{ __html: themeScript }} />
 				<HeadContent />
 			</head>
 			<body>
@@ -69,9 +81,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						<ThemeProvider defaultTheme="system" storageKey="dinerzflow-theme">
 							<ModalProvider>
 								<TooltipProvider>
-									<Toaster
-										position={isMobile ? "top-center" : "bottom-right"}
-									/>
+									<AppToaster />
 									<NavigationProgress />
 									{children}
 								</TooltipProvider>

@@ -5,7 +5,7 @@ import type {
 	SortingState,
 	Table,
 } from "@tanstack/react-table";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 type SearchRecord = Record<string, unknown>;
 
@@ -67,6 +67,19 @@ type UseTableUrlStateReturn = {
 		opts?: { resetTo?: "first" | "last" },
 	) => void;
 };
+
+/**
+ * Runs ensurePageInRange whenever pageCount changes, replacing the identical
+ * useEffect(ensurePageInRange, [ensurePageInRange, pageCount]) repeated in every table component.
+ */
+export function useEnsurePageInRange(
+	ensurePageInRange: (pageCount: number) => void,
+	pageCount: number,
+) {
+	useEffect(() => {
+		ensurePageInRange(pageCount);
+	}, [ensurePageInRange, pageCount]);
+}
 
 export function useTableUrlState(
 	params: UseTableUrlStateParams,

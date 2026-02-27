@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from "react";
+import { createFeatureContext } from "@/lib/create-feature-context";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 
 export type RestaurantsPermissions = {
@@ -17,31 +17,5 @@ export type RestaurantsActionsContextValue = {
 	permissions: RestaurantsPermissions;
 };
 
-const RestaurantsActionsContext =
-	createContext<RestaurantsActionsContextValue | null>(null);
-
-export function RestaurantsActionsProvider({
-	value,
-	children,
-}: {
-	value: RestaurantsActionsContextValue;
-	children: ReactNode;
-}) {
-	return (
-		<RestaurantsActionsContext.Provider value={value}>
-			{children}
-		</RestaurantsActionsContext.Provider>
-	);
-}
-
-export function useRestaurantsActions() {
-	const context = useContext(RestaurantsActionsContext);
-
-	if (!context) {
-		throw new Error(
-			"useRestaurantsActions must be used within RestaurantsActionsProvider",
-		);
-	}
-
-	return context;
-}
+export const [useRestaurantsActions, RestaurantsActionsProvider] =
+	createFeatureContext<RestaurantsActionsContextValue>("RestaurantsActions");

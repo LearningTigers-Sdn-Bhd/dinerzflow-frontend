@@ -1,17 +1,23 @@
 import { useLiveSuspenseQuery } from "@tanstack/react-db";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { createElement, lazy, Suspense, useMemo } from "react";
+import {
+	createFileRoute,
+	redirect,
+	stripSearchParams,
+} from "@tanstack/react-router";
+import { zodValidator } from "@tanstack/zod-adapter";
+import { lazy, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { Main } from "@/components/layout/main";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
-import { Spinner } from "@/components/ui/spinner";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { VouchersActionsProvider } from "@/features/restaurants/vouchers/vouchers-actions-context";
 import { VouchersHeader } from "@/features/restaurants/vouchers/vouchers-header";
 import { VouchersTable } from "@/features/restaurants/vouchers/vouchers-table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
+import { useClientPaginatedFilter } from "@/hooks/use-client-paginated-filter";
 import { useModal } from "@/hooks/use-modal";
+import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
 import { isForbiddenOrNotFoundError } from "@/lib/http-error";
 import { sessionQueryOptions } from "@/server/api/auth/query";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
@@ -29,7 +35,11 @@ import {
 	updateVoucher,
 	vouchersListQueryOptions,
 } from "@/server/api/vouchers";
-import { voucherSearchSchema } from "@/server/api/vouchers/schema";
+import {
+	type VoucherSearch,
+	voucherSearchDefaults,
+	voucherSearchSchema,
+} from "@/server/api/vouchers/schema";
 
 const LazyVoucherForm = lazy(() =>
 	import("@/features/restaurants/vouchers/form/voucher-form").then(
@@ -37,19 +47,7 @@ const LazyVoucherForm = lazy(() =>
 	),
 );
 
-function VoucherFormModal(props: unknown) {
-	return createElement(
-		Suspense,
-		{
-			fallback: createElement(
-				"div",
-				{ className: "flex min-h-28 items-center justify-center" },
-				createElement(Spinner, { className: "h-5 w-5" }),
-			),
-		},
-		createElement(LazyVoucherForm, props as never),
-	);
-}
+const VoucherFormModal = createLazyFormModal(LazyVoucherForm);
 
 function canViewVouchers(
 	sessionRole: string | undefined,
@@ -69,7 +67,10 @@ function canViewVouchers(
 export const Route = createFileRoute(
 	"/_authenticated/restaurants/$publicId/vouchers",
 )({
-	validateSearch: (search) => voucherSearchSchema.parse(search),
+	validateSearch: zodValidator(voucherSearchSchema),
+	search: {
+		middlewares: [stripSearchParams(voucherSearchDefaults)],
+	},
 	loaderDeps: ({ search }) => ({ search }),
 	loader: async ({ context, params, deps }) => {
 		try {
@@ -130,35 +131,32 @@ function VouchersPageComponent() {
 		[publicId],
 	);
 
-	const filtered = useMemo(() => {
-		let items = allVouchers as Voucher[];
-		if (search.status === "active") {
-			items = items.filter((v) => v.deleted_at === null);
-		} else if (search.status === "archived") {
-			items = items.filter((v) => v.deleted_at !== null);
+	const filterVouchers = useCallback((items: Voucher[], s: VoucherSearch) => {
+		let result = items;
+		if (s.status === "active") {
+			result = result.filter((v) => v.deleted_at === null);
+		} else if (s.status === "archived") {
+			result = result.filter((v) => v.deleted_at !== null);
 		}
-		if (search.q) {
-			const q = search.q.toLowerCase();
-			items = items.filter(
+		if (s.q) {
+			const q = s.q.toLowerCase();
+			result = result.filter(
 				(v) =>
 					v.name.toLowerCase().includes(q) || v.code.toLowerCase().includes(q),
 			);
 		}
-		if (search.active_status !== "all") {
-			const isActive = search.active_status === "active";
-			items = items.filter((v) => v.active_status === isActive);
+		if (s.active_status !== "all") {
+			const isActive = s.active_status === "active";
+			result = result.filter((v) => v.active_status === isActive);
 		}
-		return items;
-	}, [allVouchers, search]);
 
-	const pageCount = Math.max(
-		1,
-		Math.ceil(filtered.length / (search.per_page ?? 10)),
-	);
-	const pageIndex = (search.page ?? 1) - 1;
-	const paginatedData = filtered.slice(
-		pageIndex * (search.per_page ?? 10),
-		(pageIndex + 1) * (search.per_page ?? 10),
+		return result;
+	}, []);
+
+	const { paginatedData, pageCount } = useClientPaginatedFilter(
+		allVouchers as Voucher[],
+		search,
+		filterVouchers,
 	);
 
 	const voucherActions = useMemo(
@@ -299,12 +297,16 @@ function VouchersPageComponent() {
 		[open, close, publicId],
 	);
 
-	useBreadcrumbs([
-		{ label: "Dashboard", link: "/dashboard" },
-		{ label: "Restaurants", link: "/restaurants" },
-		{ label: restaurant.name, link: `/restaurants/${publicId}` },
-		{ label: "Vouchers", link: null },
-	]);
+	const breadcrumbs = useMemo(
+		() => [
+			{ label: "Dashboard", link: "/dashboard" },
+			{ label: "Restaurants", link: "/restaurants" },
+			{ label: restaurant.name, link: `/restaurants/${publicId}` },
+			{ label: "Vouchers", link: null },
+		],
+		[restaurant.name, publicId],
+	);
+	useBreadcrumbs(breadcrumbs);
 
 	return (
 		<Main className="flex flex-col gap-6">

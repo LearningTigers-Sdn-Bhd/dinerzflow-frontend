@@ -1,17 +1,22 @@
 import { useLiveSuspenseQuery } from "@tanstack/react-db";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { createElement, lazy, Suspense, useMemo } from "react";
+import {
+	createFileRoute,
+	redirect,
+	stripSearchParams,
+} from "@tanstack/react-router";
+import { zodValidator } from "@tanstack/zod-adapter";
+import { lazy, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
-import { Spinner } from "@/components/ui/spinner";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { RestaurantTeamHeader } from "@/features/restaurants/restaurant-team/header";
-import { useRestaurantTeamUrlState } from "@/features/restaurants/restaurant-team/hooks/use-team-url-state";
 import { RestaurantTeamProvider } from "@/features/restaurants/restaurant-team/restaurant-team-context";
 import { RestaurantTeamTable } from "@/features/restaurants/restaurant-team/table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
+import { useClientPaginatedFilter } from "@/hooks/use-client-paginated-filter";
 import { useModal } from "@/hooks/use-modal";
+import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
 import { isForbiddenOrNotFoundError } from "@/lib/http-error";
 import type {
 	AddMemberValues,
@@ -26,7 +31,11 @@ import {
 	restaurantTeamQueryOptions,
 	updateRestaurantMember,
 } from "@/server/api/restaurant-team";
-import { restaurantMemberSearchSchema } from "@/server/api/restaurant-team/schema";
+import {
+	type RestaurantMemberSearch,
+	restaurantMemberSearchDefaults,
+	restaurantMemberSearchSchema,
+} from "@/server/api/restaurant-team/schema";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 
@@ -42,38 +51,16 @@ const LazyRestaurantMemberForm = lazy(() =>
 	).then((module) => ({ default: module.RestaurantMemberForm })),
 );
 
-function CreateMemberFormModal(props: unknown) {
-	return createElement(
-		Suspense,
-		{
-			fallback: createElement(
-				"div",
-				{ className: "flex min-h-28 items-center justify-center" },
-				createElement(Spinner, { className: "h-5 w-5" }),
-			),
-		},
-		createElement(LazyCreateMemberForm, props as never),
-	);
-}
-
-function RestaurantMemberFormModal(props: unknown) {
-	return createElement(
-		Suspense,
-		{
-			fallback: createElement(
-				"div",
-				{ className: "flex min-h-28 items-center justify-center" },
-				createElement(Spinner, { className: "h-5 w-5" }),
-			),
-		},
-		createElement(LazyRestaurantMemberForm, props as never),
-	);
-}
+const CreateMemberFormModal = createLazyFormModal(LazyCreateMemberForm);
+const RestaurantMemberFormModal = createLazyFormModal(LazyRestaurantMemberForm);
 
 export const Route = createFileRoute(
 	"/_authenticated/restaurants/$publicId/team",
 )({
-	validateSearch: (search) => restaurantMemberSearchSchema.parse(search),
+	validateSearch: zodValidator(restaurantMemberSearchSchema),
+	search: {
+		middlewares: [stripSearchParams(restaurantMemberSearchDefaults)],
+	},
 	loaderDeps: ({ search }) => ({ search }),
 	loader: async ({ context, params, deps }) => {
 		try {
@@ -102,40 +89,38 @@ function RouteComponent() {
 		restaurantQueryOptions(publicId),
 	);
 	const restaurant = restaurantData.data;
-	const { canAssignMember, canCreateMember, canManageMember } =
+	const { isSystemStaff, canAssignMember, canCreateMember, canManageMember } =
 		useRestaurantPermissions(restaurant);
-
-	const urlState = useRestaurantTeamUrlState(search);
 
 	const { data: allMembers } = useLiveSuspenseQuery(
 		(q) => q.from({ m: getRestaurantTeamCollection(publicId) }),
 		[publicId],
 	);
 
-	const filtered = useMemo(() => {
-		let items = allMembers as RestaurantMember[];
-		if (search.q) {
-			const q = search.q.toLowerCase();
-			items = items.filter(
-				(m) =>
-					m.user_details.name.toLowerCase().includes(q) ||
-					m.user_details.email.toLowerCase().includes(q),
-			);
-		}
-		if (search.role && search.role !== "all") {
-			items = items.filter((m) => m.role === search.role);
-		}
-		return items;
-	}, [allMembers, search]);
+	const filterMembers = useCallback(
+		(items: RestaurantMember[], s: RestaurantMemberSearch) => {
+			let result = items;
+			if (s.q) {
+				const q = s.q.toLowerCase();
+				result = result.filter(
+					(m) =>
+						m.user_details.name.toLowerCase().includes(q) ||
+						m.user_details.email.toLowerCase().includes(q),
+				);
+			}
+			if (s.role && s.role !== "all") {
+				result = result.filter((m) => m.role === s.role);
+			}
 
-	const pageCount = Math.max(
-		1,
-		Math.ceil(filtered.length / (search.per_page ?? 10)),
+			return result;
+		},
+		[],
 	);
-	const pageIndex = (search.page ?? 1) - 1;
-	const paginatedData = filtered.slice(
-		pageIndex * (search.per_page ?? 10),
-		(pageIndex + 1) * (search.per_page ?? 10),
+
+	const { paginatedData, pageCount } = useClientPaginatedFilter(
+		allMembers as RestaurantMember[],
+		search,
+		filterMembers,
 	);
 
 	const teamActions = useMemo(
@@ -187,6 +172,15 @@ function RouteComponent() {
 				});
 			},
 			openEditModal: (member: RestaurantMember) => {
+				const doUpdate = async (role: string) => {
+					await updateRestaurantMember(publicId, {
+						id: member.id,
+						role,
+					}).isPersisted.promise;
+					toast.success("Role updated successfully");
+					close();
+				};
+
 				open({
 					title: "Edit Role",
 					description: `Update the role for ${member.user_details.name}.`,
@@ -194,13 +188,37 @@ function RouteComponent() {
 					payload: {
 						publicId,
 						initialData: member,
+						isSystemStaff,
 						onSubmit: async (values: { role: string }) => {
-							await updateRestaurantMember(publicId, {
-								id: member.id,
-								role: values.role,
-							}).isPersisted.promise;
-							toast.success("Role updated successfully");
-							close();
+							const isTransferringOwnership = values.role === "owner";
+							const existingOwner = (allMembers as RestaurantMember[]).find(
+								(m) => m.role === "owner" && m.id !== member.id,
+							);
+
+							if (isTransferringOwnership && existingOwner) {
+								close();
+								open({
+									title: "Transfer Ownership?",
+									description: `"${existingOwner.user_details.name}" is the current owner. Proceeding will demote them to Admin and make "${member.user_details.name}" the new owner. This cannot be undone.`,
+									size: "sm",
+									Content: ConfirmModal,
+									payload: {
+										variant: "destructive",
+										confirmLabel: "Transfer Ownership",
+										onConfirm: async () => {
+											await doUpdate(values.role);
+											// Optimistically demote the old owner in the collection
+											await updateRestaurantMember(publicId, {
+												id: existingOwner.id,
+												role: "admin",
+											}).isPersisted.promise;
+										},
+									},
+								});
+								return;
+							}
+
+							await doUpdate(values.role);
 						},
 					},
 				});
@@ -223,21 +241,26 @@ function RouteComponent() {
 				});
 			},
 		}),
-		[open, close, publicId],
+		[open, close, publicId, allMembers, isSystemStaff],
 	);
 
-	useBreadcrumbs([
-		{ label: "Dashboard", link: "/dashboard" },
-		{ label: "Restaurants", link: "/restaurants" },
-		{ label: restaurant.name, link: `/restaurants/${publicId}` },
-		{ label: "Team", link: null },
-	]);
+	const breadcrumbs = useMemo(
+		() => [
+			{ label: "Dashboard", link: "/dashboard" },
+			{ label: "Restaurants", link: "/restaurants" },
+			{ label: restaurant.name, link: `/restaurants/${publicId}` },
+			{ label: "Team", link: null },
+		],
+		[restaurant.name, publicId],
+	);
+	useBreadcrumbs(breadcrumbs);
 
 	return (
 		<RestaurantTeamProvider
 			value={{
 				...teamActions,
 				permissions: {
+					isSystemStaff,
 					canAssignMember,
 					canCreateMember,
 					canManageMember,
@@ -248,10 +271,8 @@ function RouteComponent() {
 				<RestaurantTeamHeader />
 				<RestaurantTeamTable
 					data={paginatedData}
+					search={search}
 					pageCount={pageCount}
-					isFiltered={urlState.isFiltered}
-					controlled={urlState}
-					ensurePageInRange={urlState.ensurePageInRange}
 				/>
 			</div>
 		</RestaurantTeamProvider>

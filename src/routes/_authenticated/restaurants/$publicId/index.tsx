@@ -1,9 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { createElement, lazy, Suspense, useMemo } from "react";
+import { lazy, useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
-import { Spinner } from "@/components/ui/spinner";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { OverviewHeader } from "@/features/restaurants/overview/header";
 import { OverviewDetails } from "@/features/restaurants/overview/overview";
@@ -11,6 +10,7 @@ import { OverviewProvider } from "@/features/restaurants/overview/overview-conte
 import { QuickActions } from "@/features/restaurants/overview/quick-actions";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useModal } from "@/hooks/use-modal";
+import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
 import type {
 	Restaurant,
 	RestaurantFormOutput,
@@ -29,19 +29,7 @@ const LazyRestaurantForm = lazy(() =>
 	),
 );
 
-function RestaurantFormModal(props: unknown) {
-	return createElement(
-		Suspense,
-		{
-			fallback: createElement(
-				"div",
-				{ className: "flex min-h-28 items-center justify-center" },
-				createElement(Spinner, { className: "h-5 w-5" }),
-			),
-		},
-		createElement(LazyRestaurantForm, props as never),
-	);
-}
+const RestaurantFormModal = createLazyFormModal(LazyRestaurantForm);
 
 export const Route = createFileRoute("/_authenticated/restaurants/$publicId/")({
 	component: RouteComponent,
@@ -123,11 +111,15 @@ function RouteComponent() {
 		[open, close],
 	);
 
-	useBreadcrumbs([
-		{ label: "Dashboard", link: "/dashboard" },
-		{ label: "Restaurants", link: "/restaurants" },
-		{ label: restaurant.name, link: null },
-	]);
+	const breadcrumbs = useMemo(
+		() => [
+			{ label: "Dashboard", link: "/dashboard" },
+			{ label: "Restaurants", link: "/restaurants" },
+			{ label: restaurant.name, link: null },
+		],
+		[restaurant.name],
+	);
+	useBreadcrumbs(breadcrumbs);
 
 	return (
 		<OverviewProvider
