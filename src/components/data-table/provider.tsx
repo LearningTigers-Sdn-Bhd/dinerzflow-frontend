@@ -101,6 +101,7 @@ export function DataTableProvider<TData>({
 			),
 			enableSorting: false,
 			enableHiding: false,
+			meta: { sticky: "left" },
 		};
 
 		return [selectColumn, ...columns];

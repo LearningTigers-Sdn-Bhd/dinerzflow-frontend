@@ -11,16 +11,26 @@ export function DataTableHeader<TData>() {
 		<>
 			{table.getHeaderGroups().map((headerGroup) => (
 				<TableRow key={headerGroup.id}>
-					{headerGroup.headers.map((header) => (
-						<TableHead key={header.id}>
-							{header.isPlaceholder
-								? null
-								: flexRender(
-										header.column.columnDef.header,
-										header.getContext(),
-									)}
-						</TableHead>
-					))}
+					{headerGroup.headers.map((header) => {
+						const sticky = header.column.columnDef.meta?.sticky;
+						return (
+							<TableHead
+								key={header.id}
+								className={cn(
+									sticky && "sticky z-20 bg-muted/95 backdrop-blur-sm shadow-[0_1px_0_0_hsl(var(--border))]",
+									sticky === "left" && "left-0",
+									sticky === "right" && "right-0",
+								)}
+							>
+								{header.isPlaceholder
+									? null
+									: flexRender(
+											header.column.columnDef.header,
+											header.getContext(),
+										)}
+							</TableHead>
+						);
+					})}
 				</TableRow>
 			))}
 		</>
@@ -53,21 +63,30 @@ export function DataTableBody<TData>() {
 					className={cn(config?.onRowClick && "cursor-pointer")}
 					onClick={() => config?.onRowClick?.(row.original)}
 				>
-					{row.getVisibleCells().map((cell) => (
-						<TableCell
-							key={cell.id}
-							onClick={(e) => {
-								if (
-									cell.column.id === "select" ||
-									cell.column.id === "actions"
-								) {
-									e.stopPropagation();
-								}
-							}}
-						>
-							{flexRender(cell.column.columnDef.cell, cell.getContext())}
-						</TableCell>
-					))}
+					{row.getVisibleCells().map((cell) => {
+						const sticky = cell.column.columnDef.meta?.sticky;
+						return (
+							<TableCell
+								key={cell.id}
+								onClick={(e) => {
+									if (
+										cell.column.id === "select" ||
+										cell.column.id === "actions"
+									) {
+										e.stopPropagation();
+									}
+								}}
+								className={cn(
+									sticky && "sticky z-10 bg-background/95 backdrop-blur-sm transition-colors",
+									sticky && "group-hover/table-row:bg-muted/50 group-data-[state=selected]/table-row:bg-muted",
+									sticky === "left" && "left-0",
+									sticky === "right" && "right-0",
+								)}
+							>
+								{flexRender(cell.column.columnDef.cell, cell.getContext())}
+							</TableCell>
+						);
+					})}
 				</TableRow>
 			))}
 		</>

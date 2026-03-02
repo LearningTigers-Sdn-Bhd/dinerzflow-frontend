@@ -43,17 +43,22 @@ function DialogContent({
 	className,
 	children,
 	showCloseButton = true,
+	variant = "default",
 	...props
 }: DialogPrimitive.Popup.Props & {
 	showCloseButton?: boolean;
+	variant?: "default" | "fullscreen";
 }) {
 	return (
 		<DialogPortal>
 			<DialogOverlay />
 			<DialogPrimitive.Popup
 				data-slot="dialog-content"
+				data-variant={variant}
 				className={cn(
-					"bg-background data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-4 rounded-xl p-4 text-sm ring-1 duration-100 sm:max-w-sm fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none",
+					"bg-background data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 text-sm duration-100 fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none group",
+					variant === "default" && "grid gap-4 ring-foreground/10 max-w-[calc(100%-2rem)] rounded-xl p-4 ring-1 sm:max-w-sm",
+					variant === "fullscreen" && "flex flex-col inset-0 h-dvh max-w-none translate-x-0 translate-y-0 p-0",
 					className,
 				)}
 				{...props}
@@ -65,7 +70,10 @@ function DialogContent({
 						render={
 							<Button
 								variant="ghost"
-								className="absolute top-2 right-2"
+								className={cn(
+									"absolute top-2 right-2",
+									variant === "fullscreen" && "top-4 right-4"
+								)}
 								size="icon-sm"
 							/>
 						}
@@ -83,7 +91,11 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="dialog-header"
-			className={cn("gap-2 flex flex-col", className)}
+			className={cn(
+				"gap-1 flex flex-col",
+				"group-data-[variant=fullscreen]:px-8 group-data-[variant=fullscreen]:pt-6 group-data-[variant=fullscreen]:pb-0",
+				className
+			)}
 			{...props}
 		/>
 	);
@@ -102,6 +114,7 @@ function DialogFooter({
 			data-slot="dialog-footer"
 			className={cn(
 				"bg-muted/50 -mx-4 -mb-4 rounded-b-xl border-t p-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+				"group-data-[variant=fullscreen]:m-0 group-data-[variant=fullscreen]:rounded-none group-data-[variant=fullscreen]:px-8 group-data-[variant=fullscreen]:py-8 group-data-[variant=fullscreen]:md:pb-16 group-data-[variant=fullscreen]:sm:justify-between",
 				className,
 			)}
 			{...props}

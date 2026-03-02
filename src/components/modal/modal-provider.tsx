@@ -14,7 +14,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 
-export type ModalSize = "sm" | "md" | "lg" | "xl";
+export type ModalSize = "sm" | "md" | "lg" | "xl" | "full";
 
 export type ModalContentProps<TPayload> = {
 	payload: TPayload;
@@ -56,6 +56,7 @@ const sizeClassMap: Record<ModalSize, string> = {
 	md: "sm:max-w-md",
 	lg: "sm:max-w-lg",
 	xl: "sm:max-w-xl",
+	full: "max-w-none",
 };
 
 function toActiveModal<TPayload>(config: ModalConfig<TPayload>): ActiveModal {
@@ -107,6 +108,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
 			>
 				<DialogContent
 					showCloseButton={activeModal?.showCloseButton ?? true}
+					variant={activeModal?.size === "full" ? "fullscreen" : "default"}
 					className={`${activeModal ? sizeClassMap[activeModal.size] : ""} ${activeModal?.contentClassName ?? ""}`}
 				>
 					{activeModal && (activeModal.title || activeModal.description) ? (

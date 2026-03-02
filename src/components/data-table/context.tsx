@@ -1,5 +1,12 @@
-import type { Row, Table } from "@tanstack/react-table";
+import type { Row, Table, RowData } from "@tanstack/react-table";
 import { createContext, useContext } from "react";
+
+declare module "@tanstack/react-table" {
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	interface ColumnMeta<TData extends RowData, TValue> {
+		sticky?: "left" | "right";
+	}
+}
 
 export interface DataTableBulkActionContext<TData> {
 	table: Table<TData>;
