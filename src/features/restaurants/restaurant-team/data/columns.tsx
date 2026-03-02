@@ -67,5 +67,6 @@ export const getRestaurantTeamColumns = (
 				actions={actions}
 			/>
 		),
+		meta: { sticky: "right" },
 	},
 ];

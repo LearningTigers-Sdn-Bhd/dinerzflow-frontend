@@ -50,7 +50,7 @@ function createTeamCollection(publicId: string) {
 						},
 					},
 				});
-				return result.data;
+				return result.data ?? [];
 			},
 
 			onInsert: async ({ transaction }) => {

@@ -25,6 +25,7 @@ import { Route as AuthenticatedRestaurantsPublicIdRouteRouteImport } from './rou
 import { Route as AuthenticatedRestaurantsPublicIdIndexRouteImport } from './routes/_authenticated/restaurants/$publicId/index'
 import { Route as AuthenticatedRestaurantsPublicIdVouchersRouteImport } from './routes/_authenticated/restaurants/$publicId/vouchers'
 import { Route as AuthenticatedRestaurantsPublicIdTeamRouteImport } from './routes/_authenticated/restaurants/$publicId/team'
+import { Route as AuthenticatedRestaurantsPublicIdCustomersRouteImport } from './routes/_authenticated/restaurants/$publicId/customers'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -114,6 +115,12 @@ const AuthenticatedRestaurantsPublicIdTeamRoute =
     path: '/team',
     getParentRoute: () => AuthenticatedRestaurantsPublicIdRouteRoute,
   } as any)
+const AuthenticatedRestaurantsPublicIdCustomersRoute =
+  AuthenticatedRestaurantsPublicIdCustomersRouteImport.update({
+    id: '/customers',
+    path: '/customers',
+    getParentRoute: () => AuthenticatedRestaurantsPublicIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
+  '/restaurants/$publicId/customers': typeof AuthenticatedRestaurantsPublicIdCustomersRoute
   '/restaurants/$publicId/team': typeof AuthenticatedRestaurantsPublicIdTeamRoute
   '/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersRoute
   '/restaurants/$publicId/': typeof AuthenticatedRestaurantsPublicIdIndexRoute
@@ -141,6 +149,7 @@ export interface FileRoutesByTo {
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/restaurants': typeof AuthenticatedRestaurantsIndexRoute
+  '/restaurants/$publicId/customers': typeof AuthenticatedRestaurantsPublicIdCustomersRoute
   '/restaurants/$publicId/team': typeof AuthenticatedRestaurantsPublicIdTeamRoute
   '/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersRoute
   '/restaurants/$publicId': typeof AuthenticatedRestaurantsPublicIdIndexRoute
@@ -160,6 +169,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/_authenticated/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/_authenticated/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
+  '/_authenticated/restaurants/$publicId/customers': typeof AuthenticatedRestaurantsPublicIdCustomersRoute
   '/_authenticated/restaurants/$publicId/team': typeof AuthenticatedRestaurantsPublicIdTeamRoute
   '/_authenticated/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersRoute
   '/_authenticated/restaurants/$publicId/': typeof AuthenticatedRestaurantsPublicIdIndexRoute
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/user-sessions'
     | '/restaurants/'
+    | '/restaurants/$publicId/customers'
     | '/restaurants/$publicId/team'
     | '/restaurants/$publicId/vouchers'
     | '/restaurants/$publicId/'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/user-sessions'
     | '/restaurants'
+    | '/restaurants/$publicId/customers'
     | '/restaurants/$publicId/team'
     | '/restaurants/$publicId/vouchers'
     | '/restaurants/$publicId'
@@ -210,6 +222,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/profile'
     | '/_authenticated/settings/user-sessions'
     | '/_authenticated/restaurants/'
+    | '/_authenticated/restaurants/$publicId/customers'
     | '/_authenticated/restaurants/$publicId/team'
     | '/_authenticated/restaurants/$publicId/vouchers'
     | '/_authenticated/restaurants/$publicId/'
@@ -335,6 +348,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRestaurantsPublicIdTeamRouteImport
       parentRoute: typeof AuthenticatedRestaurantsPublicIdRouteRoute
     }
+    '/_authenticated/restaurants/$publicId/customers': {
+      id: '/_authenticated/restaurants/$publicId/customers'
+      path: '/customers'
+      fullPath: '/restaurants/$publicId/customers'
+      preLoaderRoute: typeof AuthenticatedRestaurantsPublicIdCustomersRouteImport
+      parentRoute: typeof AuthenticatedRestaurantsPublicIdRouteRoute
+    }
   }
 }
 
@@ -353,6 +373,7 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 )
 
 interface AuthenticatedRestaurantsPublicIdRouteRouteChildren {
+  AuthenticatedRestaurantsPublicIdCustomersRoute: typeof AuthenticatedRestaurantsPublicIdCustomersRoute
   AuthenticatedRestaurantsPublicIdTeamRoute: typeof AuthenticatedRestaurantsPublicIdTeamRoute
   AuthenticatedRestaurantsPublicIdVouchersRoute: typeof AuthenticatedRestaurantsPublicIdVouchersRoute
   AuthenticatedRestaurantsPublicIdIndexRoute: typeof AuthenticatedRestaurantsPublicIdIndexRoute
@@ -360,6 +381,8 @@ interface AuthenticatedRestaurantsPublicIdRouteRouteChildren {
 
 const AuthenticatedRestaurantsPublicIdRouteRouteChildren: AuthenticatedRestaurantsPublicIdRouteRouteChildren =
   {
+    AuthenticatedRestaurantsPublicIdCustomersRoute:
+      AuthenticatedRestaurantsPublicIdCustomersRoute,
     AuthenticatedRestaurantsPublicIdTeamRoute:
       AuthenticatedRestaurantsPublicIdTeamRoute,
     AuthenticatedRestaurantsPublicIdVouchersRoute:

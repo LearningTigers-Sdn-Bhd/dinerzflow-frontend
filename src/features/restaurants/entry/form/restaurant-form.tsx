@@ -1,26 +1,35 @@
 import { useForm } from "@tanstack/react-form";
+import { Info, Plus, Tag } from "lucide-react";
+import { useState } from "react";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { DialogFooter } from "@/components/ui/dialog";
 import {
 	type Restaurant,
 	type RestaurantFormOutput,
 	type RestaurantFormValues,
 	restaurantFormSchema,
 } from "@/server/api/restaurants/schema";
+import { GeneralSection } from "./general-section";
+import { LabelsSection } from "./labels-section";
+import { FormLayout, type FormNavItem } from "./form-layout";
 
 interface RestaurantFormPayload {
 	initialData?: Restaurant;
 	onSubmit: (values: RestaurantFormOutput) => void | Promise<void>;
 }
 
+const navItems: FormNavItem[] = [
+	{ id: "general", title: "General Details", icon: Info },
+	{ id: "labels", title: "Custom Labels", icon: Tag },
+];
+
 export function RestaurantForm({
 	payload,
 	close,
 }: ModalContentProps<RestaurantFormPayload>) {
+	const [activeTab, setActiveTab] = useState("general");
+
 	const form = useForm({
 		defaultValues: {
 			name: payload.initialData?.name ?? "",
@@ -28,6 +37,12 @@ export function RestaurantForm({
 			description: payload.initialData?.description ?? "",
 			active_status: payload.initialData?.active_status ?? true,
 			webhook_url: payload.initialData?.webhook_url ?? "",
+			custom_labels_attributes:
+				payload.initialData?.custom_labels?.map((cl) => ({
+					id: cl.id,
+					label: cl.label,
+					_destroy: false,
+				})) ?? [],
 		} as RestaurantFormValues,
 		validators: {
 			onChange: ({ value }) => {
@@ -45,131 +60,75 @@ export function RestaurantForm({
 		},
 	});
 
-	return (
-		<form action={form.handleSubmit} className="space-y-4">
-			<div className="space-y-2">
-				<form.Field name="name">
-					{(field) => (
-						<div className="space-y-1">
-							<Label htmlFor={field.name}>Name</Label>
-							<Input
-								id={field.name}
-								name={field.name}
-								value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
-								placeholder="My Business Location"
-							/>
-							{field.state.meta.errors ? (
-								<p className="text-xs text-destructive">
-									{field.state.meta.errors.join(", ")}
-								</p>
-							) : null}
-						</div>
-					)}
-				</form.Field>
-			</div>
-
-			<div className="space-y-2">
-				<form.Field name="slug">
-					{(field) => (
-						<div className="space-y-1">
-							<Label htmlFor={field.name}>Slug</Label>
-							<Input
-								id={field.name}
-								name={field.name}
-								value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
-								placeholder="my-business-location"
-							/>
-							{field.state.meta.errors ? (
-								<p className="text-xs text-destructive">
-									{field.state.meta.errors.join(", ")}
-								</p>
-							) : null}
-						</div>
-					)}
-				</form.Field>
-			</div>
-
-			<div className="space-y-2">
-				<form.Field name="description">
-					{(field) => (
-						<div className="space-y-1">
-							<Label htmlFor={field.name}>Description</Label>
-							<Textarea
-								id={field.name}
-								name={field.name}
-								value={field.state.value ?? ""}
-								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
-								placeholder="Brief description of the location..."
-							/>
-							{field.state.meta.errors ? (
-								<p className="text-xs text-destructive">
-									{field.state.meta.errors.join(", ")}
-								</p>
-							) : null}
-						</div>
-					)}
-				</form.Field>
-			</div>
-
-			<div className="space-y-2">
-				<form.Field name="webhook_url">
-					{(field) => (
-						<div className="space-y-1">
-							<Label htmlFor={field.name}>Webhook URL</Label>
-							<Input
-								id={field.name}
-								name={field.name}
-								value={field.state.value ?? ""}
-								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
-								placeholder="https://api.example.com/webhook"
-							/>
-							{field.state.meta.errors ? (
-								<p className="text-xs text-destructive">
-									{field.state.meta.errors.join(", ")}
-								</p>
-							) : null}
-						</div>
-					)}
-				</form.Field>
-			</div>
-
-			<form.Field name="active_status">
-				{(field) => (
-					<div className="flex items-center gap-2">
-						<Switch
-							id={field.name}
-							checked={field.state.value}
-							onCheckedChange={field.handleChange}
-						/>
-						<Label htmlFor={field.name}>Activity (Active/Inactive)</Label>
-					</div>
-				)}
-			</form.Field>
-
-			<div className="flex justify-end gap-2 pt-4">
-				<Button type="button" variant="outline" onClick={close}>
-					Cancel
-				</Button>
-				<form.Subscribe
-					selector={(state) => [state.canSubmit, state.isSubmitting]}
+	const headerActions = activeTab === "labels" ? (
+		<form.Field name="custom_labels_attributes">
+			{(field: any) => (
+				<Button
+					type="button"
+					variant="outline"
+					size="sm"
+					disabled={
+						(field.state.value?.filter((v: any) => !v._destroy).length ??
+							0) >= 10
+					}
+					onClick={() => {
+						field.pushValue({ label: "", _destroy: false });
+					}}
 				>
-					{([canSubmit, isSubmitting]) => (
-						<Button type="submit" disabled={!canSubmit || isSubmitting}>
-							{isSubmitting
-								? "Saving..."
-								: payload.initialData
-									? "Update"
-									: "Create"}
-						</Button>
+					<Plus className="mr-2 h-4 w-4" />
+					Add Label
+				</Button>
+			)}
+		</form.Field>
+	) : undefined;
+
+	return (
+		<form
+			action={form.handleSubmit}
+			className="flex h-full flex-col overflow-hidden bg-background"
+		>
+			<div className="flex-1 overflow-hidden">
+				<FormLayout
+					items={navItems}
+					activeId={activeTab}
+					onActiveIdChange={setActiveTab}
+					headerActions={headerActions}
+				>
+					{activeTab === "general" && (
+						<GeneralSection form={form} isEdit={!!payload.initialData} />
 					)}
-				</form.Subscribe>
+					{activeTab === "labels" && <LabelsSection form={form} />}
+				</FormLayout>
 			</div>
+
+			{/* Sticky Footer */}
+			<DialogFooter className="shrink-0 flex items-center justify-between border-t bg-muted/30">
+				<p className="hidden text-xs text-muted-foreground md:block font-medium">
+					All changes are saved only when you click the update button.
+				</p>
+				<div className="flex w-full items-center justify-end gap-3 md:w-auto">
+					<Button type="button" variant="outline" onClick={close}>
+						Cancel
+					</Button>
+					<form.Subscribe
+						selector={(state) => [state.canSubmit, state.isSubmitting]}
+					>
+						{([canSubmit, isSubmitting]) => (
+							<Button
+								type="submit"
+								disabled={!canSubmit || isSubmitting}
+								className="min-w-[140px] font-semibold"
+							>
+								{isSubmitting
+									? "Saving..."
+									: payload.initialData
+										? "Save Changes"
+										: "Create Restaurant"}
+							</Button>
+						)}
+					</form.Subscribe>
+				</div>
+			</DialogFooter>
 		</form>
 	);
 }

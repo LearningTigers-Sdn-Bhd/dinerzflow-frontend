@@ -52,7 +52,7 @@ export const getRestaurantsFn = createServerFn({ method: "GET" })
 			const raw = await response.json<RestaurantsIndexRawResponse>();
 
 			return {
-				data: raw.data,
+				data: raw.data ?? [],
 				meta: normalizePaginationMeta(raw.meta),
 			};
 		},

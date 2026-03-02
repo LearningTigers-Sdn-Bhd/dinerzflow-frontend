@@ -60,7 +60,7 @@ export const restaurantsCollection = createCollection(
 					sort_order: "desc",
 				},
 			});
-			return result.data;
+			return result.data ?? [];
 		},
 
 		onInsert: async ({ transaction }) => {

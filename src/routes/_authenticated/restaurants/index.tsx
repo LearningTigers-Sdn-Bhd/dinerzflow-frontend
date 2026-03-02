@@ -70,6 +70,8 @@ function RestaurantsPageComponent() {
 				open({
 					title: "Create Restaurant",
 					description: "Add a new business location.",
+					size: "full",
+					showCloseButton: true,
 					Content: RestaurantFormModal,
 					payload: {
 						onSubmit: async (values: RestaurantFormOutput) => {
@@ -84,6 +86,8 @@ function RestaurantsPageComponent() {
 				open({
 					title: "Edit Restaurant",
 					description: "Update restaurant details.",
+					size: "full",
+					showCloseButton: true,
 					Content: RestaurantFormModal,
 					payload: {
 						initialData: restaurant,

@@ -1,5 +1,11 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
-import { ChevronDown, LayoutDashboard, Ticket, Users } from "lucide-react";
+import {
+	ChevronDown,
+	ContactRound,
+	LayoutDashboard,
+	Ticket,
+	Users,
+} from "lucide-react";
 import { useMemo } from "react";
 import {
 	DropdownMenu,
@@ -29,6 +35,11 @@ export function RestaurantsLayout({
 				title: "Team",
 				href: `/restaurants/${publicId}/team`,
 				icon: Users,
+			},
+			{
+				title: "Customers",
+				href: `/restaurants/${publicId}/customers`,
+				icon: ContactRound,
 			},
 			{
 				title: "Vouchers",

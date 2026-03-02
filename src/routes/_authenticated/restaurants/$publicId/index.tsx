@@ -48,6 +48,8 @@ function RouteComponent() {
 				open({
 					title: "Edit Restaurant",
 					description: "Update restaurant details.",
+					size: "full",
+					showCloseButton: true,
 					Content: RestaurantFormModal,
 					payload: {
 						initialData: r,

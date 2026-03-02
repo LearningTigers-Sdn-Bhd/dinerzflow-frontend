@@ -87,6 +87,7 @@ export const getRestaurantColumns = (
 			cell: ({ row }) => (
 				<RestaurantActionMenu restaurant={row.original} actions={actions} />
 			),
+			meta: { sticky: "right" },
 		});
 	}
 

@@ -9,6 +9,16 @@ export const restaurantSearchDefaults = {
 	sort_order: "desc",
 } as const;
 
+export const customLabelSchema = z.object({
+	id: z.number(),
+	label: z.string(),
+	payload: z.string(),
+	created_at: z.string(),
+	updated_at: z.string(),
+});
+
+export type CustomLabel = z.infer<typeof customLabelSchema>;
+
 export const restaurantSchema = z.object({
 	id: z.number(),
 	public_id: z.string(),
@@ -31,6 +41,7 @@ export const restaurantSchema = z.object({
 		])
 		.nullable()
 		.optional(),
+	custom_labels: z.array(customLabelSchema).optional(),
 });
 
 export type Restaurant = z.infer<typeof restaurantSchema>;
@@ -38,14 +49,24 @@ export type Restaurant = z.infer<typeof restaurantSchema>;
 export const restaurantFormSchema = z
 	.object({
 		name: z.string().min(1, "Name is required"),
-		slug: z.string().min(1, "Slug is required"),
+		slug: z.string().optional().nullable(),
 		description: z.string().optional().nullable(),
 		active_status: z.boolean().default(true),
 		webhook_url: z.string().url().optional().nullable().or(z.literal("")),
+		custom_labels_attributes: z
+			.array(
+				z.object({
+					id: z.number().optional(),
+					label: z.string().min(1, "Label is required"),
+					_destroy: z.boolean().optional(),
+				}),
+			)
+			.max(10, "A maximum of 10 custom labels are allowed")
+			.optional(),
 	})
 	.transform((data) => ({
 		...data,
-		slug: data.slug.trim().toLowerCase(),
+		slug: data.slug?.trim().toLowerCase(),
 		webhook_url: data.webhook_url === "" ? null : data.webhook_url,
 	}));
 

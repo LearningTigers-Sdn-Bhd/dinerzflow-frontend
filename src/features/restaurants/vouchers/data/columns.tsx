@@ -147,6 +147,7 @@ export const getVoucherColumns = (
 					actions={actions}
 				/>
 			),
+			meta: { sticky: "right" },
 		},
 	);
 

@@ -36,6 +36,19 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 	const canArchiveVouchers = isSystemStaff || isRestaurantOwner;
 	const canForceDeleteVouchers = isSystemStaff;
 
+	// Customer permissions (matching VoucherPolicy pattern)
+	const canViewCustomers =
+		isSystemStaff ||
+		isRestaurantOwner ||
+		isRestaurantAdmin ||
+		isRestaurantMember;
+	const canCreateCustomers =
+		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+	const canEditCustomers =
+		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+	const canArchiveCustomers = isSystemStaff || isRestaurantOwner;
+	const canForceDeleteCustomers = isSystemStaff;
+
 	const canManageMember = (targetMember: RestaurantMember) => {
 		if (isSystemStaff) return true;
 		if (isRestaurantOwner) return true;
@@ -64,5 +77,10 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 		canEditVouchers,
 		canArchiveVouchers,
 		canForceDeleteVouchers,
+		canViewCustomers,
+		canCreateCustomers,
+		canEditCustomers,
+		canArchiveCustomers,
+		canForceDeleteCustomers,
 	};
 }

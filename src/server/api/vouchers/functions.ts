@@ -48,7 +48,7 @@ export const getVouchersFn = createServerFn({ method: "GET" })
 			const raw = await response.json<VouchersIndexRawResponse>();
 
 			return {
-				data: raw.data,
+				data: raw.data ?? [],
 				meta: normalizePaginationMeta(raw.meta),
 			};
 		},

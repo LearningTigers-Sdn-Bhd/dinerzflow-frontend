@@ -40,7 +40,7 @@ export const getRestaurantTeamFn = createServerFn({ method: "GET" })
 			const raw = await response.json<RestaurantTeamIndexRawResponse>();
 
 			return {
-				data: raw.data,
+				data: raw.data ?? [],
 				meta: {
 					page: raw.meta?.current_page ?? 1,
 					totalPages: raw.meta?.total_pages ?? 1,

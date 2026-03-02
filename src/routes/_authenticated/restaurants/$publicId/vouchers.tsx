@@ -8,7 +8,6 @@ import {
 import { zodValidator } from "@tanstack/zod-adapter";
 import { lazy, useCallback, useMemo } from "react";
 import { toast } from "sonner";
-import { Main } from "@/components/layout/main";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { VouchersActionsProvider } from "@/features/restaurants/vouchers/vouchers-actions-context";
@@ -309,25 +308,25 @@ function VouchersPageComponent() {
 	useBreadcrumbs(breadcrumbs);
 
 	return (
-		<Main className="flex flex-col gap-6">
-			<VouchersActionsProvider
-				value={{
-					...voucherActions,
-					permissions: {
-						canCreateVouchers: permissions.canCreateVouchers,
-						canEditVouchers: permissions.canEditVouchers,
-						canArchiveVouchers: permissions.canArchiveVouchers,
-						canForceDeleteVouchers: permissions.canForceDeleteVouchers,
-					},
-				}}
-			>
+		<VouchersActionsProvider
+			value={{
+				...voucherActions,
+				permissions: {
+					canCreateVouchers: permissions.canCreateVouchers,
+					canEditVouchers: permissions.canEditVouchers,
+					canArchiveVouchers: permissions.canArchiveVouchers,
+					canForceDeleteVouchers: permissions.canForceDeleteVouchers,
+				},
+			}}
+		>
+			<div className="space-y-6">
 				<VouchersHeader />
 				<VouchersTable
 					data={paginatedData}
 					search={search}
 					pageCount={pageCount}
 				/>
-			</VouchersActionsProvider>
-		</Main>
+			</div>
+		</VouchersActionsProvider>
 	);
 }
