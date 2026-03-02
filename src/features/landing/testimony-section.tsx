@@ -1,4 +1,4 @@
-import { TestimonyCard } from "@/components/landing/testimony-card";
+import { TestimonyCard } from "./components/testimony-card";
 
 const testimonials = [
 	{

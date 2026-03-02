@@ -1,5 +1,5 @@
 import { Coffee, Pizza, Utensils, UtensilsCrossed } from "lucide-react";
-import { IndustryCard } from "@/components/landing/industry-card";
+import { IndustryCard } from "./components/industry-card";
 
 export function FbIndustriesSection() {
 	const industries = [

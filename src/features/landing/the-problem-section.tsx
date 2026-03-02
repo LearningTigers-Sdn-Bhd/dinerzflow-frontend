@@ -1,6 +1,6 @@
 import { AlertTriangle, ClockAlert, UsersRound } from "lucide-react";
-import { ProblemCard } from "@/components/landing/problem-card";
-import { ScratchingHead } from "@/components/landing/scratching-head";
+import { ProblemCard } from "./components/problem-card";
+import { ScratchingHead } from "./components/scratching-head";
 
 export function TheProblemSection() {
 	return (

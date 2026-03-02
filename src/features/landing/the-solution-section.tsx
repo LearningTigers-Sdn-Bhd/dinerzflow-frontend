@@ -1,5 +1,5 @@
 import { HeartHandshake, TrendingUp, Zap } from "lucide-react";
-import { SolutionCard } from "@/components/landing/solution-card";
+import { SolutionCard } from "./components/solution-card";
 
 export function TheSolutionSection() {
 	return (

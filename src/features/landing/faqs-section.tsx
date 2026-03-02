@@ -1,5 +1,5 @@
 import { Accordion } from "@base-ui/react/accordion";
-import { FaqItem } from "@/components/landing/faq-item";
+import { FaqItem } from "./components/faq-item";
 
 const faqs = [
 	{
