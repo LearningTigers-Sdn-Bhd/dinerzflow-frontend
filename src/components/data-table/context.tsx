@@ -1,4 +1,4 @@
-import type { Row, Table, RowData } from "@tanstack/react-table";
+import type { Row, RowData, Table } from "@tanstack/react-table";
 import { createContext, useContext } from "react";
 
 declare module "@tanstack/react-table" {

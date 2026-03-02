@@ -51,6 +51,7 @@ export const customerFormSchema = z.object({
 				custom_label_id: z.number(),
 				value: z.string().optional().nullable(),
 				_destroy: z.boolean().optional(),
+				_key: z.string().optional(),
 			}),
 		)
 		.optional(),

@@ -59,6 +59,7 @@ export const restaurantFormSchema = z
 					id: z.number().optional(),
 					label: z.string().min(1, "Label is required"),
 					_destroy: z.boolean().optional(),
+					_key: z.string().optional(),
 				}),
 			)
 			.max(10, "A maximum of 10 custom labels are allowed")

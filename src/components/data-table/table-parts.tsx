@@ -17,7 +17,8 @@ export function DataTableHeader<TData>() {
 							<TableHead
 								key={header.id}
 								className={cn(
-									sticky && "sticky z-20 bg-muted/95 backdrop-blur-sm shadow-[0_1px_0_0_hsl(var(--border))]",
+									sticky &&
+										"sticky z-20 bg-muted/95 backdrop-blur-sm shadow-[0_1px_0_0_hsl(var(--border))]",
 									sticky === "left" && "left-0",
 									sticky === "right" && "right-0",
 								)}
@@ -77,8 +78,10 @@ export function DataTableBody<TData>() {
 									}
 								}}
 								className={cn(
-									sticky && "sticky z-10 bg-background/95 backdrop-blur-sm transition-colors",
-									sticky && "group-hover/table-row:bg-muted/50 group-data-[state=selected]/table-row:bg-muted",
+									sticky &&
+										"sticky z-10 bg-background/95 backdrop-blur-sm transition-colors",
+									sticky &&
+										"group-hover/table-row:bg-muted/50 group-data-[state=selected]/table-row:bg-muted",
 									sticky === "left" && "left-0",
 									sticky === "right" && "right-0",
 								)}

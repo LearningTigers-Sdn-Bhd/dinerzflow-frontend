@@ -7,7 +7,7 @@
 		"build": "vite build",
 		"preview": "vite preview",
 		"test": "vitest run",
-		"lint": "biome check",
+		"check": "biome check",
 		"format": "biome check --write .",
 		"typecheck": "tsc --noEmit"
 	},

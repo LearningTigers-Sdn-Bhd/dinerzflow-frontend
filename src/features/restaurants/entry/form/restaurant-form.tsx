@@ -1,4 +1,3 @@
-import { useForm } from "@tanstack/react-form";
 import { Info, Plus, Tag } from "lucide-react";
 import { useState } from "react";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
@@ -10,9 +9,10 @@ import {
 	type RestaurantFormValues,
 	restaurantFormSchema,
 } from "@/server/api/restaurants/schema";
+import { useAppForm } from "./form-context";
+import { FormLayout, type FormNavItem } from "./form-layout";
 import { GeneralSection } from "./general-section";
 import { LabelsSection } from "./labels-section";
-import { FormLayout, type FormNavItem } from "./form-layout";
 
 interface RestaurantFormPayload {
 	initialData?: Restaurant;
@@ -30,7 +30,7 @@ export function RestaurantForm({
 }: ModalContentProps<RestaurantFormPayload>) {
 	const [activeTab, setActiveTab] = useState("general");
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			name: payload.initialData?.name ?? "",
 			slug: payload.initialData?.slug ?? "",
@@ -42,6 +42,7 @@ export function RestaurantForm({
 					id: cl.id,
 					label: cl.label,
 					_destroy: false,
+					_key: `existing-${cl.id}`,
 				})) ?? [],
 		} as RestaurantFormValues,
 		validators: {
@@ -60,27 +61,31 @@ export function RestaurantForm({
 		},
 	});
 
-	const headerActions = activeTab === "labels" ? (
-		<form.Field name="custom_labels_attributes">
-			{(field: any) => (
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					disabled={
-						(field.state.value?.filter((v: any) => !v._destroy).length ??
-							0) >= 10
-					}
-					onClick={() => {
-						field.pushValue({ label: "", _destroy: false });
-					}}
-				>
-					<Plus className="mr-2 h-4 w-4" />
-					Add Label
-				</Button>
-			)}
-		</form.Field>
-	) : undefined;
+	const headerActions =
+		activeTab === "labels" ? (
+			<form.Field name="custom_labels_attributes">
+				{(field) => (
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						disabled={
+							(field.state.value?.filter((v) => !v._destroy).length ?? 0) >= 10
+						}
+						onClick={() => {
+							field.pushValue({
+								label: "",
+								_destroy: false,
+								_key: `new-${Date.now()}`,
+							});
+						}}
+					>
+						<Plus className="mr-2 h-4 w-4" />
+						Add Label
+					</Button>
+				)}
+			</form.Field>
+		) : undefined;
 
 	return (
 		<form

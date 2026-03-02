@@ -1,4 +1,3 @@
-import { useForm } from "@tanstack/react-form";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { Info, Tag } from "lucide-react";
@@ -13,9 +12,10 @@ import {
 	customerFormSchema,
 } from "@/server/api/customers/schema";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
+import { useAppForm } from "./form-context";
+import { FormLayout, type FormNavItem } from "./form-layout";
 import { GeneralSection } from "./general-section";
 import { LabelsSection } from "./labels-section";
-import { FormLayout, type FormNavItem } from "./form-layout";
 
 interface CustomerFormPayload {
 	initialData?: Customer;
@@ -39,7 +39,7 @@ export function CustomerForm({
 	);
 	const availableLabels = restaurantData.data.custom_labels ?? [];
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			name: payload.initialData?.name ?? "",
 			email: payload.initialData?.email ?? "",
@@ -55,6 +55,7 @@ export function CustomerForm({
 					custom_label_id: al.id,
 					value: existing?.value ?? "",
 					_destroy: false,
+					_key: `label-${al.id}`,
 				};
 			}),
 		} as CustomerFormValues,
