@@ -460,6 +460,8 @@ useBreadcrumbs(breadcrumbs);
 
 ### Render
 
+> `<Main>` is used here because this is a **top-level index page** that renders directly inside the authenticated shell — there is no parent layout route providing a container. Sub-resource pages nested under a `$publicId/route.tsx` layout must **not** use `<Main>` — the layout's `<main className="md:col-span-4">` slot already serves this role.
+
 ```tsx
 return (
   <Main className="flex flex-col gap-6">
@@ -720,6 +722,7 @@ export function StoresHeader() {
 
 ## Final checklist
 
+- [ ] Route component renders with `<Main className="flex flex-col gap-6">` only for top-level pages (no parent layout route); sub-resource pages under `$publicId/route.tsx` must render without `<Main>`
 - [ ] `schema.ts` exports search defaults, entity type, form types, search type
 - [ ] `functions.ts` normalizes pagination meta; all fns use `getAuthJsonHeaders()` + `getApiBaseUrl()`
 - [ ] `index.ts` exports query keys, `queryOptions`, collection, and action helpers
