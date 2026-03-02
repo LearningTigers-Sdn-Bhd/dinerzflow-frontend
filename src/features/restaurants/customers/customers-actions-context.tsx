@@ -1,0 +1,24 @@
+import { createFeatureContext } from "@/lib/create-feature-context";
+import type { Customer } from "@/server/api/customers/schema";
+
+export type CustomersPermissions = {
+	canCreateCustomers: boolean;
+	canEditCustomers: boolean;
+	canArchiveCustomers: boolean;
+	canForceDeleteCustomers: boolean;
+};
+
+export type CustomersActionsContextValue = {
+	openCreateModal: () => void;
+	openEditModal: (customer: Customer) => void;
+	openArchiveConfirm: (customer: Customer) => void;
+	openRestoreConfirm: (customer: Customer) => void;
+	openForceDeleteConfirm: (customer: Customer) => void;
+	openBulkArchiveConfirm: (ids: string[], onSuccess?: () => void) => void;
+	openBulkRestoreConfirm: (ids: string[], onSuccess?: () => void) => void;
+	openBulkForceDeleteConfirm: (ids: string[], onSuccess?: () => void) => void;
+	permissions: CustomersPermissions;
+};
+
+export const [useCustomersActions, CustomersActionsProvider] =
+	createFeatureContext<CustomersActionsContextValue>("CustomersActions");

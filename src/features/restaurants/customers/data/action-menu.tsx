@@ -1,0 +1,99 @@
+import { Archive, Edit, MoreHorizontal, RotateCcw, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { Customer } from "@/server/api/customers/schema";
+
+export type CustomerActionHandlers = {
+	onEdit: (customer: Customer) => void;
+	onArchive: (customer: Customer) => void;
+	onRestore: (customer: Customer) => void;
+	onForceDelete: (customer: Customer) => void;
+};
+
+export function CustomerActionMenu({
+	customer,
+	permissions,
+	actions,
+}: {
+	customer: Customer;
+	permissions: {
+		canEditCustomers: boolean;
+		canArchiveCustomers: boolean;
+		canForceDeleteCustomers: boolean;
+	};
+	actions: CustomerActionHandlers;
+}) {
+	const isArchived = customer.deleted_at !== null;
+
+	if (
+		!permissions.canEditCustomers &&
+		!permissions.canArchiveCustomers &&
+		!permissions.canForceDeleteCustomers
+	) {
+		return null;
+	}
+
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger
+				render={
+					<Button variant="ghost" className="h-8 w-8 p-0">
+						<MoreHorizontal className="h-4 w-4" />
+						<span className="sr-only">Open menu</span>
+					</Button>
+				}
+			/>
+			<DropdownMenuContent align="end" className="w-56">
+				<DropdownMenuGroup>
+					<DropdownMenuLabel>Actions</DropdownMenuLabel>
+					{permissions.canEditCustomers && (
+						<DropdownMenuItem onClick={() => actions.onEdit(customer)}>
+							<Edit className="mr-2 h-4 w-4" />
+							Edit
+						</DropdownMenuItem>
+					)}
+				</DropdownMenuGroup>
+				<DropdownMenuSeparator />
+				{isArchived ? (
+					<DropdownMenuGroup>
+						{permissions.canArchiveCustomers && (
+							<DropdownMenuItem onClick={() => actions.onRestore(customer)}>
+								<RotateCcw className="mr-2 h-4 w-4" />
+								Restore
+							</DropdownMenuItem>
+						)}
+						{permissions.canForceDeleteCustomers && (
+							<DropdownMenuItem
+								onClick={() => actions.onForceDelete(customer)}
+								className="text-destructive"
+							>
+								<Trash2 className="mr-2 h-4 w-4" />
+								Delete Permanently
+							</DropdownMenuItem>
+						)}
+					</DropdownMenuGroup>
+				) : (
+					<DropdownMenuGroup>
+						{permissions.canArchiveCustomers && (
+							<DropdownMenuItem
+								onClick={() => actions.onArchive(customer)}
+								className="text-destructive"
+							>
+								<Archive className="mr-2 h-4 w-4" />
+								Archive
+							</DropdownMenuItem>
+						)}
+					</DropdownMenuGroup>
+				)}
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}

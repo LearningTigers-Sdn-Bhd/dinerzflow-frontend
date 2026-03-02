@@ -1,0 +1,343 @@
+import { useLiveSuspenseQuery } from "@tanstack/react-db";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import {
+	createFileRoute,
+	redirect,
+	stripSearchParams,
+} from "@tanstack/react-router";
+import { zodValidator } from "@tanstack/zod-adapter";
+import { lazy, useCallback, useMemo } from "react";
+import { toast } from "sonner";
+import { ConfirmModal } from "@/components/modal/confirm-modal";
+import { CustomersActionsProvider } from "@/features/restaurants/customers/customers-actions-context";
+import { CustomersHeader } from "@/features/restaurants/customers/customers-header";
+import { CustomersTable } from "@/features/restaurants/customers/customers-table";
+import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
+import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
+import { useClientPaginatedFilter } from "@/hooks/use-client-paginated-filter";
+import { useModal } from "@/hooks/use-modal";
+import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
+import { isForbiddenOrNotFoundError } from "@/lib/http-error";
+import { sessionQueryOptions } from "@/server/api/auth/query";
+import type { Customer, CustomerFormOutput } from "@/server/api/customers";
+import {
+	archiveCustomer,
+	bulkArchiveCustomers,
+	bulkForceDeleteCustomers,
+	bulkRestoreCustomers,
+	createCustomer,
+	customersListQueryOptions,
+	forceDeleteCustomer,
+	getCustomersCollection,
+	restoreCustomer,
+	updateCustomer,
+} from "@/server/api/customers";
+import {
+	type CustomerSearch,
+	customerSearchDefaults,
+	customerSearchSchema,
+} from "@/server/api/customers/schema";
+import { restaurantQueryOptions } from "@/server/api/restaurants";
+import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
+
+const LazyCustomerForm = lazy(() =>
+	import("@/features/restaurants/customers/form/customer-form").then(
+		(module) => ({ default: module.CustomerForm }),
+	),
+);
+
+const CustomerFormModal = createLazyFormModal(LazyCustomerForm);
+
+function canViewCustomers(
+	sessionRole: string | undefined,
+	restaurantRole: string | null | undefined,
+) {
+	const isSystemStaff =
+		sessionRole === "super_admin" || sessionRole === "admin";
+	const isOrganizer = sessionRole === "organizer";
+	const isRestaurantRoleAllowed =
+		restaurantRole === "restaurant_owner" ||
+		restaurantRole === "restaurant_admin" ||
+		restaurantRole === "restaurant_member";
+
+	return isSystemStaff || isOrganizer || isRestaurantRoleAllowed;
+}
+
+export const Route = createFileRoute(
+	"/_authenticated/restaurants/$publicId/customers",
+)({
+	validateSearch: zodValidator(customerSearchSchema),
+	search: {
+		middlewares: [stripSearchParams(customerSearchDefaults)],
+	},
+	loaderDeps: ({ search }) => ({ search }),
+	loader: async ({ context, params, deps }) => {
+		try {
+			const session =
+				await context.queryClient.ensureQueryData(sessionQueryOptions);
+			const restaurantResponse = await context.queryClient.ensureQueryData(
+				restaurantQueryOptions(params.publicId),
+			);
+
+			if (
+				!canViewCustomers(
+					session?.role,
+					restaurantResponse.data.current_user_role,
+				)
+			) {
+				throw redirect({
+					to: "/restaurants/$publicId",
+					params: { publicId: params.publicId },
+				});
+			}
+
+			await context.queryClient.ensureQueryData(
+				customersListQueryOptions(params.publicId, deps.search),
+			);
+		} catch (error) {
+			if (isForbiddenOrNotFoundError(error)) {
+				throw redirect({
+					to: "/restaurants",
+					search: restaurantSearchDefaults,
+				});
+			}
+			throw error;
+		}
+	},
+	component: CustomersPageComponent,
+});
+
+function CustomersPageComponent() {
+	const { publicId } = Route.useParams();
+	const search = Route.useSearch();
+	const { open, close } = useModal();
+
+	const { data: restaurantData } = useSuspenseQuery(
+		restaurantQueryOptions(publicId),
+	);
+	const restaurant = restaurantData.data;
+	const permissions = useRestaurantPermissions(restaurant);
+
+	if (!permissions.canViewCustomers) {
+		throw redirect({
+			to: "/restaurants/$publicId",
+			params: { publicId },
+		});
+	}
+
+	const { data: allCustomers } = useLiveSuspenseQuery(
+		(q) => q.from({ c: getCustomersCollection(publicId) }),
+		[publicId],
+	);
+
+	const filterCustomers = useCallback(
+		(items: Customer[], s: CustomerSearch) => {
+			let result = items;
+			if (s.status === "active") {
+				result = result.filter((c) => c.deleted_at === null);
+			} else if (s.status === "archived") {
+				result = result.filter((c) => c.deleted_at !== null);
+			}
+			if (s.q) {
+				const q = s.q.toLowerCase();
+				result = result.filter(
+					(c) =>
+						c.email?.toLowerCase().includes(q) ||
+						c.phone?.toLowerCase().includes(q),
+				);
+			}
+			if (s.gender && s.gender !== "all") {
+				result = result.filter((c) => c.gender === s.gender);
+			}
+			return result;
+		},
+		[],
+	);
+
+	const { paginatedData, pageCount } = useClientPaginatedFilter(
+		allCustomers as Customer[],
+		search,
+		filterCustomers,
+	);
+
+	const customerActions = useMemo(
+		() => ({
+			openCreateModal: () => {
+				open({
+					title: "Add Customer",
+					description: "Add a new customer profile for this restaurant.",
+					size: "full",
+					showCloseButton: true,
+					Content: CustomerFormModal,
+					payload: {
+						onSubmit: async (values: CustomerFormOutput) => {
+							await createCustomer(publicId, values).isPersisted.promise;
+							toast.success("Customer created successfully");
+							close();
+						},
+					},
+				});
+			},
+			openEditModal: (customer: Customer) => {
+				open({
+					title: "Edit Customer",
+					description: "Update customer details.",
+					size: "full",
+					showCloseButton: true,
+					Content: CustomerFormModal,
+					payload: {
+						initialData: customer,
+						onSubmit: async (values: CustomerFormOutput) => {
+							await updateCustomer(publicId, {
+								id: customer.public_id,
+								values,
+							}).isPersisted.promise;
+							toast.success("Customer updated successfully");
+							close();
+						},
+					},
+				});
+			},
+			openArchiveConfirm: (customer: Customer) => {
+				const label = customer.email ?? customer.phone ?? "this customer";
+				open({
+					title: "Archive Customer?",
+					description: `Are you sure you want to archive "${label}"?`,
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						variant: "destructive",
+						confirmLabel: "Archive",
+						onConfirm: async () => {
+							await archiveCustomer(publicId, customer.public_id).isPersisted
+								.promise;
+							toast.success("Customer archived successfully");
+						},
+					},
+				});
+			},
+			openRestoreConfirm: (customer: Customer) => {
+				const label = customer.email ?? customer.phone ?? "this customer";
+				open({
+					title: "Restore Customer?",
+					description: `Are you sure you want to restore "${label}"?`,
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						confirmLabel: "Restore",
+						onConfirm: async () => {
+							await restoreCustomer(publicId, customer.public_id);
+							toast.success("Customer restored successfully");
+						},
+					},
+				});
+			},
+			openForceDeleteConfirm: (customer: Customer) => {
+				const label = customer.email ?? customer.phone ?? "this customer";
+				open({
+					title: "Permanently Delete?",
+					description: `DANGER: Are you sure you want to permanently delete "${label}"? This action cannot be undone.`,
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						variant: "destructive",
+						confirmLabel: "Delete Permanently",
+						onConfirm: async () => {
+							await forceDeleteCustomer(publicId, customer.public_id)
+								.isPersisted.promise;
+							toast.success("Customer permanently deleted");
+						},
+					},
+				});
+			},
+			openBulkArchiveConfirm: (ids: string[], onSuccess?: () => void) => {
+				open({
+					title: "Archive Selected?",
+					description: `Are you sure you want to archive ${ids.length} selected customer${ids.length > 1 ? "s" : ""}?`,
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						variant: "destructive",
+						confirmLabel: "Archive Selected",
+						onConfirm: async () => {
+							await bulkArchiveCustomers(publicId, ids);
+							toast.success("Selected customers archived successfully");
+							onSuccess?.();
+							close();
+						},
+					},
+				});
+			},
+			openBulkRestoreConfirm: (ids: string[], onSuccess?: () => void) => {
+				open({
+					title: "Restore Selected?",
+					description: `Are you sure you want to restore ${ids.length} selected customer${ids.length > 1 ? "s" : ""}?`,
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						confirmLabel: "Restore Selected",
+						onConfirm: async () => {
+							await bulkRestoreCustomers(publicId, ids);
+							toast.success("Selected customers restored successfully");
+							onSuccess?.();
+							close();
+						},
+					},
+				});
+			},
+			openBulkForceDeleteConfirm: (ids: string[], onSuccess?: () => void) => {
+				open({
+					title: "Permanently Delete Selected?",
+					description: `DANGER: Are you sure you want to permanently delete ${ids.length} selected customer${ids.length > 1 ? "s" : ""}? This action cannot be undone.`,
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						variant: "destructive",
+						confirmLabel: "Delete Permanently",
+						onConfirm: async () => {
+							await bulkForceDeleteCustomers(publicId, ids);
+							toast.success("Selected customers permanently deleted");
+							onSuccess?.();
+							close();
+						},
+					},
+				});
+			},
+		}),
+		[open, close, publicId],
+	);
+
+	const breadcrumbs = useMemo(
+		() => [
+			{ label: "Dashboard", link: "/dashboard" },
+			{ label: "Restaurants", link: "/restaurants" },
+			{ label: restaurant.name, link: `/restaurants/${publicId}` },
+			{ label: "Customers", link: null },
+		],
+		[restaurant.name, publicId],
+	);
+	useBreadcrumbs(breadcrumbs);
+
+	return (
+		<CustomersActionsProvider
+			value={{
+				...customerActions,
+				permissions: {
+					canCreateCustomers: permissions.canCreateCustomers,
+					canEditCustomers: permissions.canEditCustomers,
+					canArchiveCustomers: permissions.canArchiveCustomers,
+					canForceDeleteCustomers: permissions.canForceDeleteCustomers,
+				},
+			}}
+		>
+			<div className="space-y-6">
+				<CustomersHeader />
+				<CustomersTable
+					data={paginatedData}
+					search={search}
+					pageCount={pageCount}
+				/>
+			</div>
+		</CustomersActionsProvider>
+	);
+}

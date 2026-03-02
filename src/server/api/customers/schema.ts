@@ -1,0 +1,87 @@
+import { z } from "zod";
+
+export const customerSearchDefaults = {
+	page: 1,
+	per_page: 10,
+	status: "active",
+	sort_by: "created_at",
+	sort_order: "desc",
+} as const;
+
+export const customerLabelSchema = z.object({
+	id: z.number(),
+	custom_label_id: z.number(),
+	label: z.string(),
+	payload: z.string().nullable(),
+	value: z.string().nullable(),
+});
+
+export const customerSchema = z.object({
+	id: z.number(),
+	public_id: z.string(),
+	name: z.string(),
+	email: z.string().nullable(),
+	phone: z.string().nullable(),
+	gender: z.enum(["male", "female", "other"]).nullable(),
+	age: z.number().nullable(),
+	deleted_at: z.string().nullable(),
+	created_at: z.string(),
+	updated_at: z.string(),
+	labels: z.array(customerLabelSchema).default([]),
+});
+
+export type CustomerLabel = z.infer<typeof customerLabelSchema>;
+export type Customer = z.infer<typeof customerSchema>;
+
+export const customerFormSchema = z.object({
+	name: z.string().min(1, "Name is required"),
+	email: z.string().email("Invalid email address").optional().nullable(),
+	phone: z.string().optional().nullable(),
+	gender: z.enum(["male", "female", "other"]).optional().nullable(),
+	age: z
+		.number()
+		.int("Age must be a whole number")
+		.min(1, "Age must be at least 1")
+		.optional()
+		.nullable(),
+	customer_labels_attributes: z
+		.array(
+			z.object({
+				id: z.number().optional(),
+				custom_label_id: z.number(),
+				value: z.string().optional().nullable(),
+				_destroy: z.boolean().optional(),
+			}),
+		)
+		.optional(),
+});
+
+export type CustomerFormValues = z.input<typeof customerFormSchema>;
+export type CustomerFormOutput = z.output<typeof customerFormSchema>;
+
+export const customerSearchSchema = z.object({
+	page: z.coerce
+		.number()
+		.default(customerSearchDefaults.page)
+		.catch(customerSearchDefaults.page),
+	per_page: z.coerce
+		.number()
+		.default(customerSearchDefaults.per_page)
+		.catch(customerSearchDefaults.per_page),
+	q: z.string().optional(),
+	status: z
+		.enum(["active", "archived", "all"])
+		.default(customerSearchDefaults.status)
+		.catch(customerSearchDefaults.status),
+	gender: z.enum(["male", "female", "other", "all"]).optional(),
+	sort_by: z
+		.string()
+		.default(customerSearchDefaults.sort_by)
+		.catch(customerSearchDefaults.sort_by),
+	sort_order: z
+		.enum(["asc", "desc"])
+		.default(customerSearchDefaults.sort_order)
+		.catch(customerSearchDefaults.sort_order),
+});
+
+export type CustomerSearch = z.infer<typeof customerSearchSchema>;
