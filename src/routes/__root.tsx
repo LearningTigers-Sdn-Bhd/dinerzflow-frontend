@@ -15,7 +15,7 @@ import { ThemeProvider } from "@/components/provider/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { sessionQueryOptions } from "@/server/api/auth/query";
 
-import appCss from "@/styles.css?url";
+import "@/styles.css";
 
 interface MyRouterContext {
 	queryClient: QueryClient;
@@ -40,13 +40,6 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			},
 			{
 				title: "DinerzFlow",
-			},
-		],
-		links: [
-			{
-				rel: "stylesheet",
-				href: appCss,
-				blocking: "render",
 			},
 		],
 	}),
