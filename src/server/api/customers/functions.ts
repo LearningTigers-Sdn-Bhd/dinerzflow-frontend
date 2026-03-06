@@ -2,7 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import ky from "@/server/lib/ky";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
-import type { Customer, CustomerFormOutput, CustomerSearch } from "./schema";
+import type {
+	Customer,
+	CustomerForField,
+	CustomerFormOutput,
+	CustomerSearch,
+} from "./schema";
 
 type CustomersIndexRawResponse = {
 	success?: boolean;
@@ -66,6 +71,26 @@ export const getCustomerFn = createServerFn({ method: "GET" })
 				},
 			)
 			.json();
+	});
+
+export const getForCustomerFieldFn = createServerFn({ method: "GET" })
+	.inputValidator((d: { restaurantId: string; q?: string }) => d)
+	.handler(async ({ data }): Promise<{ data: CustomerForField[] }> => {
+		const searchParams = new URLSearchParams();
+		searchParams.append("formOnly", "true");
+		if (data.q) {
+			searchParams.append("q", data.q);
+		}
+
+		const response = await ky.get(
+			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers?${searchParams}`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
+
+		const raw = await response.json<{ data: CustomerForField[] }>();
+		return { data: raw.data ?? [] };
 	});
 
 export const createCustomerFn = createServerFn({ method: "POST" })

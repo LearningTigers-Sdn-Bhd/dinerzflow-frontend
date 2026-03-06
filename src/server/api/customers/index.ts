@@ -12,16 +12,24 @@ import {
 	forceDeleteCustomerFn,
 	getCustomerFn,
 	getCustomersFn,
+	getForCustomerFieldFn,
 	restoreCustomerFn,
 	updateCustomerFn,
 } from "./functions";
-import type { Customer, CustomerFormOutput, CustomerSearch } from "./schema";
+import type {
+	Customer,
+	CustomerForField,
+	CustomerFormOutput,
+	CustomerSearch,
+} from "./schema";
 
 export const customersKeys = {
 	all: ["customers"] as const,
 	lists: (restaurantId: string) => ["customers", "list", restaurantId] as const,
 	list: (restaurantId: string, search: CustomerSearch) =>
 		["customers", "list", restaurantId, search] as const,
+	forCustomerField: (restaurantId: string, q?: string) =>
+		["customers", "for-customer-field", restaurantId, q ?? ""] as const,
 	details: (restaurantId: string) =>
 		["customers", "detail", restaurantId] as const,
 	detail: (restaurantId: string, id: string) =>
@@ -41,6 +49,15 @@ export const customerQueryOptions = (restaurantId: string, id: string) =>
 	queryOptions({
 		queryKey: customersKeys.detail(restaurantId, id),
 		queryFn: () => getCustomerFn({ data: { restaurantId, id } }),
+	});
+
+export const getForCustomerFieldQueryOptions = (
+	restaurantId: string,
+	q?: string,
+) =>
+	queryOptions({
+		queryKey: customersKeys.forCustomerField(restaurantId, q),
+		queryFn: () => getForCustomerFieldFn({ data: { restaurantId, q } }),
 	});
 
 const { queryClient } = getContext();
@@ -231,4 +248,10 @@ export async function bulkForceDeleteCustomers(
 	});
 }
 
-export type { Customer, CustomerFormOutput, CustomerSearch, PaginationMeta };
+export type {
+	Customer,
+	CustomerForField,
+	CustomerFormOutput,
+	CustomerSearch,
+	PaginationMeta,
+};

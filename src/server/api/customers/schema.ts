@@ -33,6 +33,15 @@ export const customerSchema = z.object({
 export type CustomerLabel = z.infer<typeof customerLabelSchema>;
 export type Customer = z.infer<typeof customerSchema>;
 
+export const customerForFieldSchema = z.object({
+	public_id: z.string(),
+	name: z.string(),
+	phone: z.string().nullable(),
+	email: z.string().nullable(),
+});
+
+export type CustomerForField = z.infer<typeof customerForFieldSchema>;
+
 export const customerFormSchema = z.object({
 	name: z.string().min(1, "Name is required"),
 	email: z.string().email("Invalid email address").optional().nullable(),

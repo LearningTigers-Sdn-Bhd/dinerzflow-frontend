@@ -42,6 +42,14 @@ export const restaurantSchema = z.object({
 		.nullable()
 		.optional(),
 	custom_labels: z.array(customLabelSchema).optional(),
+	features: z
+		.array(
+			z.object({
+				id: z.number(),
+				feature: z.string(),
+			}),
+		)
+		.optional(),
 });
 
 export type Restaurant = z.infer<typeof restaurantSchema>;
@@ -64,12 +72,25 @@ export const restaurantFormSchema = z
 			)
 			.max(10, "A maximum of 10 custom labels are allowed")
 			.optional(),
+		restaurant_features_attributes: z
+			.array(
+				z.object({
+					id: z.number().optional(),
+					feature: z.string(),
+					_destroy: z.boolean().optional(),
+				}),
+			)
+			.optional(),
 	})
-	.transform((data) => ({
-		...data,
-		slug: data.slug?.trim().toLowerCase(),
-		webhook_url: data.webhook_url === "" ? null : data.webhook_url,
-	}));
+	.transform((data) => {
+		// Mapping to restaurant_features_attributes is handled in the form component.
+
+		return {
+			...data,
+			slug: data.slug?.trim().toLowerCase(),
+			webhook_url: data.webhook_url === "" ? null : data.webhook_url,
+		};
+	});
 
 export type RestaurantFormValues = z.input<typeof restaurantFormSchema>;
 export type RestaurantFormOutput = z.output<typeof restaurantFormSchema>;

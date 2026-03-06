@@ -49,6 +49,37 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 	const canArchiveCustomers = isSystemStaff || isRestaurantOwner;
 	const canForceDeleteCustomers = isSystemStaff;
 
+	// Table Planning Permissions
+	const canManageSections =
+		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+	const canDeleteSection = isSystemStaff || isRestaurantOwner;
+	const canManageTables =
+		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+	const canViewFloorMap =
+		isSystemStaff ||
+		isRestaurantOwner ||
+		isRestaurantAdmin ||
+		isRestaurantMember;
+
+	// Reservation Permissions
+	const canViewReservations =
+		isSystemStaff ||
+		isRestaurantOwner ||
+		isRestaurantAdmin ||
+		isRestaurantMember;
+	const canCreateReservations =
+		isSystemStaff ||
+		isRestaurantOwner ||
+		isRestaurantAdmin ||
+		isRestaurantMember;
+	const canUpdateReservations =
+		isSystemStaff ||
+		isRestaurantOwner ||
+		isRestaurantAdmin ||
+		isRestaurantMember;
+	const canCancelReservation =
+		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+
 	const canManageMember = (targetMember: RestaurantMember) => {
 		if (isSystemStaff) return true;
 		if (isRestaurantOwner) return true;
@@ -82,5 +113,13 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 		canEditCustomers,
 		canArchiveCustomers,
 		canForceDeleteCustomers,
+		canManageSections,
+		canDeleteSection,
+		canManageTables,
+		canViewFloorMap,
+		canViewReservations,
+		canCreateReservations,
+		canUpdateReservations,
+		canCancelReservation,
 	};
 }
