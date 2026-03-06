@@ -1,0 +1,21 @@
+# Git
+/.git/
+/.gitignore
+
+# Dependencies (reinstalled during build)
+/node_modules/
+
+# Local build output (rebuilt during Docker build)
+/.output/
+/.tanstack/
+
+# Environment files
+/.env*
+
+# Dev/editor
+/.cursor/
+/.opencode/
+/docs/
+
+# Test artifacts
+/coverage/
