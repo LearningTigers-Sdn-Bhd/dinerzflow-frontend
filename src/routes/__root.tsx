@@ -46,6 +46,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			{
 				rel: "stylesheet",
 				href: appCss,
+				blocking: "render",
 			},
 		],
 	}),
