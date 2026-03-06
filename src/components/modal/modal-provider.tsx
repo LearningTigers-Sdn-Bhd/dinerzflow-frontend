@@ -4,6 +4,7 @@ import {
 	useCallback,
 	useContext,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import {
@@ -32,6 +33,7 @@ export type ModalConfig<TPayload> = {
 };
 
 type ActiveModal = {
+	id: number;
 	title?: string;
 	description?: string;
 	size: ModalSize;
@@ -59,8 +61,12 @@ const sizeClassMap: Record<ModalSize, string> = {
 	full: "max-w-none",
 };
 
-function toActiveModal<TPayload>(config: ModalConfig<TPayload>): ActiveModal {
+function toActiveModal<TPayload>(
+	id: number,
+	config: ModalConfig<TPayload>,
+): ActiveModal {
 	return {
+		id,
 		title: config.title,
 		description: config.description,
 		size: config.size ?? "md",
@@ -72,60 +78,77 @@ function toActiveModal<TPayload>(config: ModalConfig<TPayload>): ActiveModal {
 }
 
 export function ModalProvider({ children }: { children: ReactNode }) {
-	const [activeModal, setActiveModal] = useState<ActiveModal | null>(null);
+	const [modalStack, setModalStack] = useState<ActiveModal[]>([]);
+	const idCounter = useRef(0);
 
+	// Pop the top modal off the stack
 	const close = useCallback(() => {
-		setActiveModal(null);
+		setModalStack((stack) => stack.slice(0, -1));
 	}, []);
 
+	// Push a new modal onto the stack
 	const open = useCallback(<TPayload,>(config: ModalConfig<TPayload>) => {
-		setActiveModal(toActiveModal(config));
+		const id = ++idCounter.current;
+		setModalStack((stack) => [...stack, toActiveModal(id, config)]);
 	}, []);
 
+	// Replace the top modal (same as before — no unmount flash for sub-modal navigation)
 	const replace = useCallback(<TPayload,>(config: ModalConfig<TPayload>) => {
-		setActiveModal(toActiveModal(config));
+		const id = ++idCounter.current;
+		setModalStack((stack) => {
+			if (stack.length === 0) return [toActiveModal(id, config)];
+			return [...stack.slice(0, -1), toActiveModal(id, config)];
+		});
 	}, []);
+
+	const topModal = modalStack[modalStack.length - 1] ?? null;
 
 	const contextValue = useMemo<ModalContextValue>(
 		() => ({
-			isOpen: activeModal !== null,
-			activeModal,
+			isOpen: modalStack.length > 0,
+			activeModal: topModal,
 			open,
 			replace,
 			close,
 		}),
-		[activeModal, close, open, replace],
+		[modalStack.length, topModal, close, open, replace],
 	);
-
-	const Content = activeModal?.Content;
 
 	return (
 		<ModalContext.Provider value={contextValue}>
 			{children}
-			<Dialog
-				open={activeModal !== null}
-				onOpenChange={(nextOpen) => !nextOpen && close()}
-			>
-				<DialogContent
-					showCloseButton={activeModal?.showCloseButton ?? true}
-					variant={activeModal?.size === "full" ? "fullscreen" : "default"}
-					className={`${activeModal ? sizeClassMap[activeModal.size] : ""} ${activeModal?.contentClassName ?? ""}`}
-				>
-					{activeModal && (activeModal.title || activeModal.description) ? (
-						<DialogHeader>
-							{activeModal.title ? (
-								<DialogTitle>{activeModal.title}</DialogTitle>
+			{/* Render each modal in the stack. Only the topmost is open=true; the rest
+			    stay mounted (open=false) so their form state is preserved. */}
+			{modalStack.map((modal, index) => {
+				const isTop = index === modalStack.length - 1;
+				const Content = modal.Content;
+
+				return (
+					<Dialog
+						key={modal.id}
+						open={isTop}
+						onOpenChange={(nextOpen) => !nextOpen && isTop && close()}
+					>
+						<DialogContent
+							showCloseButton={modal.showCloseButton}
+							variant={modal.size === "full" ? "fullscreen" : "default"}
+							className={`${sizeClassMap[modal.size]} ${modal.contentClassName ?? ""}`}
+						>
+							{modal.title || modal.description ? (
+								<DialogHeader>
+									{modal.title ? (
+										<DialogTitle>{modal.title}</DialogTitle>
+									) : null}
+									{modal.description ? (
+										<DialogDescription>{modal.description}</DialogDescription>
+									) : null}
+								</DialogHeader>
 							) : null}
-							{activeModal.description ? (
-								<DialogDescription>{activeModal.description}</DialogDescription>
-							) : null}
-						</DialogHeader>
-					) : null}
-					{Content && activeModal ? (
-						<Content payload={activeModal.payload} close={close} />
-					) : null}
-				</DialogContent>
-			</Dialog>
+							<Content payload={modal.payload} close={close} />
+						</DialogContent>
+					</Dialog>
+				);
+			})}
 		</ModalContext.Provider>
 	);
 }

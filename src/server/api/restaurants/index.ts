@@ -76,7 +76,19 @@ export const restaurantsCollection = createCollection(
 			await Promise.all(
 				transaction.mutations.map((mutation) => {
 					const id = mutation.key as string;
-					const changes = mutation.changes as Partial<RestaurantFormOutput>;
+					const original = mutation.original as Restaurant;
+					const changes = mutation.changes as Partial<
+						RestaurantFormOutput & Restaurant
+					>;
+
+					if (
+						Object.hasOwn(changes, "deleted_at") &&
+						(original.deleted_at ?? null) === null &&
+						(changes.deleted_at ?? null) !== null
+					) {
+						return archiveRestaurantFn({ data: id });
+					}
+
 					return updateRestaurantFn({
 						data: { id, values: changes as RestaurantFormOutput },
 					});

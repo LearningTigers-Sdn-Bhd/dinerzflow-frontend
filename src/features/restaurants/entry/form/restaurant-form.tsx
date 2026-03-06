@@ -1,4 +1,4 @@
-import { Info, Plus, Tag } from "lucide-react";
+import { Info, LayoutPanelTop, Plus, Tag } from "lucide-react";
 import { useState } from "react";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import {
 	type RestaurantFormValues,
 	restaurantFormSchema,
 } from "@/server/api/restaurants/schema";
+import { FeaturesSection } from "./features-section";
 import { useAppForm } from "./form-context";
 import { FormLayout, type FormNavItem } from "./form-layout";
 import { GeneralSection } from "./general-section";
@@ -22,6 +23,7 @@ interface RestaurantFormPayload {
 const navItems: FormNavItem[] = [
 	{ id: "general", title: "General Details", icon: Info },
 	{ id: "labels", title: "Custom Labels", icon: Tag },
+	{ id: "features", title: "Additional Features", icon: LayoutPanelTop },
 ];
 
 export function RestaurantForm({
@@ -43,6 +45,12 @@ export function RestaurantForm({
 					label: cl.label,
 					_destroy: false,
 					_key: `existing-${cl.id}`,
+				})) ?? [],
+			restaurant_features_attributes:
+				payload.initialData?.features?.map((f) => ({
+					id: f.id,
+					feature: f.feature,
+					_destroy: false,
 				})) ?? [],
 		} as RestaurantFormValues,
 		validators: {
@@ -103,6 +111,7 @@ export function RestaurantForm({
 						<GeneralSection form={form} isEdit={!!payload.initialData} />
 					)}
 					{activeTab === "labels" && <LabelsSection form={form} />}
+					{activeTab === "features" && <FeaturesSection form={form} />}
 				</FormLayout>
 			</div>
 

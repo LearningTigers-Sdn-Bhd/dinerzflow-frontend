@@ -1,8 +1,11 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import {
+	CalendarDays,
 	ChevronDown,
 	ContactRound,
 	LayoutDashboard,
+	LayoutPanelTop,
+	Sparkles,
 	Ticket,
 	Users,
 } from "lucide-react";
@@ -13,6 +16,13 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useRestaurantFeatures } from "@/features/restaurants/hooks/use-restaurant-features";
 import { cn } from "@/lib/utils";
 
 export function RestaurantsLayout({
@@ -23,9 +33,11 @@ export function RestaurantsLayout({
 	children: React.ReactNode;
 }) {
 	const matchRoute = useMatchRoute();
+	const { isTableReservationEnabled, isSurpriseMechanicsEnabled } =
+		useRestaurantFeatures(publicId);
 
-	const navItems = useMemo(
-		() => [
+	const navItems = useMemo(() => {
+		const items = [
 			{
 				title: "Overview",
 				href: `/restaurants/${publicId}`,
@@ -41,14 +53,37 @@ export function RestaurantsLayout({
 				href: `/restaurants/${publicId}/customers`,
 				icon: ContactRound,
 			},
-			{
-				title: "Vouchers",
-				href: `/restaurants/${publicId}/vouchers`,
-				icon: Ticket,
-			},
-		],
-		[publicId],
-	);
+		];
+
+		if (isTableReservationEnabled) {
+			items.push({
+				title: "Reservations",
+				href: `/restaurants/${publicId}/reservations`,
+				icon: CalendarDays,
+			});
+			items.push({
+				title: "Table Planning",
+				href: `/restaurants/${publicId}/table-planning`,
+				icon: LayoutPanelTop,
+			});
+		}
+
+		if (isSurpriseMechanicsEnabled) {
+			items.push({
+				title: "Surprise Mechanics",
+				href: `/restaurants/${publicId}/surprise-mechanics`,
+				icon: Sparkles,
+			});
+		}
+
+		items.push({
+			title: "Vouchers",
+			href: `/restaurants/${publicId}/vouchers`,
+			icon: Ticket,
+		});
+
+		return items;
+	}, [publicId, isTableReservationEnabled, isSurpriseMechanicsEnabled]);
 
 	const activeItem =
 		navItems.find((item) =>
@@ -94,47 +129,64 @@ export function RestaurantsLayout({
 				</DropdownMenu>
 			</div>
 
-			<div className="grid grid-cols-1 gap-10 md:grid-cols-5">
-				{/* Desktop Sidebar Nav */}
-				<aside className="hidden md:block md:col-span-1">
-					<nav className="flex flex-col gap-1">
-						{navItems.map((item) => (
-							<Link
-								key={item.href}
-								to={item.href}
-								activeOptions={{ exact: true }}
-								className={cn(
-									"group flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200",
-								)}
-								activeProps={{
-									className:
-										"bg-primary text-primary-foreground shadow-md shadow-primary/20",
-								}}
-								inactiveProps={{
-									className:
-										"text-muted-foreground hover:bg-primary/10 hover:text-primary",
-								}}
-							>
-								{({ isActive }) => (
-									<>
-										<item.icon
-											className={cn(
-												"size-4 transition-colors",
-												isActive
-													? "text-primary-foreground"
-													: "text-muted-foreground group-hover:text-primary",
-											)}
-										/>
+			{/* md+ layout */}
+			<div className="grid grid-cols-1 gap-10 md:grid-cols-[auto_1fr]">
+				{/* Sidebar Nav */}
+				<aside className="hidden md:block">
+					<TooltipProvider delayDuration={300}>
+						<nav className="flex flex-col gap-1">
+							{navItems.map((item) => (
+								<Tooltip key={item.href}>
+									<TooltipTrigger
+										render={(props) => (
+											<Link
+												to={item.href}
+												activeOptions={{ exact: true }}
+												className={cn(
+													"group flex items-center rounded-lg py-1.5 text-sm font-medium transition-all duration-200",
+													"xl:gap-3 xl:px-3",
+													"px-2 justify-center xl:justify-start",
+												)}
+												activeProps={{
+													className:
+														"bg-primary text-primary-foreground shadow-md shadow-primary/20",
+												}}
+												inactiveProps={{
+													className:
+														"text-muted-foreground hover:bg-primary/10 hover:text-primary",
+												}}
+												{...props}
+											>
+												{({ isActive }) => (
+													<>
+														<item.icon
+															className={cn(
+																"size-4 shrink-0 transition-colors",
+																isActive
+																	? "text-primary-foreground"
+																	: "text-muted-foreground group-hover:text-primary",
+															)}
+														/>
+														<span className="hidden xl:block">
+															{item.title}
+														</span>
+													</>
+												)}
+											</Link>
+										)}
+									/>
+									{/* Only show tooltip when text is hidden (< xl) */}
+									<TooltipContent side="right" className="xl:hidden">
 										{item.title}
-									</>
-								)}
-							</Link>
-						))}
-					</nav>
+									</TooltipContent>
+								</Tooltip>
+							))}
+						</nav>
+					</TooltipProvider>
 				</aside>
 
 				{/* Main Content */}
-				<main className="md:col-span-4">{children}</main>
+				<main className="min-w-0">{children}</main>
 			</div>
 		</div>
 	);

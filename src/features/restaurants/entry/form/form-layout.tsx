@@ -104,7 +104,9 @@ export function FormLayout({
 							description={
 								activeItem.id === "general"
 									? "Manage core details and operational status."
-									: "Define custom categorization tags for this restaurant."
+									: activeItem.id === "labels"
+										? "Define custom categorization tags for this restaurant."
+										: "Enable or disable specialized features for this restaurant."
 							}
 							icon={activeItem.icon}
 						>

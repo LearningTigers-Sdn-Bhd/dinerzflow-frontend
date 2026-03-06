@@ -84,7 +84,19 @@ function createVouchersCollection(restaurantId: string) {
 				await Promise.all(
 					transaction.mutations.map((mutation) => {
 						const id = mutation.key as string;
-						const changes = mutation.changes as Partial<VoucherFormOutput>;
+						const original = mutation.original as Voucher;
+						const changes = mutation.changes as Partial<
+							VoucherFormOutput & Voucher
+						>;
+
+						if (
+							Object.hasOwn(changes, "deleted_at") &&
+							(original.deleted_at ?? null) === null &&
+							(changes.deleted_at ?? null) !== null
+						) {
+							return archiveVoucherFn({ data: { restaurantId, id } });
+						}
+
 						return updateVoucherFn({
 							data: {
 								restaurantId,
