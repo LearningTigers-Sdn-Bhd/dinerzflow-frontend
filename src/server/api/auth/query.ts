@@ -28,7 +28,6 @@ export function useLoginMutation() {
 		onSuccess: async (data) => {
 			queryClient.clear();
 			queryClient.setQueryData(sessionQueryKey, data.data);
-			await queryClient.invalidateQueries({ queryKey: sessionQueryKey });
 		},
 	});
 }
@@ -41,7 +40,6 @@ export function useRegisterMutation() {
 		onSuccess: async (data) => {
 			queryClient.clear();
 			queryClient.setQueryData(sessionQueryKey, data.data);
-			await queryClient.invalidateQueries({ queryKey: sessionQueryKey });
 		},
 	});
 }

@@ -31,13 +31,17 @@ const apiKy = ky.create({
 				) {
 					try {
 						// Attempt to refresh the token
-						await refreshAuthTokenFn();
+						const { token } = await refreshAuthTokenFn();
 
 						// Retry the request with new headers
 						const retriedRequest = new Request(request);
 						retriedRequest.headers.set(AUTH_RETRY_HEADER, "1");
 
 						const newHeaders = getAuthJsonHeaders();
+						if (token) {
+							newHeaders.Authorization = token;
+						}
+
 						for (const [key, value] of Object.entries(newHeaders)) {
 							retriedRequest.headers.set(key, value);
 						}

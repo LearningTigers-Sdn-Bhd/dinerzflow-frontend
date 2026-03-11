@@ -1,6 +1,6 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { createContext, useContext, useMemo } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import type { AuthUser } from "@/server/api/auth/functions";
 import { sessionQueryOptions } from "@/server/api/auth/query";
 
@@ -15,7 +15,11 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-	const { data: session, status, error } = useSuspenseQuery(sessionQueryOptions);
+	const {
+		data: session,
+		status,
+		error,
+	} = useSuspenseQuery(sessionQueryOptions);
 
 	const value = useMemo<AuthContextValue>(
 		() => ({

@@ -50,6 +50,8 @@ function handleAuthResponse(response: Response, json: AuthResponse) {
 			maxAge: 60 * 60 * 24 * 30, // 30 days
 		});
 	}
+
+	return token;
 }
 
 export const loginFn = createServerFn({ method: "POST" })
@@ -94,9 +96,9 @@ export const refreshAuthTokenFn = createServerFn({ method: "POST" }).handler(
 			});
 
 			const json = await response.json<AuthResponse>();
-			handleAuthResponse(response, json);
+			const token = handleAuthResponse(response, json);
 
-			return { success: true };
+			return { success: true, token };
 		} catch (error) {
 			deleteCookie("AUTH_TOKEN");
 			deleteCookie("REFRESH_TOKEN");

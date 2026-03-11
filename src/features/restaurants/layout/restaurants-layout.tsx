@@ -133,7 +133,7 @@ export function RestaurantsLayout({
 			<div className="grid grid-cols-1 gap-10 md:grid-cols-[auto_1fr]">
 				{/* Sidebar Nav */}
 				<aside className="hidden md:block">
-					<TooltipProvider delayDuration={300}>
+					<TooltipProvider delay={300}>
 						<nav className="flex flex-col gap-1">
 							{navItems.map((item) => (
 								<Tooltip key={item.href}>

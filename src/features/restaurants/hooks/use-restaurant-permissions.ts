@@ -79,6 +79,8 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 		isRestaurantMember;
 	const canCancelReservation =
 		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+	const canConfigureReservations =
+		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
 
 	const canManageMember = (targetMember: RestaurantMember) => {
 		if (isSystemStaff) return true;
@@ -121,5 +123,6 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 		canCreateReservations,
 		canUpdateReservations,
 		canCancelReservation,
+		canConfigureReservations,
 	};
 }
