@@ -340,14 +340,14 @@ export function ReservationConfigurationSheet({
 									]}
 								>
 									{([enabled, breakEnd, openHour]) => {
-										const targetStart = enabled ? breakEnd : openHour;
+										const targetStart = (enabled ? breakEnd : openHour) ?? "";
 										return (
 											<form.Field name="shift_boundaries.lunch_start_hour">
 												{(field) => {
 													// Sync value if different
 													if (field.state.value !== targetStart) {
 														setTimeout(
-															() => field.handleChange(targetStart),
+															() => field.handleChange(targetStart as string),
 															0,
 														);
 													}

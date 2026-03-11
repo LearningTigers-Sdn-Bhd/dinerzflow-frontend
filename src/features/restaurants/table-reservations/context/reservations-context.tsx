@@ -10,6 +10,7 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import { toast } from "sonner";
@@ -29,8 +30,10 @@ import {
 } from "@/server/api/table-reservations";
 import type {
 	Reservation,
+	ReservationFeatureConfig,
 	ReservationFormOutput,
 } from "@/server/api/table-reservations/schema";
+import { isTimeInReservation } from "../lib/time-utils";
 import { CreateReservationModal } from "../modals/create-reservation-modal";
 import type { ReservationSearchValues } from "../search";
 
@@ -48,9 +51,11 @@ interface ReservationsContextValue {
 	activeSection: Section | undefined;
 	tables: Table[];
 	reservations: Reservation[];
+	reservationsByTable: Record<number, Reservation[]>;
 	isDrawerOpen: boolean;
 	openTableId: number | null;
 	setOpenTableId: (id: number | null) => void;
+	shiftHours: { start: string; end: string };
 
 	// Actions
 	handleDateChange: (days: number) => void;
@@ -63,10 +68,14 @@ interface ReservationsContextValue {
 	openReservationModal: (opts: {
 		defaultStatus: "pending" | "seated";
 		preselectedTableId?: number;
+		time?: string;
 	}) => void;
 	onReserve: (tableId?: number) => void;
 	onWalkIn: (tableId?: number) => void;
 	shouldShowEmptyState: boolean;
+	getTableStatus: (
+		table: Table,
+	) => "available" | "reserved" | "occupied" | "maintenance";
 }
 
 const ReservationsContext = createContext<ReservationsContextValue | null>(
@@ -105,6 +114,10 @@ export function ReservationsProvider({
 	const queryClient = useQueryClient();
 	const permissions = useRestaurantPermissions(restaurant);
 	const { open } = useModal();
+	const onSearchChangeRef = useRef(onSearchChange);
+	useEffect(() => {
+		onSearchChangeRef.current = onSearchChange;
+	});
 
 	const { data: sectionsData } = useSuspenseQuery(
 		sectionsQueryOptions(publicId),
@@ -123,17 +136,45 @@ export function ReservationsProvider({
 		if (!fallbackSectionId) return;
 
 		if (!selectedSectionId || selectedSectionId !== activeSectionId) {
-			onSearchChange({ section_id: activeSectionId }, { replace: true });
+			onSearchChangeRef.current(
+				{ section_id: activeSectionId },
+				{ replace: true },
+			);
 		}
-	}, [activeSectionId, fallbackSectionId, onSearchChange, selectedSectionId]);
+	}, [activeSectionId, fallbackSectionId, selectedSectionId]);
 
+	const shiftHours = useMemo(() => {
+		const feature = restaurant.features?.find(
+			(f) => f.feature === "table_reservation",
+		);
+		const config = feature?.config as ReservationFeatureConfig | undefined;
+		const boundaries = config?.shift_boundaries;
+
+		let start = "11:00";
+		let end = "23:00";
+
+		if (search.shift === "breakfast") {
+			start = config?.open_hour || "07:00";
+			end = boundaries?.breakfast_end_hour || "11:00";
+		} else if (search.shift === "lunch") {
+			start = boundaries?.lunch_start_hour || "11:00";
+			end = boundaries?.lunch_end_hour || "17:00";
+		} else if (search.shift === "dinner") {
+			start = boundaries?.dinner_start_hour || "17:00";
+			end = boundaries?.dinner_end_hour || config?.close_hour || "23:00";
+		}
+
+		return { start, end };
+	}, [restaurant, search.shift]);
+
+	// Fetch tables for the entire shift
 	const { data: tablesData } = useQuery({
 		...tablesQueryOptions(
 			publicId,
 			activeSectionId || "",
 			search.date,
 			search.shift,
-			search.time,
+			undefined, // remove time dependency
 		),
 		enabled: Boolean(activeSectionId),
 	});
@@ -147,12 +188,45 @@ export function ReservationsProvider({
 		enabled: Boolean(activeSectionId),
 	});
 
+	const reservations = reservationsData?.data ?? [];
+
+	// Index reservations by table_id for O(1) lookup
+	const reservationsByTable = useMemo(() => {
+		const indexed: Record<number, Reservation[]> = {};
+		for (const res of reservations) {
+			const tableIds = res.tables.map((t) => t.id);
+			for (const tableId of tableIds) {
+				if (!indexed[tableId]) {
+					indexed[tableId] = [];
+				}
+				indexed[tableId].push(res);
+			}
+		}
+		return indexed;
+	}, [reservations]);
+
 	const updateReservation = useUpdateReservationMutation(publicId);
 	const cancelReservation = useDeleteReservationMutation(publicId);
 
 	const tables = tablesData?.data ?? [];
-	const reservations = reservationsData?.data ?? [];
 	const isDrawerOpen = search.drawer === "open";
+
+	const getTableStatus = useCallback(
+		(table: Table) => {
+			if (table.maintenance_status) return "maintenance";
+
+			const tableReservations = reservationsByTable?.[table.id] ?? [];
+			const checkTime = new Date();
+
+			const activeRes = tableReservations.find((res) =>
+				isTimeInReservation(checkTime, res),
+			);
+
+			if (!activeRes) return "available";
+			return activeRes.status === "seated" ? "occupied" : "reserved";
+		},
+		[reservationsByTable],
+	);
 
 	const handleDateChange = useCallback(
 		(days: number) => {
@@ -190,8 +264,8 @@ export function ReservationsProvider({
 		},
 		[
 			permissions.canUpdateReservations,
-			updateReservation,
 			refreshTableStatuses,
+			updateReservation,
 		],
 	);
 
@@ -215,6 +289,7 @@ export function ReservationsProvider({
 		(opts: {
 			defaultStatus: "pending" | "seated";
 			preselectedTableId?: number;
+			time?: string;
 		}) => {
 			if (!activeSectionId) return;
 			open({
@@ -228,13 +303,13 @@ export function ReservationsProvider({
 					sectionId: activeSectionId,
 					date: search.date,
 					shift: search.shift,
-					time: search.time,
+					time: opts.time,
 					defaultStatus: opts.defaultStatus,
 					preselectedTableId: opts.preselectedTableId,
 				},
 			});
 		},
-		[activeSectionId, open, publicId, search.date, search.shift, search.time],
+		[activeSectionId, open, publicId, search.date, search.shift],
 	);
 
 	const onReserve = useCallback(
@@ -272,9 +347,11 @@ export function ReservationsProvider({
 			activeSection,
 			tables,
 			reservations,
+			reservationsByTable: reservationsByTable ?? {},
 			isDrawerOpen,
 			openTableId,
 			setOpenTableId,
+			shiftHours,
 			handleDateChange,
 			refreshTableStatuses,
 			updateReservationStatus,
@@ -283,6 +360,7 @@ export function ReservationsProvider({
 			onReserve,
 			onWalkIn,
 			shouldShowEmptyState,
+			getTableStatus,
 		}),
 		[
 			publicId,
@@ -295,8 +373,10 @@ export function ReservationsProvider({
 			activeSection,
 			tables,
 			reservations,
+			reservationsByTable,
 			isDrawerOpen,
 			openTableId,
+			shiftHours,
 			handleDateChange,
 			refreshTableStatuses,
 			updateReservationStatus,
@@ -305,6 +385,7 @@ export function ReservationsProvider({
 			onReserve,
 			onWalkIn,
 			shouldShowEmptyState,
+			getTableStatus,
 		],
 	);
 

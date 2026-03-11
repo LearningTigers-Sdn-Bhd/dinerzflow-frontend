@@ -1,23 +1,13 @@
-import {
-	addMinutes,
-	format,
-	isBefore,
-	isEqual,
-	parse,
-	parseISO,
-	startOfDay,
-} from "date-fns";
+import { format, parseISO } from "date-fns";
 import {
 	ChevronLeft,
 	ChevronRight,
+	GanttChart,
 	History,
-	LayoutGrid,
 	Map as MapIcon,
 	Plus,
 } from "lucide-react";
-import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import type { Section } from "@/server/api/table-planning/schema";
@@ -25,8 +15,6 @@ import type { ReservationFeatureConfig } from "@/server/api/table-reservations/s
 import { ReservationConfigurationSheet } from "./reservation-configuration-sheet";
 import type { ReservationSearchValues } from "./search";
 import { SectionDropdown } from "./section-dropdown";
-
-import { TimeSelector } from "./time-selector";
 
 interface ReservationsToolbarProps {
 	restaurant: Restaurant;
@@ -39,15 +27,11 @@ interface ReservationsToolbarProps {
 	canConfigureReservations: boolean;
 	onPrevDate: () => void;
 	onNextDate: () => void;
-	onShiftChange: (
-		shift: "breakfast" | "lunch" | "dinner",
-		time?: string,
-	) => void;
+	onShiftChange: (shift: "breakfast" | "lunch" | "dinner") => void;
 	onSectionChange: (sectionId: string) => void;
 	onReserve: () => void;
 	onToggleDrawer: () => void;
-	onViewChange: (view: "grid" | "map") => void;
-	onTimeChange: (time: string) => void;
+	onViewChange: (view: "timeline" | "map") => void;
 }
 
 export function ReservationsToolbar({
@@ -66,58 +50,12 @@ export function ReservationsToolbar({
 	onReserve,
 	onToggleDrawer,
 	onViewChange,
-	onTimeChange,
 }: ReservationsToolbarProps) {
 	const feature = restaurant.features?.find(
 		(f) => f.feature === "table_reservation",
 	);
 	const config = feature?.config as ReservationFeatureConfig | undefined;
 	const isBreakfastEnabled = Boolean(config?.period?.breakfast);
-
-	const getFirstSlotForShift = (shift: "breakfast" | "lunch" | "dinner") => {
-		if (!config) return undefined;
-		const boundaries = config.shift_boundaries;
-		if (shift === "breakfast") return config.open_hour || "07:00";
-		if (shift === "lunch") return boundaries?.lunch_start_hour || "11:00";
-		if (shift === "dinner") return boundaries?.dinner_start_hour || "17:00";
-		return undefined;
-	};
-
-	const timeSlots = useMemo(() => {
-		if (!config) return [];
-
-		const shift = search.shift;
-		const boundaries = config.shift_boundaries;
-
-		let startStr = "11:00";
-		let endStr = "23:00";
-
-		if (shift === "breakfast") {
-			startStr = config.open_hour || "07:00";
-			endStr = boundaries?.breakfast_end_hour || "11:00";
-		} else if (shift === "lunch") {
-			startStr = boundaries?.lunch_start_hour || "11:00";
-			endStr = boundaries?.lunch_end_hour || "17:00";
-		} else if (shift === "dinner") {
-			startStr = boundaries?.dinner_start_hour || "17:00";
-			endStr = boundaries?.dinner_end_hour || config.close_hour || "23:00";
-		}
-
-		const baseDate = startOfDay(new Date());
-		const startTime = parse(startStr, "HH:mm", baseDate);
-		const endTime = parse(endStr, "HH:mm", baseDate);
-
-		const slots = [];
-		let current = startTime;
-		const interval = 15; // Fixed 15-minute intervals
-
-		while (isBefore(current, endTime) || isEqual(current, endTime)) {
-			slots.push(format(current, "HH:mm"));
-			current = addMinutes(current, interval);
-		}
-
-		return slots;
-	}, [config, search.shift]);
 
 	return (
 		<div className="flex flex-col gap-3 md:gap-6 bg-background p-3 md:p-6 rounded-2xl border shadow-sm">
@@ -163,16 +101,16 @@ export function ReservationsToolbar({
 						<Button
 							size="sm"
 							variant="ghost"
-							onClick={() => onViewChange("grid")}
+							onClick={() => onViewChange("timeline")}
 							className={cn(
 								"flex-1 lg:flex-none px-4 transition-all duration-200",
-								search.view === "grid"
+								search.view === "timeline"
 									? "bg-rose-600 text-white shadow-sm hover:bg-rose-700 hover:text-white"
 									: "text-muted-foreground hover:text-foreground",
 							)}
 						>
-							<LayoutGrid className="size-4 mr-2" />
-							Grid
+							<GanttChart className="size-4 mr-2" />
+							Timeline
 						</Button>
 						<Button
 							size="sm"
@@ -198,9 +136,7 @@ export function ReservationsToolbar({
 							<Button
 								size="sm"
 								variant="ghost"
-								onClick={() =>
-									onShiftChange("breakfast", getFirstSlotForShift("breakfast"))
-								}
+								onClick={() => onShiftChange("breakfast")}
 								className={cn(
 									"flex-1 lg:flex-none px-4 transition-all duration-200",
 									search.shift === "breakfast"
@@ -214,7 +150,7 @@ export function ReservationsToolbar({
 						<Button
 							size="sm"
 							variant="ghost"
-							onClick={() => onShiftChange("lunch", getFirstSlotForShift("lunch"))}
+							onClick={() => onShiftChange("lunch")}
 							className={cn(
 								"flex-1 lg:flex-none px-4 transition-all duration-200",
 								search.shift === "lunch"
@@ -227,9 +163,7 @@ export function ReservationsToolbar({
 						<Button
 							size="sm"
 							variant="ghost"
-							onClick={() =>
-								onShiftChange("dinner", getFirstSlotForShift("dinner"))
-							}
+							onClick={() => onShiftChange("dinner")}
 							className={cn(
 								"flex-1 lg:flex-none px-4 transition-all duration-200",
 								search.shift === "dinner"
@@ -276,13 +210,6 @@ export function ReservationsToolbar({
 					</div>
 				</div>
 			</div>
-
-			{/* Row 3: Timeline (Centered, consistent with Row 2) */}
-			<TimeSelector
-				timeSlots={timeSlots}
-				onTimeChange={onTimeChange}
-				selectedTime={search.time}
-			/>
 		</div>
 	);
 }

@@ -6,8 +6,8 @@ import {
 	useReservations,
 } from "./context/reservations-context";
 import { ReservationsBookingsPanel } from "./reservations-bookings-panel";
-import { ReservationsGrid } from "./reservations-grid";
 import { ReservationsToolbar } from "./reservations-toolbar";
+import { ReservationsViewContainer } from "./reservations-view-container";
 import type { ReservationSearchValues } from "./search";
 
 interface ReservationsPageProps {
@@ -61,7 +61,7 @@ function ReservationsContent() {
 				canConfigureReservations={permissions.canConfigureReservations}
 				onPrevDate={() => handleDateChange(-1)}
 				onNextDate={() => handleDateChange(1)}
-				onShiftChange={(shift, time) => onSearchChange({ shift, time })}
+				onShiftChange={(shift) => onSearchChange({ shift })}
 				onSectionChange={(sectionId) =>
 					onSearchChange({ section_id: sectionId })
 				}
@@ -70,7 +70,6 @@ function ReservationsContent() {
 					onSearchChange({ drawer: isDrawerOpen ? "closed" : "open" })
 				}
 				onViewChange={(view) => onSearchChange({ view })}
-				onTimeChange={(time) => onSearchChange({ time })}
 			/>
 
 			<div className="border-2 rounded-xl bg-muted/5 p-4 space-y-4">
@@ -79,7 +78,7 @@ function ReservationsContent() {
 						No sections found. Create one in Table Planning first.
 					</div>
 				) : (
-					<ReservationsGrid
+					<ReservationsViewContainer
 						view={search.view}
 						activeSection={activeSection}
 						tables={tables}

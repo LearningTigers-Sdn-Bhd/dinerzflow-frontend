@@ -2,8 +2,10 @@ import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useRef, useState } from "react";
 import { Circle, Group, Layer, Rect, Stage, Text } from "react-konva";
 import { useTheme } from "@/components/provider/theme-provider";
+import { Button } from "@/components/ui/button";
 import type { Section, Table } from "@/server/api/table-planning/schema";
 import type { Reservation } from "@/server/api/table-reservations/schema";
+import { useReservations } from "./context/reservations-context";
 
 // Table node dimensions — must match planning-canvas table-node sizes
 const TABLE_SIZES: Record<string, { w: number; h: number }> = {
@@ -53,15 +55,17 @@ function ReadOnlyTableNode({
 	isSelected,
 	onClick,
 }: ReadOnlyTableNodeProps) {
+	const { getTableStatus } = useReservations();
+	const status = getTableStatus(table);
 	const size = TABLE_SIZES[table.shape] ?? TABLE_SIZES.small;
 	const isCircular = table.shape === "circle";
 	const bgColor = isDark ? "#18181b" : "#ffffff";
 	const textColor = isDark ? "#f8fafc" : "#0f172a";
 	const fillOpacity = 0.18;
-	const statusColor = statusFillColor(table.status, table.maintenance_status);
+	const statusColor = statusFillColor(status, table.maintenance_status);
 	const borderColor = isSelected
 		? "#f59e0b"
-		: statusBorderColor(table.status, table.maintenance_status);
+		: statusBorderColor(status, table.maintenance_status);
 
 	const handleClick = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
 		const stage = e.target.getStage();
@@ -182,6 +186,9 @@ export function ReservationsFloorMap({
 	openTableId,
 	onTableClick,
 	onStageClick,
+	canCreateReservations,
+	onReserve,
+	onWalkIn,
 }: ReservationsFloorMapProps) {
 	const { resolvedTheme } = useTheme();
 	const isDark = resolvedTheme === "dark";
@@ -267,7 +274,7 @@ export function ReservationsFloorMap({
 				</Layer>
 			</Stage>
 
-			{/* Legend */}
+			{/* Legend + quick actions */}
 			<div className="flex flex-wrap items-center gap-4 px-3 py-2 text-xs text-muted-foreground border-t bg-background">
 				<div className="flex items-center gap-1.5">
 					<span className="size-2.5 rounded-full bg-emerald-500" />
@@ -285,6 +292,26 @@ export function ReservationsFloorMap({
 					<span className="size-2.5 rounded-full bg-slate-400" />
 					Maintenance
 				</div>
+
+				{openTableId !== null && canCreateReservations && (
+					<div className="ml-auto flex items-center gap-2">
+						<Button
+							size="sm"
+							variant="outline"
+							className="h-7 text-xs"
+							onClick={() => onWalkIn(openTableId)}
+						>
+							Walk-in
+						</Button>
+						<Button
+							size="sm"
+							className="h-7 text-xs bg-rose-600 hover:bg-rose-700 text-white"
+							onClick={() => onReserve(openTableId)}
+						>
+							Reserve
+						</Button>
+					</div>
+				)}
 			</div>
 		</div>
 	);

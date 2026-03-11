@@ -8,6 +8,7 @@ import {
 	SheetTitle,
 } from "@/components/ui/sheet";
 import type { Reservation } from "@/server/api/table-reservations/schema";
+import { useReservations } from "./context/reservations-context";
 
 interface ReservationsBookingsPanelProps {
 	reservations: Reservation[];
@@ -51,17 +52,25 @@ export function ReservationsBookingsPanel({
 	isOpen,
 	onClose,
 }: ReservationsBookingsPanelProps) {
+	const { openTableId, tables } = useReservations();
 	const shiftLabel =
 		shift.charAt(0).toUpperCase() + shift.slice(1).toLowerCase();
 
-	const sortedReservations = useMemo(
-		() =>
-			[...reservations].sort(
-				(a, b) =>
-					new Date(a.start_time).getTime() - new Date(b.start_time).getTime(),
-			),
-		[reservations],
+	const activeTable = useMemo(
+		() => tables.find((t) => t.id === openTableId),
+		[tables, openTableId],
 	);
+
+	const filteredReservations = useMemo(() => {
+		const base = openTableId
+			? reservations.filter((r) => r.tables.some((t) => t.id === openTableId))
+			: reservations;
+
+		return [...base].sort(
+			(a, b) =>
+				new Date(a.start_time).getTime() - new Date(b.start_time).getTime(),
+		);
+	}, [reservations, openTableId]);
 
 	return (
 		<Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -72,19 +81,25 @@ export function ReservationsBookingsPanel({
 			>
 				<SheetHeader className="px-4 py-4 border-b">
 					<div className="flex items-center justify-between pr-8">
-						<SheetTitle>{shiftLabel} Bookings</SheetTitle>
-						<Badge variant="outline">{reservations.length}</Badge>
+						<SheetTitle>
+							{activeTable
+								? `Table ${activeTable.table_number} Bookings`
+								: `${shiftLabel} Bookings`}
+						</SheetTitle>
+						<Badge variant="outline">{filteredReservations.length}</Badge>
 					</div>
 				</SheetHeader>
 
 				<div className="flex-1 overflow-y-auto p-4">
-					{reservations.length === 0 ? (
+					{filteredReservations.length === 0 ? (
 						<p className="text-sm text-muted-foreground py-6 text-center">
-							No bookings for this date and shift.
+							{activeTable
+								? `No bookings for Table ${activeTable.table_number}.`
+								: `No bookings for this date and shift.`}
 						</p>
 					) : (
 						<div className="space-y-2">
-							{sortedReservations.map((reservation) => (
+							{filteredReservations.map((reservation) => (
 								<div
 									key={reservation.id}
 									className="rounded-md border p-3 text-sm"
