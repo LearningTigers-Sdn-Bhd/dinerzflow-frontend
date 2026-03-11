@@ -6,7 +6,7 @@ import type { Reservation, ReservationFormOutput } from "./schema";
 export interface ReservationSearch {
 	date?: string;
 	section_id?: string;
-	shift?: "lunch" | "dinner";
+	shift?: "breakfast" | "lunch" | "dinner";
 }
 
 export const getReservationsFn = createServerFn({ method: "GET" })
@@ -77,6 +77,28 @@ export const deleteReservationFn = createServerFn({ method: "POST" })
 			.delete(
 				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations/${data.id}`,
 				{ headers: getAuthJsonHeaders() },
+			)
+			.json();
+	});
+
+export const suggestTablesFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(d: {
+			restaurantId: string;
+			date: string;
+			shift: string;
+			time: string;
+			party_size: number;
+		}) => d,
+	)
+	.handler(async ({ data }): Promise<{ data: { table_ids: number[] } }> => {
+		return ky
+			.post(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations/suggest_tables`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: data,
+				},
 			)
 			.json();
 	});

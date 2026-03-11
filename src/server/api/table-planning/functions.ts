@@ -68,13 +68,15 @@ export const getTablesFn = createServerFn({ method: "GET" })
 			restaurantId: string;
 			sectionId: string;
 			date?: string;
-			shift?: "lunch" | "dinner";
+			shift?: "breakfast" | "lunch" | "dinner";
+			time?: string;
 		}) => d,
 	)
 	.handler(async ({ data }): Promise<{ data: Table[] }> => {
 		const searchParams = new URLSearchParams();
 		if (data.date) searchParams.append("date", data.date);
 		if (data.shift) searchParams.append("shift", data.shift);
+		if (data.time) searchParams.append("time", data.time);
 
 		return ky
 			.get(

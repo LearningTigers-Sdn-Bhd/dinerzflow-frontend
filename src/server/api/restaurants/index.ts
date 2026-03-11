@@ -1,7 +1,12 @@
 import { queryCollectionOptions } from "@tanstack/query-db-collection";
 import { createCollection } from "@tanstack/react-db";
-import { queryOptions } from "@tanstack/react-query";
+import {
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { getContext } from "@/components/provider/root-provider";
+import type { ReservationConfigFormOutput } from "@/server/api/table-reservations/schema";
 import type { PaginationMeta } from "@/server/lib/types";
 import {
 	archiveRestaurantFn,
@@ -13,6 +18,7 @@ import {
 	getRestaurantFn,
 	getRestaurantsFn,
 	restoreRestaurantFn,
+	updateReservationConfigFn,
 	updateRestaurantFn,
 } from "./functions";
 import type {
@@ -192,6 +198,29 @@ export async function bulkForceDeleteRestaurants(ids: string[]) {
 		for (const id of ids) {
 			restaurantsCollection.utils.writeDelete(id);
 		}
+	});
+}
+
+/**
+ * Mutation hook to update the table_reservation feature config for a restaurant.
+ * On success it invalidates the restaurant detail query so the UI re-reads the
+ * updated config from the cache.
+ */
+export function useUpdateReservationConfigMutation(restaurantPublicId: string) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (data: { config: ReservationConfigFormOutput }) =>
+			updateReservationConfigFn({
+				data: {
+					restaurantId: restaurantPublicId,
+					config: data.config,
+				},
+			}),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: restaurantsKeys.detail(restaurantPublicId),
+			});
+		},
 	});
 }
 

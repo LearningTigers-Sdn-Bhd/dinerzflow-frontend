@@ -1,4 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import type {
+	ReservationConfigFormOutput,
+	ReservationFeatureConfig,
+} from "@/server/api/table-reservations/schema";
 import ky from "@/server/lib/ky";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
@@ -158,3 +162,34 @@ export const bulkForceDeleteRestaurantsFn = createServerFn({ method: "POST" })
 				.json();
 		},
 	);
+
+export interface UpdateConfigResponse {
+	data: {
+		id: number;
+		config: ReservationFeatureConfig;
+	};
+}
+
+/**
+ * Update the config for the table_reservation feature of a restaurant.
+ * Sends a PATCH to /api/v1/restaurants/:id/reservations/config
+ */
+export const updateReservationConfigFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(data: { restaurantId: string; config: ReservationConfigFormOutput }) =>
+			data,
+	)
+	.handler(async ({ data }): Promise<UpdateConfigResponse> => {
+		const { restaurantId, config } = data;
+		return ky
+			.patch(
+				`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/reservations/config`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: {
+						table_reservation_config: { config },
+					},
+				},
+			)
+			.json();
+	});

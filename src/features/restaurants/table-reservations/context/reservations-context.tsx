@@ -45,6 +45,7 @@ interface ReservationsContextValue {
 	permissions: ReturnType<typeof useRestaurantPermissions>;
 	sections: Section[];
 	activeSectionId: string | undefined;
+	activeSection: Section | undefined;
 	tables: Table[];
 	reservations: Reservation[];
 	isDrawerOpen: boolean;
@@ -132,6 +133,7 @@ export function ReservationsProvider({
 			activeSectionId || "",
 			search.date,
 			search.shift,
+			search.time,
 		),
 		enabled: Boolean(activeSectionId),
 	});
@@ -226,19 +228,20 @@ export function ReservationsProvider({
 					sectionId: activeSectionId,
 					date: search.date,
 					shift: search.shift,
+					time: search.time,
 					defaultStatus: opts.defaultStatus,
 					preselectedTableId: opts.preselectedTableId,
 				},
 			});
 		},
-		[activeSectionId, open, publicId, search.date, search.shift],
+		[activeSectionId, open, publicId, search.date, search.shift, search.time],
 	);
 
 	const onReserve = useCallback(
 		(tableId?: number) => {
 			openReservationModal({
 				defaultStatus: "pending",
-				preselectedTableId: tableId,
+				preselectedTableId: typeof tableId === "number" ? tableId : undefined,
 			});
 		},
 		[openReservationModal],
@@ -248,13 +251,14 @@ export function ReservationsProvider({
 		(tableId?: number) => {
 			openReservationModal({
 				defaultStatus: "seated",
-				preselectedTableId: tableId,
+				preselectedTableId: typeof tableId === "number" ? tableId : undefined,
 			});
 		},
 		[openReservationModal],
 	);
 
 	const shouldShowEmptyState = sections.length === 0;
+	const activeSection = sections.find((s) => s.public_id === activeSectionId);
 
 	const value = useMemo(
 		() => ({
@@ -265,6 +269,7 @@ export function ReservationsProvider({
 			permissions,
 			sections,
 			activeSectionId,
+			activeSection,
 			tables,
 			reservations,
 			isDrawerOpen,
@@ -287,6 +292,7 @@ export function ReservationsProvider({
 			permissions,
 			sections,
 			activeSectionId,
+			activeSection,
 			tables,
 			reservations,
 			isDrawerOpen,

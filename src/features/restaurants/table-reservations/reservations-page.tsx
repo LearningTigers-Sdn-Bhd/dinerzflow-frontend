@@ -23,8 +23,10 @@ interface ReservationsPageProps {
 function ReservationsContent() {
 	const {
 		search,
+		restaurant,
 		sections,
 		activeSectionId,
+		activeSection,
 		reservations,
 		isDrawerOpen,
 		permissions,
@@ -49,15 +51,17 @@ function ReservationsContent() {
 			/>
 
 			<ReservationsToolbar
+				restaurant={restaurant}
 				search={search}
 				sections={sections}
 				activeSectionId={activeSectionId}
 				reservationsCount={reservations.length}
 				isDrawerOpen={isDrawerOpen}
 				canCreateReservations={permissions.canCreateReservations}
+				canConfigureReservations={permissions.canConfigureReservations}
 				onPrevDate={() => handleDateChange(-1)}
 				onNextDate={() => handleDateChange(1)}
-				onShiftChange={(shift) => onSearchChange({ shift })}
+				onShiftChange={(shift, time) => onSearchChange({ shift, time })}
 				onSectionChange={(sectionId) =>
 					onSearchChange({ section_id: sectionId })
 				}
@@ -65,6 +69,8 @@ function ReservationsContent() {
 				onToggleDrawer={() =>
 					onSearchChange({ drawer: isDrawerOpen ? "closed" : "open" })
 				}
+				onViewChange={(view) => onSearchChange({ view })}
+				onTimeChange={(time) => onSearchChange({ time })}
 			/>
 
 			<div className="border-2 rounded-xl bg-muted/5 p-4 space-y-4">
@@ -74,6 +80,8 @@ function ReservationsContent() {
 					</div>
 				) : (
 					<ReservationsGrid
+						view={search.view}
+						activeSection={activeSection}
 						tables={tables}
 						reservations={reservations}
 						openTableId={openTableId}
@@ -92,14 +100,15 @@ function ReservationsContent() {
 						onCancel={handleCancelReservation}
 					/>
 				)}
-
-				{isDrawerOpen && (
-					<ReservationsBookingsPanel
-						reservations={reservations}
-						shift={search.shift}
-					/>
-				)}
 			</div>
+
+			{/* Bookings Sheet — rendered outside the grid container so it overlays the full page */}
+			<ReservationsBookingsPanel
+				reservations={reservations}
+				shift={search.shift}
+				isOpen={isDrawerOpen}
+				onClose={() => onSearchChange({ drawer: "closed" })}
+			/>
 		</div>
 	);
 }

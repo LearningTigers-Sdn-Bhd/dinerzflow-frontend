@@ -24,7 +24,7 @@ export const tablePlanningKeys = {
 	tables: (
 		restaurantId: string,
 		sectionId: string,
-		params?: { date?: string; shift?: string },
+		params?: { date?: string; shift?: string; time?: string },
 	) =>
 		[
 			...tablePlanningKeys.all,
@@ -47,15 +47,17 @@ export const tablesQueryOptions = (
 	restaurantId: string,
 	sectionId: string,
 	date?: string,
-	shift?: "lunch" | "dinner",
+	shift?: "breakfast" | "lunch" | "dinner",
+	time?: string,
 ) =>
 	queryOptions({
 		queryKey: tablePlanningKeys.tables(restaurantId, sectionId, {
 			date,
 			shift,
+			time,
 		}),
 		queryFn: () =>
-			getTablesFn({ data: { restaurantId, sectionId, date, shift } }),
+			getTablesFn({ data: { restaurantId, sectionId, date, shift, time } }),
 		staleTime: 60_000,
 	});
 

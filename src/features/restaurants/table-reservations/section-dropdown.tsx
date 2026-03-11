@@ -30,7 +30,7 @@ export function SectionDropdown({
 				render={
 					<Button
 						variant="outline"
-						className="min-w-[180px] justify-between"
+						className="w-full justify-between"
 						disabled={sections.length === 0}
 					>
 						{activeSection?.name || "Select section"}

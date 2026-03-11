@@ -3,11 +3,13 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
+import { tablePlanningKeys } from "@/server/api/table-planning";
 import {
 	createReservationFn,
 	deleteReservationFn,
 	getReservationsFn,
 	type ReservationSearch,
+	suggestTablesFn,
 	updateReservationFn,
 } from "./functions";
 import type { ReservationFormOutput } from "./schema";
@@ -36,6 +38,7 @@ export const useCreateReservationMutation = (restaurantId: string) => {
 			createReservationFn({ data: { restaurantId, values } }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: reservationsKeys.all });
+			queryClient.invalidateQueries({ queryKey: tablePlanningKeys.all });
 		},
 	});
 };
@@ -52,6 +55,7 @@ export const useUpdateReservationMutation = (restaurantId: string) => {
 		}) => updateReservationFn({ data: { restaurantId, id, values } }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: reservationsKeys.all });
+			queryClient.invalidateQueries({ queryKey: tablePlanningKeys.all });
 		},
 	});
 };
@@ -63,6 +67,18 @@ export const useDeleteReservationMutation = (restaurantId: string) => {
 			deleteReservationFn({ data: { restaurantId, id } }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: reservationsKeys.all });
+			queryClient.invalidateQueries({ queryKey: tablePlanningKeys.all });
 		},
+	});
+};
+
+export const useSuggestTablesMutation = (restaurantId: string) => {
+	return useMutation({
+		mutationFn: (data: {
+			date: string;
+			shift: string;
+			time: string;
+			party_size: number;
+		}) => suggestTablesFn({ data: { restaurantId, ...data } }),
 	});
 };

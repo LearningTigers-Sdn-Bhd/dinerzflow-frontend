@@ -1,5 +1,5 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown, Sparkles } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +20,8 @@ interface TableListComboBoxProps {
 	value: number[];
 	onValueChange: (value: number[]) => void;
 	errorMessages?: Array<string | undefined>;
+	onAutoAssign?: () => void;
+	isSuggesting?: boolean;
 }
 
 export function TableListComboBox({
@@ -27,6 +29,8 @@ export function TableListComboBox({
 	value,
 	onValueChange,
 	errorMessages = [],
+	onAutoAssign,
+	isSuggesting = false,
 }: TableListComboBoxProps) {
 	const triggerRef = useRef<HTMLButtonElement | null>(null);
 	const toNumberArray = (nextValue: unknown): number[] => {
@@ -57,9 +61,24 @@ export function TableListComboBox({
 
 	return (
 		<div className="space-y-1">
-			<Label>
-				Tables <span className="text-destructive">*</span>
-			</Label>
+			<div className="flex items-center justify-between">
+				<Label>
+					Tables <span className="text-destructive">*</span>
+				</Label>
+				{onAutoAssign && (
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						className="h-7 px-2 text-rose-600 hover:text-rose-700 hover:bg-rose-50 gap-1.5 font-medium"
+						onClick={onAutoAssign}
+						disabled={isSuggesting}
+					>
+						<Sparkles className="size-3.5" />
+						{isSuggesting ? "Finding..." : "Auto-Assign"}
+					</Button>
+				)}
+			</div>
 			<Combobox
 				multiple
 				value={selectedIds}

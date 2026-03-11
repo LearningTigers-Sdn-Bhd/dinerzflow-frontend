@@ -47,6 +47,7 @@ export const restaurantSchema = z.object({
 			z.object({
 				id: z.number(),
 				feature: z.string(),
+				config: z.record(z.string(), z.any()).optional(),
 			}),
 		)
 		.optional(),

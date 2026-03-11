@@ -1,11 +1,19 @@
 import { format } from "date-fns";
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
+import {
+	Sheet,
+	SheetContent,
+	SheetHeader,
+	SheetTitle,
+} from "@/components/ui/sheet";
 import type { Reservation } from "@/server/api/table-reservations/schema";
 
 interface ReservationsBookingsPanelProps {
 	reservations: Reservation[];
-	shift: "lunch" | "dinner";
+	shift: "breakfast" | "lunch" | "dinner";
+	isOpen: boolean;
+	onClose: () => void;
 }
 
 function reservationStatusBadge(status: string) {
@@ -40,8 +48,11 @@ function reservationStatusBadge(status: string) {
 export function ReservationsBookingsPanel({
 	reservations,
 	shift,
+	isOpen,
+	onClose,
 }: ReservationsBookingsPanelProps) {
-	const shiftLabel = shift === "lunch" ? "Lunch" : "Dinner";
+	const shiftLabel =
+		shift.charAt(0).toUpperCase() + shift.slice(1).toLowerCase();
 
 	const sortedReservations = useMemo(
 		() =>
@@ -53,37 +64,55 @@ export function ReservationsBookingsPanel({
 	);
 
 	return (
-		<div className="rounded-lg border bg-background p-4">
-			<div className="mb-3 flex items-center justify-between">
-				<h3 className="font-semibold">{shiftLabel} Bookings</h3>
-				<Badge variant="outline">{reservations.length}</Badge>
-			</div>
+		<Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+			<SheetContent
+				side="right"
+				showCloseButton
+				className="w-full sm:max-w-md flex flex-col gap-0 p-0"
+			>
+				<SheetHeader className="px-4 py-4 border-b">
+					<div className="flex items-center justify-between pr-8">
+						<SheetTitle>{shiftLabel} Bookings</SheetTitle>
+						<Badge variant="outline">{reservations.length}</Badge>
+					</div>
+				</SheetHeader>
 
-			{reservations.length === 0 ? (
-				<p className="text-sm text-muted-foreground">
-					No bookings for this date and shift.
-				</p>
-			) : (
-				<div className="space-y-2">
-					{sortedReservations.map((reservation) => (
-						<div key={reservation.id} className="rounded-md border p-3 text-sm">
-							<div className="flex items-center justify-between">
-								<div className="font-medium">
-									{format(new Date(reservation.start_time), "HH:mm")} -{" "}
-									{reservation.customer.name}
+				<div className="flex-1 overflow-y-auto p-4">
+					{reservations.length === 0 ? (
+						<p className="text-sm text-muted-foreground py-6 text-center">
+							No bookings for this date and shift.
+						</p>
+					) : (
+						<div className="space-y-2">
+							{sortedReservations.map((reservation) => (
+								<div
+									key={reservation.id}
+									className="rounded-md border p-3 text-sm"
+								>
+									<div className="flex items-center justify-between">
+										<div className="font-medium">
+											{format(new Date(reservation.start_time), "HH:mm")} -{" "}
+											{reservation.customer.name}
+										</div>
+										{reservationStatusBadge(reservation.status)}
+									</div>
+									<div className="text-muted-foreground mt-0.5">
+										{reservation.party_size} pax -{" "}
+										{reservation.tables
+											.map((table) => table.table_number)
+											.join(", ") || "--"}
+									</div>
+									{reservation.notes && (
+										<div className="text-muted-foreground text-xs mt-1 italic truncate">
+											{reservation.notes}
+										</div>
+									)}
 								</div>
-								{reservationStatusBadge(reservation.status)}
-							</div>
-							<div className="text-muted-foreground">
-								{reservation.party_size} pax -{" "}
-								{reservation.tables
-									.map((table) => table.table_number)
-									.join(", ") || "--"}
-							</div>
+							))}
 						</div>
-					))}
+					)}
 				</div>
-			)}
-		</div>
+			</SheetContent>
+		</Sheet>
 	);
 }

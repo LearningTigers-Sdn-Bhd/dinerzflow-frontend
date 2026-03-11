@@ -1,4 +1,4 @@
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -11,7 +11,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useModal } from "@/hooks/use-modal";
 import type { Customer } from "@/server/api/customers/schema";
 import { tablesQueryOptions } from "@/server/api/table-planning";
-import { useCreateReservationMutation } from "@/server/api/table-reservations";
+import {
+	useCreateReservationMutation,
+	useSuggestTablesMutation,
+} from "@/server/api/table-reservations";
 import {
 	type ReservationFormOutput,
 	reservationFormSchema,
@@ -27,7 +30,8 @@ export interface CreateReservationModalPayload {
 	restaurantId: string;
 	sectionId: string;
 	date: string;
-	shift: "lunch" | "dinner";
+	shift: "breakfast" | "lunch" | "dinner";
+	time?: string;
 	/** Pre-select a table (e.g. opened from a table popover) */
 	preselectedTableId?: number;
 	/** Pre-set the status: "seated" for Walk-in, "pending" for Reserve */
@@ -35,6 +39,23 @@ export interface CreateReservationModalPayload {
 	/** Carry forward customer selection when returning from mini-modal */
 	preselectedCustomerId?: string;
 	preselectedCustomerName?: string;
+}
+
+/** Combine a YYYY-MM-DD date with a HH:MM time into an ISO datetime string */
+function combineDateTime(date: string, time: string): string {
+	return `${date}T${time}:00`;
+}
+
+/** Default start time based on shift */
+function defaultStartTime(shift: "breakfast" | "lunch" | "dinner"): string {
+	if (shift === "breakfast") return "08:00";
+	return shift === "lunch" ? "12:00" : "18:00";
+}
+
+/** Default end time based on shift (start + ~1.5h) */
+function defaultEndTime(shift: "breakfast" | "lunch" | "dinner"): string {
+	if (shift === "breakfast") return "09:30";
+	return shift === "lunch" ? "13:30" : "19:30";
 }
 
 export function CreateReservationModal({
@@ -46,29 +67,20 @@ export function CreateReservationModal({
 		payload.preselectedCustomerName ?? "",
 	);
 
-	const { data: tablesData } = useQuery({
-		...tablesQueryOptions(
-			payload.restaurantId,
-			payload.sectionId,
-			payload.date,
-			payload.shift,
-		),
-	});
+	const initialCustomerId =
+		typeof payload.preselectedCustomerId === "string"
+			? payload.preselectedCustomerId
+			: "";
 
 	const createReservation = useCreateReservationMutation(payload.restaurantId);
-
-	const availableTables = (tablesData?.data ?? []).filter(
-		(t) => t.status === "available",
-	);
-
-	const initialCustomerId = payload.preselectedCustomerId ?? "";
+	const suggestMutation = useSuggestTablesMutation(payload.restaurantId);
 
 	const form = useForm({
 		defaultValues: {
 			customer_id: initialCustomerId,
 			party_size: 2,
-			start_time: "",
-			end_time: "",
+			start_time: payload.time || defaultStartTime(payload.shift),
+			end_time: defaultEndTime(payload.shift),
 			status: payload.defaultStatus ?? "pending",
 			notes: "",
 			table_ids: payload.preselectedTableId
@@ -87,7 +99,13 @@ export function CreateReservationModal({
 		},
 		onSubmit: async ({ value }) => {
 			try {
-				await createReservation.mutateAsync(value);
+				// Combine the selected date with the HH:MM time values
+				const fullValues = {
+					...value,
+					start_time: combineDateTime(payload.date, value.start_time),
+					end_time: combineDateTime(payload.date, value.end_time),
+				};
+				await createReservation.mutateAsync(fullValues);
 				toast.success("Reservation created");
 				close();
 			} catch {
@@ -95,6 +113,43 @@ export function CreateReservationModal({
 			}
 		},
 	});
+
+	// Subscribe to the start_time field to drive the tables query
+	const startTime = useStore(form.store, (state) => state.values.start_time);
+
+	const { data: tablesData } = useQuery({
+		...tablesQueryOptions(
+			payload.restaurantId,
+			payload.sectionId,
+			payload.date,
+			payload.shift,
+			startTime,
+		),
+	});
+
+	const handleAutoAssign = async () => {
+		const { start_time, party_size } = form.state.values;
+		try {
+			const result = await suggestMutation.mutateAsync({
+				date: payload.date,
+				shift: payload.shift,
+				time: start_time,
+				party_size,
+			});
+			if (result.data.table_ids.length > 0) {
+				form.setFieldValue("table_ids", result.data.table_ids);
+				toast.success("Tables auto-assigned");
+			} else {
+				toast.error("No available tables found for this time.");
+			}
+		} catch {
+			toast.error("Failed to suggest tables.");
+		}
+	};
+
+	const availableTables = (tablesData?.data ?? []).filter(
+		(t) => t.status === "available",
+	);
 
 	const openCreateCustomer = () => {
 		const miniPayload: CreateCustomerMiniModalPayload = {
@@ -170,7 +225,7 @@ export function CreateReservationModal({
 							<Input
 								id={field.name}
 								name={field.name}
-								type="datetime-local"
+								type="time"
 								value={field.state.value}
 								onBlur={field.handleBlur}
 								onChange={(e) => field.handleChange(e.target.value)}
@@ -193,7 +248,7 @@ export function CreateReservationModal({
 							<Input
 								id={field.name}
 								name={field.name}
-								type="datetime-local"
+								type="time"
 								value={field.state.value}
 								onBlur={field.handleBlur}
 								onChange={(e) => field.handleChange(e.target.value)}
@@ -216,6 +271,8 @@ export function CreateReservationModal({
 						value={field.state.value ?? []}
 						onValueChange={field.handleChange}
 						errorMessages={field.state.meta.errors}
+						onAutoAssign={handleAutoAssign}
+						isSuggesting={suggestMutation.isPending}
 					/>
 				)}
 			</form.Field>
