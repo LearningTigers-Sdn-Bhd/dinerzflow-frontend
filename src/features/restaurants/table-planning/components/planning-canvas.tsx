@@ -14,6 +14,7 @@ import type { Section } from "@/server/api/table-planning/schema";
 import { MAX_SCALE, MIN_SCALE, useCanvasControlStore } from "../control-store";
 import { useTablePlanningStore } from "../store";
 import { TableNode } from "./table-node";
+import { ZoomControls } from "./zoom-controls";
 
 // ── Touch gesture helpers ──────────────────────────────────────────────────────
 
@@ -364,9 +365,16 @@ export function PlanningCanvas({
 						Click "+ Add Section" in the toolbar to begin.
 					</p>
 				</div>
-			) : (
-				stageWidth > 0 &&
-				stageHeight > 0 && (
+		) : (
+			stageWidth > 0 &&
+			stageHeight > 0 && (
+				<>
+					<ZoomControls
+						containerWidth={containerDimensions.width}
+						containerHeight={containerDimensions.height}
+						sectionWidth={sectionWidth}
+						sectionHeight={sectionHeight}
+					/>
 					<Suspense
 						fallback={
 							<div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm">
@@ -394,8 +402,9 @@ export function PlanningCanvas({
 							/>
 						</Stage>
 					</Suspense>
-				)
-			)}
+				</>
+			)
+		)}
 		</div>
 	);
 }

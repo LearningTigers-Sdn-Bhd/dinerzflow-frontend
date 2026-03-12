@@ -5,6 +5,7 @@ import {
 	HeadContent,
 	Scripts,
 } from "@tanstack/react-router";
+import { Suspense } from "react";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { AppToaster } from "@/components/app-toaster";
 import { ModalProvider } from "@/components/modal/modal-provider";
@@ -70,7 +71,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body>
-				<RootProvider queryClient={queryClient}>
+			<RootProvider queryClient={queryClient}>
+				<Suspense>
 					<AuthProvider>
 						<ThemeProvider defaultTheme="system" storageKey="dinerzflow-theme">
 							<ModalProvider>
@@ -82,6 +84,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 							</ModalProvider>
 						</ThemeProvider>
 					</AuthProvider>
+				</Suspense>
 					<TanStackDevtools
 						config={{
 							position: "bottom-right",

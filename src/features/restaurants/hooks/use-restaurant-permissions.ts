@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from "react";
 import { useUserPermissions } from "@/hooks/use-user-permissions";
 import type { RestaurantMember } from "@/server/api/restaurant-team/schema";
 import type { Restaurant } from "@/server/api/restaurants/schema";
@@ -6,123 +7,132 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 	const { isSuperAdmin, isSystemAdmin } = useUserPermissions();
 	const role = restaurant.current_user_role;
 
-	// System-level roles bypass restaurant-level role checks entirely
-	const isSystemStaff = isSuperAdmin || isSystemAdmin;
-	const isRestaurantOwner = role === "restaurant_owner";
-	const isRestaurantAdmin = role === "restaurant_admin";
-	const isRestaurantMember = role === "restaurant_member";
+	const canManageMember = useCallback(
+		(targetMember: RestaurantMember) => {
+			const isSystemStaff = isSuperAdmin || isSystemAdmin;
+			const isRestaurantOwner = role === "restaurant_owner";
+			const isRestaurantAdmin = role === "restaurant_admin";
 
-	// Per requirement: only super_admin/admin can edit or archive a restaurant
-	const canEditRestaurant = isSystemStaff;
-	const canArchiveRestaurant = isSystemStaff;
+			if (isSystemStaff) return true;
+			if (isRestaurantOwner) return true;
 
-	const canAssignMember =
-		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
-	const canCreateMember =
-		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+			// Per requirement: restaurant admin can only manage members, not other admins or owners
+			if (isRestaurantAdmin) {
+				return targetMember.role !== "owner" && targetMember.role !== "admin";
+			}
 
-	// Voucher permissions mirror backend VoucherPolicy.
-	// organizer is intentionally excluded — the backend grants it no extra access over member.
-	// When organizer is activated on the backend, add isOrganizer back here.
-	const canViewVouchers =
-		isSystemStaff ||
-		isRestaurantOwner ||
-		isRestaurantAdmin ||
-		isRestaurantMember;
-	const canCreateVouchers =
-		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
-	const canEditVouchers =
-		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
-	const canArchiveVouchers = isSystemStaff || isRestaurantOwner;
-	const canForceDeleteVouchers = isSystemStaff;
+			return false;
+		},
+		[isSuperAdmin, isSystemAdmin, role],
+	);
 
-	// Customer permissions (matching VoucherPolicy pattern)
-	const canViewCustomers =
-		isSystemStaff ||
-		isRestaurantOwner ||
-		isRestaurantAdmin ||
-		isRestaurantMember;
-	const canCreateCustomers =
-		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
-	const canEditCustomers =
-		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
-	const canArchiveCustomers = isSystemStaff || isRestaurantOwner;
-	const canForceDeleteCustomers = isSystemStaff;
+	return useMemo(() => {
+		// System-level roles bypass restaurant-level role checks entirely
+		const isSystemStaff = isSuperAdmin || isSystemAdmin;
+		const isRestaurantOwner = role === "restaurant_owner";
+		const isRestaurantAdmin = role === "restaurant_admin";
+		const isRestaurantMember = role === "restaurant_member";
 
-	// Table Planning Permissions
-	const canManageSections =
-		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
-	const canDeleteSection = isSystemStaff || isRestaurantOwner;
-	const canManageTables =
-		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
-	const canViewFloorMap =
-		isSystemStaff ||
-		isRestaurantOwner ||
-		isRestaurantAdmin ||
-		isRestaurantMember;
+		// Per requirement: only super_admin/admin can edit or archive a restaurant
+		const canEditRestaurant = isSystemStaff;
+		const canArchiveRestaurant = isSystemStaff;
 
-	// Reservation Permissions
-	const canViewReservations =
-		isSystemStaff ||
-		isRestaurantOwner ||
-		isRestaurantAdmin ||
-		isRestaurantMember;
-	const canCreateReservations =
-		isSystemStaff ||
-		isRestaurantOwner ||
-		isRestaurantAdmin ||
-		isRestaurantMember;
-	const canUpdateReservations =
-		isSystemStaff ||
-		isRestaurantOwner ||
-		isRestaurantAdmin ||
-		isRestaurantMember;
-	const canCancelReservation =
-		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
-	const canConfigureReservations =
-		isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canAssignMember =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canCreateMember =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
 
-	const canManageMember = (targetMember: RestaurantMember) => {
-		if (isSystemStaff) return true;
-		if (isRestaurantOwner) return true;
+		// Voucher permissions mirror backend VoucherPolicy.
+		// organizer is intentionally excluded — the backend grants it no extra access over member.
+		// When organizer is activated on the backend, add isOrganizer back here.
+		const canViewVouchers =
+			isSystemStaff ||
+			isRestaurantOwner ||
+			isRestaurantAdmin ||
+			isRestaurantMember;
+		const canCreateVouchers =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canEditVouchers =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canArchiveVouchers = isSystemStaff || isRestaurantOwner;
+		const canForceDeleteVouchers = isSystemStaff;
 
-		// Per requirement: restaurant admin can only manage members, not other admins or owners
-		if (isRestaurantAdmin) {
-			return targetMember.role !== "owner" && targetMember.role !== "admin";
-		}
+		// Customer permissions (matching VoucherPolicy pattern)
+		const canViewCustomers =
+			isSystemStaff ||
+			isRestaurantOwner ||
+			isRestaurantAdmin ||
+			isRestaurantMember;
+		const canCreateCustomers =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canEditCustomers =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canArchiveCustomers = isSystemStaff || isRestaurantOwner;
+		const canForceDeleteCustomers = isSystemStaff;
 
-		return false;
-	};
+		// Table Planning Permissions
+		const canManageSections =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canDeleteSection = isSystemStaff || isRestaurantOwner;
+		const canManageTables =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canViewFloorMap =
+			isSystemStaff ||
+			isRestaurantOwner ||
+			isRestaurantAdmin ||
+			isRestaurantMember;
 
-	return {
-		role,
-		isSystemStaff,
-		isRestaurantOwner,
-		isRestaurantAdmin,
-		isRestaurantMember,
-		canEditRestaurant,
-		canArchiveRestaurant,
-		canAssignMember,
-		canCreateMember,
-		canManageMember,
-		canViewVouchers,
-		canCreateVouchers,
-		canEditVouchers,
-		canArchiveVouchers,
-		canForceDeleteVouchers,
-		canViewCustomers,
-		canCreateCustomers,
-		canEditCustomers,
-		canArchiveCustomers,
-		canForceDeleteCustomers,
-		canManageSections,
-		canDeleteSection,
-		canManageTables,
-		canViewFloorMap,
-		canViewReservations,
-		canCreateReservations,
-		canUpdateReservations,
-		canCancelReservation,
-		canConfigureReservations,
-	};
+		// Reservation Permissions
+		const canViewReservations =
+			isSystemStaff ||
+			isRestaurantOwner ||
+			isRestaurantAdmin ||
+			isRestaurantMember;
+		const canCreateReservations =
+			isSystemStaff ||
+			isRestaurantOwner ||
+			isRestaurantAdmin ||
+			isRestaurantMember;
+		const canUpdateReservations =
+			isSystemStaff ||
+			isRestaurantOwner ||
+			isRestaurantAdmin ||
+			isRestaurantMember;
+		const canCancelReservation =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canConfigureReservations =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+
+		return {
+			role,
+			isSystemStaff,
+			isRestaurantOwner,
+			isRestaurantAdmin,
+			isRestaurantMember,
+			canEditRestaurant,
+			canArchiveRestaurant,
+			canAssignMember,
+			canCreateMember,
+			canManageMember,
+			canViewVouchers,
+			canCreateVouchers,
+			canEditVouchers,
+			canArchiveVouchers,
+			canForceDeleteVouchers,
+			canViewCustomers,
+			canCreateCustomers,
+			canEditCustomers,
+			canArchiveCustomers,
+			canForceDeleteCustomers,
+			canManageSections,
+			canDeleteSection,
+			canManageTables,
+			canViewFloorMap,
+			canViewReservations,
+			canCreateReservations,
+			canUpdateReservations,
+			canCancelReservation,
+			canConfigureReservations,
+		};
+	}, [isSuperAdmin, isSystemAdmin, role, canManageMember]);
 }

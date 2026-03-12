@@ -39,12 +39,14 @@ export const restaurantsQueryOptions = (search: RestaurantSearch) =>
 	queryOptions({
 		queryKey: restaurantsKeys.list(search),
 		queryFn: () => getRestaurantsFn({ data: search }),
+		staleTime: 60_000,
 	});
 
 export const restaurantQueryOptions = (id: string) =>
 	queryOptions({
 		queryKey: restaurantsKeys.detail(id),
 		queryFn: () => getRestaurantFn({ data: id }),
+		staleTime: 60_000,
 	});
 
 const { queryClient } = getContext();
