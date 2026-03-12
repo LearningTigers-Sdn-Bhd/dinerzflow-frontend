@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { createContext, useContext, useMemo } from "react";
 import type { AuthUser } from "@/server/api/auth/functions";
@@ -6,8 +6,8 @@ import { sessionQueryOptions } from "@/server/api/auth/query";
 
 type AuthContextValue = {
 	session: AuthUser | null;
-	status: "error" | "success";
-	isPending: false;
+	status: "error" | "success" | "pending";
+	isPending: boolean;
 	isAuthenticated: boolean;
 	error: Error | null;
 };
@@ -19,17 +19,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		data: session,
 		status,
 		error,
-	} = useSuspenseQuery(sessionQueryOptions);
+		isPending,
+	} = useQuery(sessionQueryOptions);
 
 	const value = useMemo<AuthContextValue>(
 		() => ({
 			session: session ?? null,
 			status,
-			isPending: false,
+			isPending,
 			isAuthenticated: Boolean(session),
 			error: error instanceof Error ? error : null,
 		}),
-		[error, session, status],
+		[error, session, status, isPending],
 	);
 
 	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

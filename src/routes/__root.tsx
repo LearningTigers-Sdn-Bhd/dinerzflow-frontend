@@ -3,10 +3,11 @@ import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
 	HeadContent,
+	Outlet,
 	Scripts,
 } from "@tanstack/react-router";
-import { Suspense } from "react";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { Suspense } from "react";
 import { AppToaster } from "@/components/app-toaster";
 import { ModalProvider } from "@/components/modal/modal-provider";
 import { NavigationProgress } from "@/components/navigation-progress";
@@ -44,7 +45,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			},
 		],
 	}),
-
+	component: RootComponent,
 	shellComponent: RootDocument,
 });
 
@@ -60,9 +61,40 @@ const themeScript = `
 })();
 `;
 
-function RootDocument({ children }: { children: React.ReactNode }) {
+function RootComponent() {
 	const { queryClient } = Route.useRouteContext();
 
+	return (
+		<RootProvider queryClient={queryClient}>
+			<Suspense>
+				<AuthProvider>
+					<ThemeProvider defaultTheme="system" storageKey="dinerzflow-theme">
+						<ModalProvider>
+							<TooltipProvider>
+								<AppToaster />
+								<NavigationProgress />
+								<Outlet />
+							</TooltipProvider>
+						</ModalProvider>
+					</ThemeProvider>
+				</AuthProvider>
+			</Suspense>
+			<TanStackDevtools
+				config={{
+					position: "bottom-right",
+				}}
+				plugins={[
+					{
+						name: "Tanstack Router",
+						render: <TanStackRouterDevtoolsPanel />,
+					},
+				]}
+			/>
+		</RootProvider>
+	);
+}
+
+function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
@@ -71,32 +103,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body>
-			<RootProvider queryClient={queryClient}>
-				<Suspense>
-					<AuthProvider>
-						<ThemeProvider defaultTheme="system" storageKey="dinerzflow-theme">
-							<ModalProvider>
-								<TooltipProvider>
-									<AppToaster />
-									<NavigationProgress />
-									{children}
-								</TooltipProvider>
-							</ModalProvider>
-						</ThemeProvider>
-					</AuthProvider>
-				</Suspense>
-					<TanStackDevtools
-						config={{
-							position: "bottom-right",
-						}}
-						plugins={[
-							{
-								name: "Tanstack Router",
-								render: <TanStackRouterDevtoolsPanel />,
-							},
-						]}
-					/>
-				</RootProvider>
+				{children}
 				<Scripts />
 			</body>
 		</html>

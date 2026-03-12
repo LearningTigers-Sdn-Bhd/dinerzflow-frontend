@@ -1,8 +1,13 @@
 /* biome-ignore-all lint/security/noDangerouslySetInnerHtml: dynamic style injection */
-/* biome-ignore-all lint/security/noDangerouslySetInnerHtml: dynamic style injection */
+/* biome-ignore-all lint/suspicious/noExplicitAny: Recharts types are complex and require some use of any for custom content components */
 
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";
+import type {
+	NameType,
+	Payload,
+	ValueType,
+} from "recharts/types/component/DefaultTooltipContent";
 
 import { cn } from "@/lib/utils";
 
@@ -119,14 +124,29 @@ function ChartTooltipContent({
 	color,
 	nameKey,
 	labelKey,
-}: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
-	React.ComponentProps<"div"> & {
-		hideLabel?: boolean;
-		hideIndicator?: boolean;
-		indicator?: "line" | "dot" | "dashed";
-		nameKey?: string;
-		labelKey?: string;
-	}) {
+}: React.ComponentProps<"div"> & {
+	active?: boolean;
+	payload?: Payload<ValueType, NameType>[];
+	label?: React.ReactNode;
+	labelFormatter?: (
+		label: any,
+		payload: Payload<ValueType, NameType>[],
+	) => React.ReactNode;
+	labelClassName?: string;
+	formatter?: (
+		value: ValueType,
+		name: NameType,
+		item: Payload<ValueType, NameType>,
+		index: number,
+		payload: Payload<ValueType, NameType>[],
+	) => React.ReactNode;
+	hideLabel?: boolean;
+	hideIndicator?: boolean;
+	indicator?: "line" | "dot" | "dashed";
+	nameKey?: string;
+	labelKey?: string;
+	color?: string;
+}) {
 	const { config } = useChart();
 
 	const tooltipLabel = React.useMemo(() => {
@@ -185,18 +205,18 @@ function ChartTooltipContent({
 					.map((item, index) => {
 						const key = `${nameKey || item.name || item.dataKey || "value"}`;
 						const itemConfig = getPayloadConfigFromPayload(config, item, key);
-						const indicatorColor = color || item.payload.fill || item.color;
+						const indicatorColor = color || item.payload?.fill || item.color;
 
 						return (
 							<div
-								key={item.dataKey}
+								key={item.dataKey as string}
 								className={cn(
 									"[&>svg]:text-muted-foreground flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5",
 									indicator === "dot" && "items-center",
 								)}
 							>
 								{formatter && item?.value !== undefined && item.name ? (
-									formatter(item.value, item.name, item, index, item.payload)
+									formatter(item.value, item.name, item, index, payload)
 								) : (
 									<>
 										{itemConfig?.icon ? (
@@ -235,7 +255,7 @@ function ChartTooltipContent({
 													{itemConfig?.label || item.name}
 												</span>
 											</div>
-											{item.value && (
+											{item.value !== undefined && (
 												<span className="text-foreground font-mono font-medium tabular-nums">
 													{item.value.toLocaleString()}
 												</span>
@@ -259,11 +279,12 @@ function ChartLegendContent({
 	payload,
 	verticalAlign = "bottom",
 	nameKey,
-}: React.ComponentProps<"div"> &
-	Pick<RechartsPrimitive.LegendProps, "payload" | "verticalAlign"> & {
-		hideIcon?: boolean;
-		nameKey?: string;
-	}) {
+}: React.ComponentProps<"div"> & {
+	payload?: any[];
+	verticalAlign?: "top" | "bottom" | "middle";
+	hideIcon?: boolean;
+	nameKey?: string;
+}) {
 	const { config } = useChart();
 
 	if (!payload?.length) {
@@ -279,7 +300,7 @@ function ChartLegendContent({
 			)}
 		>
 			{payload
-				.filter((item) => item.type !== "none")
+				.filter((item) => (item as any).type !== "none")
 				.map((item) => {
 					const key = `${nameKey || item.dataKey || "value"}`;
 					const itemConfig = getPayloadConfigFromPayload(config, item, key);
