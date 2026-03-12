@@ -32,10 +32,8 @@ export function DataTableSkeleton({
 					<div className="flex gap-x-2">
 						{Array.from({ length: filterCount }).map((_, i) => (
 							<Skeleton
-								key={`filter-${
-									// biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton array
-									i
-								}`}
+								// biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton array
+								key={`filter-${i}`}
 								className="h-8 w-[100px] border-dashed"
 							/>
 						))}
@@ -55,10 +53,8 @@ export function DataTableSkeleton({
 					<div className="h-10 border-b bg-muted/50 px-4 flex items-center gap-4">
 						{Array.from({ length: columnCount }).map((_, i) => (
 							<Skeleton
-								key={`head-${
-									// biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton array
-									i
-								}`}
+								// biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton array
+								key={`head-${i}`}
 								className="h-4 flex-1"
 							/>
 						))}
@@ -66,18 +62,14 @@ export function DataTableSkeleton({
 					<div className="divide-y">
 						{Array.from({ length: rowCount }).map((_, i) => (
 							<div
-								key={`row-${
-									// biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton array
-									i
-								}`}
+								// biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton array
+								key={`row-${i}`}
 								className="h-12 px-4 flex items-center gap-4"
 							>
 								{Array.from({ length: columnCount }).map((_, j) => (
 									<Skeleton
-										key={`cell-${i}-${
-											// biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton array
-											j
-										}`}
+										// biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton array
+										key={`cell-${i}-${j}`}
 										className="h-4 flex-1"
 									/>
 								))}
@@ -92,10 +84,8 @@ export function DataTableSkeleton({
 				<div className="space-y-3">
 					{Array.from({ length: cardCount }).map((_, i) => (
 						<div
-							key={`card-${
-								// biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton array
-								i
-							}`}
+							// biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton array
+							key={`card-${i}`}
 							className="rounded-xl border p-4 space-y-3 bg-card"
 						>
 							<div className="flex justify-between items-center">

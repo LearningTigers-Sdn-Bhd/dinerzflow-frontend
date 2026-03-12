@@ -13,12 +13,8 @@ const HEADER_HEIGHT = 48; // px
 const SIDEBAR_WIDTH = 120; // px
 
 export function ReservationsTimeline() {
-	const {
-		tables,
-		reservationsByTable,
-		openReservationModal,
-		shiftHours,
-	} = useReservations();
+	const { tables, reservationsByTable, openReservationModal, shiftHours } =
+		useReservations();
 
 	// Generate 15-minute intervals for the time axis
 	const timeSlots = useMemo(
@@ -105,15 +101,15 @@ export function ReservationsTimeline() {
 												slotWidth={SLOT_WIDTH}
 											/>
 
-										{/* Reservation Bars Layer (Absolute) */}
-										{tableReservations.map((res) => (
-											<ReservationBar
-												key={res.id}
-												reservation={res}
-												shiftStart={shiftHours.start}
-												slotWidth={SLOT_WIDTH}
-											/>
-										))}
+											{/* Reservation Bars Layer (Absolute) */}
+											{tableReservations.map((res) => (
+												<ReservationBar
+													key={res.id}
+													reservation={res}
+													shiftStart={shiftHours.start}
+													slotWidth={SLOT_WIDTH}
+												/>
+											))}
 
 											{/* Current Time Marker */}
 											<CurrentTimeMarker

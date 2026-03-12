@@ -82,7 +82,10 @@ export default function AuthLayout({
 									const isDashboard = breadcrumb.label === "Dashboard";
 
 									return (
-										<Fragment key={`${breadcrumb.label}-${index}`}>
+										<Fragment
+											// biome-ignore lint/suspicious/noArrayIndexKey: Breadcrumbs are ordered and index is a stable key here
+											key={`${breadcrumb.label}-${index}`}
+										>
 											{index > 0 ? (
 												<BreadcrumbSeparator className="text-muted-foreground/30">
 													<span className="select-none text-xs font-light">

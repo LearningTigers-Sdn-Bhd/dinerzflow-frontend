@@ -230,6 +230,7 @@ function ShiftField({
 					const nextShift = val as "breakfast" | "lunch" | "dinner";
 					field.handleChange(nextShift);
 					// When shift changes, update start_time to the default for that shift
+					// biome-ignore lint/suspicious/noExplicitAny: TanStack Form setFieldValue requires specific type casting here
 					(form.setFieldValue as any)(
 						"start_time",
 						defaultStartTimeForShift(nextShift, featureConfig),

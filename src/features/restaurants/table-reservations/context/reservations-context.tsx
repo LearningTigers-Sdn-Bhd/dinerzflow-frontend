@@ -101,7 +101,6 @@ interface ReservationsProviderProps {
 	) => void;
 }
 
-
 export function ReservationsProvider({
 	children,
 	publicId,
@@ -205,12 +204,9 @@ export function ReservationsProvider({
 
 	const isDrawerOpen = search.drawer === "open";
 
-	const getTableStatus = useCallback(
-		(table: Table) => {
-			return table.maintenance_status ? "maintenance" : "active";
-		},
-		[],
-	);
+	const getTableStatus = useCallback((table: Table) => {
+		return table.maintenance_status ? "maintenance" : "active";
+	}, []);
 
 	const handleDateChange = useCallback(
 		(days: number) => {

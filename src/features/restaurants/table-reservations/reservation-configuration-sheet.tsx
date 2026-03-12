@@ -22,8 +22,11 @@ import type {
 	ReservationConfigFormOutput,
 	ReservationFeatureConfig,
 } from "@/server/api/table-reservations/schema";
-import { DEFAULT_SHIFT_BOUNDARIES, DEFAULT_SHIFT_DURATIONS } from "./lib/time-utils";
 import { useAppForm } from "./components/form/reservation-config-form";
+import {
+	DEFAULT_SHIFT_BOUNDARIES,
+	DEFAULT_SHIFT_DURATIONS,
+} from "./lib/time-utils";
 
 interface ReservationConfigurationSheetProps {
 	restaurant: Restaurant;
@@ -42,8 +45,7 @@ function buildDefaultValues(restaurant: Restaurant) {
 		open_hour: config?.open_hour ?? DEFAULT_SHIFT_BOUNDARIES.open_hour,
 		close_hour: config?.close_hour ?? DEFAULT_SHIFT_BOUNDARIES.close_hour,
 		period: {
-			breakfast:
-				config?.period?.breakfast ?? DEFAULT_SHIFT_DURATIONS.breakfast,
+			breakfast: config?.period?.breakfast ?? DEFAULT_SHIFT_DURATIONS.breakfast,
 			lunch: config?.period?.lunch ?? DEFAULT_SHIFT_DURATIONS.lunch,
 			dinner: config?.period?.dinner ?? DEFAULT_SHIFT_DURATIONS.dinner,
 		},

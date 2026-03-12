@@ -1,5 +1,5 @@
-import { Suspense } from "react";
 import { CalendarDays } from "lucide-react";
+import { Suspense } from "react";
 import { Heading } from "@/components/ui/heading";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import {

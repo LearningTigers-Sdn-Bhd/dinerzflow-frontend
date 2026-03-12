@@ -365,46 +365,46 @@ export function PlanningCanvas({
 						Click "+ Add Section" in the toolbar to begin.
 					</p>
 				</div>
-		) : (
-			stageWidth > 0 &&
-			stageHeight > 0 && (
-				<>
-					<ZoomControls
-						containerWidth={containerDimensions.width}
-						containerHeight={containerDimensions.height}
-						sectionWidth={sectionWidth}
-						sectionHeight={sectionHeight}
-					/>
-					<Suspense
-						fallback={
-							<div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm">
-								Loading tables…
-							</div>
-						}
-					>
-						<Stage
-							width={stageWidth}
-							height={stageHeight}
-							x={offsetX}
-							y={offsetY}
-							scaleX={scale}
-							scaleY={scale}
-							onClick={handleStageClick}
-							onTap={handleStageClick}
-							onWheel={handleWheel}
+			) : (
+				stageWidth > 0 &&
+				stageHeight > 0 && (
+					<>
+						<ZoomControls
+							containerWidth={containerDimensions.width}
+							containerHeight={containerDimensions.height}
+							sectionWidth={sectionWidth}
+							sectionHeight={sectionHeight}
+						/>
+						<Suspense
+							fallback={
+								<div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm">
+									Loading tables…
+								</div>
+							}
 						>
-							<TablesLayer
-								publicId={publicId}
-								sectionId={activeSectionId}
-								isEditMode={isEditMode}
-								sectionWidth={sectionWidth}
-								sectionHeight={sectionHeight}
-							/>
-						</Stage>
-					</Suspense>
-				</>
-			)
-		)}
+							<Stage
+								width={stageWidth}
+								height={stageHeight}
+								x={offsetX}
+								y={offsetY}
+								scaleX={scale}
+								scaleY={scale}
+								onClick={handleStageClick}
+								onTap={handleStageClick}
+								onWheel={handleWheel}
+							>
+								<TablesLayer
+									publicId={publicId}
+									sectionId={activeSectionId}
+									isEditMode={isEditMode}
+									sectionWidth={sectionWidth}
+									sectionHeight={sectionHeight}
+								/>
+							</Stage>
+						</Suspense>
+					</>
+				)
+			)}
 		</div>
 	);
 }

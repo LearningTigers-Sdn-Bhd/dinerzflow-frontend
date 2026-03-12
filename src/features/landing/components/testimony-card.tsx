@@ -47,6 +47,7 @@ export function TestimonyCard({
 				<div className="flex gap-1 text-rose-500 mb-6">
 					{[...Array(rating)].map((_, i) => (
 						<Star
+							// biome-ignore lint/suspicious/noArrayIndexKey: Stars are static and order-dependent
 							key={`${author.name}-star-${i + 1}`}
 							className="h-5 w-5 fill-current transition-transform duration-500 group-hover:scale-110"
 							style={{ transitionDelay: `${i * 50}ms` }}

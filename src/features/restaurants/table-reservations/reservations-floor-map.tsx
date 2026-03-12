@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/provider/theme-provider";
-import { useReservationsCanvasStore } from "./reservations-canvas-store";
 import { FloorMapCanvas } from "./components/maps/floor-map-canvas";
 import { FloorMapLegend } from "./components/maps/floor-map-legend";
 import { TableDetailsSidebar } from "./components/maps/table-details-sidebar";
 import { ZoomControls } from "./components/maps/zoom-controls";
 import { useReservations } from "./context/reservations-context";
+import { useReservationsCanvasStore } from "./reservations-canvas-store";
 
 export function ReservationsFloorMap() {
 	const {
@@ -41,7 +41,9 @@ export function ReservationsFloorMap() {
 
 	// Reset viewport whenever the active section changes
 	useEffect(() => {
-		useReservationsCanvasStore.getState().resetViewport();
+		if (section?.public_id) {
+			useReservationsCanvasStore.getState().resetViewport();
+		}
 	}, [section?.public_id]);
 
 	const borderColor = isDark ? "#334155" : "#cbd5e1";
