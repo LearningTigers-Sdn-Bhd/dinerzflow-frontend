@@ -34,18 +34,21 @@ const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const reservationFormSchema = z.object({
 	customer_id: z.string().min(1, "Customer is required"),
-	party_size: z.coerce.number().min(1, "Party size must be at least 1"),
+	party_size: z.number().min(1, "Party size must be at least 1"),
+	shift: z.enum(["breakfast", "lunch", "dinner"]),
 	start_time: z
 		.string()
 		.min(1, "Start time is required")
 		.regex(timeRegex, "Use HH:MM format"),
-	end_time: z
-		.string()
-		.min(1, "End time is required")
-		.regex(timeRegex, "Use HH:MM format"),
-	status: z
-		.enum(["pending", "confirmed", "cancelled", "moved", "seated", "cleared"])
-		.default("pending"),
+	end_time: z.string().regex(timeRegex, "Use HH:MM format").optional(),
+	status: z.enum([
+		"pending",
+		"confirmed",
+		"cancelled",
+		"moved",
+		"seated",
+		"cleared",
+	]),
 	notes: z.string().optional(),
 	table_ids: z.array(z.number()).min(1, "At least one table must be assigned"),
 });

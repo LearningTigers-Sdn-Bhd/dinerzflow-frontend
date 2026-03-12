@@ -31,7 +31,7 @@ export const createReservationFn = createServerFn({ method: "POST" })
 		(d: { restaurantId: string; values: ReservationFormOutput }) => d,
 	)
 	.handler(async ({ data }): Promise<{ data: Reservation }> => {
-		const { table_ids, ...rest } = data.values;
+		const { table_ids, end_time: _endTime, ...rest } = data.values;
 		return ky
 			.post(
 				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations`,
@@ -55,7 +55,7 @@ export const updateReservationFn = createServerFn({ method: "POST" })
 		}) => d,
 	)
 	.handler(async ({ data }): Promise<{ data: Reservation }> => {
-		const { table_ids, ...rest } = data.values;
+		const { table_ids, end_time: _endTime, ...rest } = data.values;
 		return ky
 			.patch(
 				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations/${data.id}`,

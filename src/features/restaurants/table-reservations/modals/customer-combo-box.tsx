@@ -81,7 +81,7 @@ export function CustomerComboBox({
 			: customers;
 
 	return (
-		<div className="space-y-1">
+		<div className="space-y-1 w-full">
 			<Label htmlFor="customer-combobox">
 				Customer <span className="text-destructive">*</span>
 			</Label>
@@ -132,11 +132,14 @@ export function CustomerComboBox({
 					<ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
 				</ComboboxPrimitive.Trigger>
 
-				<ComboboxContent anchor={triggerRef} className="p-1">
+				<ComboboxContent
+					anchor={triggerRef}
+					className="p-1 w-[var(--anchor-width)]"
+				>
 					<ComboboxInput
 						placeholder="Search customer..."
 						showTrigger={false}
-						className="m-1 rounded-sm border shadow-none"
+						className="m-1 rounded-sm border shadow-none w-full"
 					/>
 					<ComboboxSeparator className="mt-1.5" />
 					<ComboboxList className="max-h-none overflow-visible pt-1">

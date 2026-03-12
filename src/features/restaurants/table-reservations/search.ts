@@ -8,6 +8,12 @@ export const reservationSearchDefaults = {
 	view: "timeline" as const,
 };
 
+export const reservationStripDefaults = {
+	shift: reservationSearchDefaults.shift,
+	drawer: reservationSearchDefaults.drawer,
+	view: reservationSearchDefaults.view,
+};
+
 export const reservationSearchSchema = z.object({
 	date: z.string().default(reservationSearchDefaults.date),
 	section_id: z.string().optional(),

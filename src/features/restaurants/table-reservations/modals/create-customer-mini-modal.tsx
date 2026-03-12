@@ -1,9 +1,11 @@
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { customersKeys } from "@/server/api/customers";
 import { createCustomerFn } from "@/server/api/customers/functions";
 import type { Customer } from "@/server/api/customers/schema";
 import {
@@ -20,6 +22,7 @@ export function CreateCustomerMiniModal({
 	payload,
 	close,
 }: ModalContentProps<CreateCustomerMiniModalPayload>) {
+	const queryClient = useQueryClient();
 	const form = useForm({
 		defaultValues: {
 			name: "",
@@ -27,19 +30,15 @@ export function CreateCustomerMiniModal({
 			phone: "",
 		} as CustomerFormOutput,
 		validators: {
-			onChange: ({ value }) => {
-				const result = customerFormSchema.safeParse(value);
-				if (result.success) return undefined;
-				return {
-					form: undefined,
-					fields: result.error.flatten().fieldErrors,
-				};
-			},
+			onChange: customerFormSchema,
 		},
 		onSubmit: async ({ value }) => {
 			try {
 				const result = await createCustomerFn({
 					data: { restaurantId: payload.restaurantId, values: value },
+				});
+				await queryClient.invalidateQueries({
+					queryKey: customersKeys.forCustomerField(payload.restaurantId),
 				});
 				toast.success("Customer created");
 				payload.onCreated(result.data);
@@ -67,7 +66,10 @@ export function CreateCustomerMiniModal({
 						/>
 						{field.state.meta.errors.length > 0 && (
 							<p className="text-xs text-destructive">
-								{field.state.meta.errors.join(", ")}
+								{field.state.meta.errors
+									.map((e) => (typeof e === "string" ? e : e?.message))
+									.filter(Boolean)
+									.join(", ")}
 							</p>
 						)}
 					</div>
@@ -88,7 +90,10 @@ export function CreateCustomerMiniModal({
 						/>
 						{field.state.meta.errors.length > 0 && (
 							<p className="text-xs text-destructive">
-								{field.state.meta.errors.join(", ")}
+								{field.state.meta.errors
+									.map((e) => (typeof e === "string" ? e : e?.message))
+									.filter(Boolean)
+									.join(", ")}
 							</p>
 						)}
 					</div>
@@ -110,7 +115,10 @@ export function CreateCustomerMiniModal({
 						/>
 						{field.state.meta.errors.length > 0 && (
 							<p className="text-xs text-destructive">
-								{field.state.meta.errors.join(", ")}
+								{field.state.meta.errors
+									.map((e) => (typeof e === "string" ? e : e?.message))
+									.filter(Boolean)
+									.join(", ")}
 							</p>
 						)}
 					</div>

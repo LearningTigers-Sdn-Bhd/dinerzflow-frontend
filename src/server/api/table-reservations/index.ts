@@ -28,6 +28,9 @@ export const reservationsListQueryOptions = (
 	queryOptions({
 		queryKey: reservationsKeys.list(restaurantId, search),
 		queryFn: () => getReservationsFn({ data: { restaurantId, search } }),
+		// Reservations change often; keep data fresh for 30 seconds before
+		// a background refetch is triggered on the next focus/mount.
+		staleTime: 30_000,
 	});
 
 // Mutations
