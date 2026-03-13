@@ -15,7 +15,17 @@ const config = defineConfig({
 	ssr: {
 		external: ["@resvg/resvg-js", "satori"],
 	},
-	plugins: [devtools(), nitro(), tailwindcss(), tanstackStart(), viteReact()],
+	plugins: [
+		devtools(),
+		nitro({
+			rollupConfig: {
+				external: [/@resvg\/resvg-js/],
+			},
+		}),
+		tailwindcss(),
+		tanstackStart(),
+		viteReact(),
+	],
 });
 
 export default config;
