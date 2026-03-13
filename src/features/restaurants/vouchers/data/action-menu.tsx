@@ -33,14 +33,6 @@ export function VoucherActionMenu({
 }) {
 	const isArchived = voucher.deleted_at !== null;
 
-	if (
-		!permissions.canEditVouchers &&
-		!permissions.canArchiveVouchers &&
-		!permissions.canForceDeleteVouchers
-	) {
-		return null;
-	}
-
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger

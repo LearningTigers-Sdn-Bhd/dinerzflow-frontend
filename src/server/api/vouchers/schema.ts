@@ -26,6 +26,7 @@ export const voucherSchema = z.object({
 	deleted_at: z.string().nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
+	image_url: z.string().optional().nullable(),
 });
 
 export type Voucher = z.infer<typeof voucherSchema>;
@@ -50,6 +51,7 @@ export const voucherFormSchema = z
 			.number()
 			.min(1, "Redemption must be at least 1")
 			.default(1),
+		image_token: z.string().optional().nullable(),
 	})
 	.transform((data) => ({
 		...data,

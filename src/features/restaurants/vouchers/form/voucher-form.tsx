@@ -1,4 +1,7 @@
 import { useForm } from "@tanstack/react-form";
+import { toast } from "sonner";
+import { useImageUpload } from "@/components/image-handler";
+import { NewImageUploadInput } from "@/components/image-handler/new-image-upload-input";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +39,7 @@ export function VoucherForm({
 	payload,
 	close,
 }: ModalContentProps<VoucherFormPayload>) {
+	const { upload } = useImageUpload();
 	const form = useForm({
 		defaultValues: {
 			name: payload.initialData?.name ?? "",
@@ -55,25 +59,59 @@ export function VoucherForm({
 			is_limited: payload.initialData?.is_limited ?? false,
 			count_limit: payload.initialData?.count_limit ?? undefined,
 			max_redemption: payload.initialData?.max_redemption ?? 1,
-		} as VoucherFormValues,
-		validators: {
-			onChange: ({ value }) => {
-				const result = voucherFormSchema.safeParse(value);
-				if (result.success) return undefined;
-				return {
-					form: undefined,
-					fields: result.error.flatten().fieldErrors,
-				};
-			},
-		},
+			image: payload.initialData?.image_url ?? "",
+		} as VoucherFormValues & { image: string | File | null },
 		onSubmit: async ({ value }) => {
-			const validatedValue = voucherFormSchema.parse(value);
-			await payload.onSubmit(validatedValue);
+			try {
+				let finalToken: string | undefined;
+
+				// 1. If image is a File, upload and get token
+				if (value.image instanceof File) {
+					const { token } = await upload(value.image, {
+						folder: "vouchers",
+						slug: value.code || "voucher",
+					});
+					finalToken = token;
+				}
+				// 2. If image is null (explicitly removed), send empty string to signal removal
+				else if (value.image === null) {
+					finalToken = "";
+				}
+
+				const validatedValue = voucherFormSchema.parse(value);
+				await payload.onSubmit({
+					...validatedValue,
+					image_token: finalToken,
+				});
+				close();
+			} catch (error) {
+				console.error("Voucher submit error:", error);
+				toast.error("Failed to save voucher");
+			}
 		},
 	});
 
 	return (
-		<form action={form.handleSubmit} className="space-y-4">
+		<form
+			onSubmit={(e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				form.handleSubmit();
+			}}
+			className="space-y-4"
+		>
+			<form.Field name="image">
+				{(field) => (
+					<div className="pb-2">
+						<NewImageUploadInput
+							value={field.state.value ?? undefined}
+							onChange={(file) => field.handleChange(file)}
+							loading={form.state.isSubmitting}
+						/>
+					</div>
+				)}
+			</form.Field>
+
 			{/* Name */}
 			<form.Field name="name">
 				{(field) => (
