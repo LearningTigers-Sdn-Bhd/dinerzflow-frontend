@@ -18,9 +18,7 @@ const config = defineConfig({
 	plugins: [
 		devtools(),
 		nitro({
-			rollupConfig: {
-				external: [/@resvg\/resvg-js/],
-			},
+			traceDeps: ["@resvg/resvg-js"],
 		}),
 		tailwindcss(),
 		tanstackStart(),
