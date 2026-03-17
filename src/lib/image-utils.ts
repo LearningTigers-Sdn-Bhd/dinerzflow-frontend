@@ -1,0 +1,42 @@
+import ky from "ky";
+import { env } from "@/server/lib/env";
+
+export const NOISE_SVG = `
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <filter id="noiseFilter">
+    <feTurbulence 
+      type="fractalNoise" 
+      baseFrequency="0.65" 
+      numOctaves="3" 
+      stitchTiles="stitch"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#noiseFilter)" opacity="0.15"/>
+</svg>`;
+
+/**
+ * Returns the Noise SVG as a Base64 Data URL.
+ */
+export function getNoiseDataUrl() {
+	return `data:image/svg+xml;base64,${Buffer.from(NOISE_SVG).toString("base64")}`;
+}
+
+/**
+ * Fetches an image from the image service and returns it as a Base64 Data URL.
+ */
+export async function getImageFromService(imageToken: string) {
+	try {
+		// Satori doesn't support WebP, so we use JPEG
+		const imgUrl = `${env.VITE_IMAGE_SERVICE_URL}/${imageToken}/opt?w=800&h=480&type=jpeg`;
+		const imgBuffer = await ky
+			.get(imgUrl, {
+				headers: {
+					"X-Image-Service-Key": env.VITE_IMAGE_SERVICE_KEY,
+				},
+			})
+			.arrayBuffer();
+		return `data:image/jpeg;base64,${Buffer.from(imgBuffer).toString("base64")}`;
+	} catch (error) {
+		console.error("Failed to fetch image from service:", error);
+		throw error;
+	}
+}

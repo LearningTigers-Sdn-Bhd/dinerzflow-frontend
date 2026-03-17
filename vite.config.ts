@@ -11,9 +11,10 @@ const config = defineConfig({
 	},
 	optimizeDeps: {
 		exclude: ["@resvg/resvg-js", "satori"],
+		include: ["html5-qrcode"],
 	},
 	ssr: {
-		external: ["@resvg/resvg-js", "satori"],
+		external: ["@resvg/resvg-js", "satori", "html5-qrcode"],
 	},
 	plugins: [
 		devtools(),

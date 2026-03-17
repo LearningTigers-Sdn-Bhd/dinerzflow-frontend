@@ -56,6 +56,7 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
 		const canArchiveVouchers = isSystemStaff || isRestaurantOwner;
 		const canForceDeleteVouchers = isSystemStaff;
+		const canRedeemVouchers = canViewVouchers;
 
 		// Customer permissions (matching VoucherPolicy pattern)
 		const canViewCustomers =
@@ -119,6 +120,7 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 			canEditVouchers,
 			canArchiveVouchers,
 			canForceDeleteVouchers,
+			canRedeemVouchers,
 			canViewCustomers,
 			canCreateCustomers,
 			canEditCustomers,

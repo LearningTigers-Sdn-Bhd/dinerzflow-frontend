@@ -1,5 +1,6 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import {
+	BarChart2,
 	CalendarDays,
 	ChevronDown,
 	ContactRound,
@@ -42,6 +43,11 @@ export function RestaurantsLayout({
 				title: "Overview",
 				href: `/restaurants/${publicId}`,
 				icon: LayoutDashboard,
+			},
+			{
+				title: "Analytics",
+				href: `/restaurants/${publicId}/analytics`,
+				icon: BarChart2,
 			},
 			{
 				title: "Team",
@@ -89,7 +95,7 @@ export function RestaurantsLayout({
 		navItems.find((item) =>
 			matchRoute({
 				to: item.href,
-				fuzzy: item.href === `/restaurants/${publicId}`,
+				fuzzy: true,
 			}),
 		) || navItems[0];
 
@@ -115,7 +121,7 @@ export function RestaurantsLayout({
 									to={item.href}
 									className={cn(
 										"flex w-full items-center px-3 py-2 cursor-pointer rounded-md transition-colors",
-										matchRoute({ to: item.href, fuzzy: false })
+										matchRoute({ to: item.href, fuzzy: true })
 											? "bg-primary text-primary-foreground"
 											: "hover:bg-accent",
 									)}
@@ -132,7 +138,7 @@ export function RestaurantsLayout({
 			{/* md+ layout */}
 			<div className="grid grid-cols-1 gap-10 md:grid-cols-[auto_1fr]">
 				{/* Sidebar Nav */}
-				<aside className="hidden md:block">
+				<aside className="hidden md:block sticky top-[calc(3.5rem+1.5rem)] self-start">
 					<TooltipProvider delay={300}>
 						<nav className="flex flex-col gap-1">
 							{navItems.map((item) => (
@@ -141,7 +147,7 @@ export function RestaurantsLayout({
 										render={(props) => (
 											<Link
 												to={item.href}
-												activeOptions={{ exact: true }}
+												activeOptions={{ exact: item.href === `/restaurants/${publicId}` }}
 												className={cn(
 													"group flex items-center rounded-lg py-1.5 text-sm font-medium transition-all duration-200",
 													"xl:gap-3 xl:px-3",
