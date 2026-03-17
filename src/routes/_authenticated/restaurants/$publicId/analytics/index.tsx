@@ -1,5 +1,7 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { BarChart2 } from "lucide-react";
+import { useMemo } from "react";
 import {
 	Card,
 	CardContent,
@@ -7,14 +9,36 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
+import { restaurantQueryOptions } from "@/server/api/restaurants";
 
 export const Route = createFileRoute(
 	"/_authenticated/restaurants/$publicId/analytics/",
 )({
+	loader: async ({ context: { queryClient }, params }) => {
+		await queryClient.ensureQueryData(restaurantQueryOptions(params.publicId));
+	},
 	component: AnalyticsIndexComponent,
 });
 
 function AnalyticsIndexComponent() {
+	const { publicId } = Route.useParams();
+	const { data: restaurantData } = useSuspenseQuery(
+		restaurantQueryOptions(publicId),
+	);
+	const restaurant = restaurantData.data;
+
+	const breadcrumbs = useMemo(
+		() => [
+			{ label: "Dashboard", link: "/dashboard" },
+			{ label: "Restaurants", link: "/restaurants" },
+			{ label: restaurant.name, link: `/restaurants/${publicId}` },
+			{ label: "Analytics", link: null },
+		],
+		[restaurant.name, publicId],
+	);
+	useBreadcrumbs(breadcrumbs);
+
 	return (
 		<div className="flex h-full items-center justify-center p-8">
 			<Card className="max-w-md w-full text-center">

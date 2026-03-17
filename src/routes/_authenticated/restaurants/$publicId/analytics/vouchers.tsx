@@ -1,8 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useMemo } from "react";
 import { z } from "zod";
 import { VouchersAnalyticsPage } from "@/features/restaurants/analytics/vouchers/vouchers-analytics-page";
+import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { voucherAnalyticsQueryOptions } from "@/server/api/analytics";
+import { restaurantQueryOptions } from "@/server/api/restaurants";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -22,14 +25,18 @@ export const Route = createFileRoute(
 		period: search.period,
 		startDate: search.startDate,
 	}),
-	loader: ({ context: { queryClient }, params, deps }) =>
-		queryClient.ensureQueryData(
-			voucherAnalyticsQueryOptions(
-				params.publicId,
-				deps.period,
-				deps.startDate,
+	loader: async ({ context: { queryClient }, params, deps }) => {
+		await Promise.all([
+			queryClient.ensureQueryData(
+				voucherAnalyticsQueryOptions(
+					params.publicId,
+					deps.period,
+					deps.startDate,
+				),
 			),
-		),
+			queryClient.ensureQueryData(restaurantQueryOptions(params.publicId)),
+		]);
+	},
 	component: VouchersAnalyticsRouteComponent,
 });
 
@@ -41,6 +48,23 @@ function VouchersAnalyticsRouteComponent() {
 	const { data } = useSuspenseQuery(
 		voucherAnalyticsQueryOptions(publicId, period, startDate),
 	);
+
+	const { data: restaurantData } = useSuspenseQuery(
+		restaurantQueryOptions(publicId),
+	);
+	const restaurant = restaurantData.data;
+
+	const breadcrumbs = useMemo(
+		() => [
+			{ label: "Dashboard", link: "/dashboard" },
+			{ label: "Restaurants", link: "/restaurants" },
+			{ label: restaurant.name, link: `/restaurants/${publicId}` },
+			{ label: "Analytics", link: `/restaurants/${publicId}/analytics` },
+			{ label: "Vouchers", link: null },
+		],
+		[restaurant.name, publicId],
+	);
+	useBreadcrumbs(breadcrumbs);
 
 	function handlePeriodChange(newPeriod: Period) {
 		navigate({
