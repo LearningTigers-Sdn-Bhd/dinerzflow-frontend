@@ -1,4 +1,11 @@
-import { Archive, Edit, MoreHorizontal, RotateCcw, Trash2 } from "lucide-react";
+import {
+	Archive,
+	Edit,
+	MoreHorizontal,
+	RotateCcw,
+	Ticket,
+	Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -16,6 +23,7 @@ export type CustomerActionHandlers = {
 	onArchive: (customer: Customer) => void;
 	onRestore: (customer: Customer) => void;
 	onForceDelete: (customer: Customer) => void;
+	onOpenVouchers: (customer: Customer) => void;
 };
 
 export function CustomerActionMenu({
@@ -54,6 +62,10 @@ export function CustomerActionMenu({
 			<DropdownMenuContent align="end" className="w-56">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel>Actions</DropdownMenuLabel>
+					<DropdownMenuItem onClick={() => actions.onOpenVouchers(customer)}>
+						<Ticket className="mr-2 h-4 w-4" />
+						Vouchers Received
+					</DropdownMenuItem>
 					{permissions.canEditCustomers && (
 						<DropdownMenuItem onClick={() => actions.onEdit(customer)}>
 							<Edit className="mr-2 h-4 w-4" />

@@ -31,6 +31,7 @@ export function CustomersTable({
 		openArchiveConfirm,
 		openRestoreConfirm,
 		openForceDeleteConfirm,
+		openVouchersModal,
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,
@@ -43,12 +44,14 @@ export function CustomersTable({
 			onArchive: openArchiveConfirm,
 			onRestore: openRestoreConfirm,
 			onForceDelete: openForceDeleteConfirm,
+			onOpenVouchers: openVouchersModal,
 		}),
 		[
 			openEditModal,
 			openArchiveConfirm,
 			openRestoreConfirm,
 			openForceDeleteConfirm,
+			openVouchersModal,
 		],
 	);
 

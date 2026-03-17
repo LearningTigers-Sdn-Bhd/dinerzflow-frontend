@@ -12,6 +12,7 @@ import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { CustomersActionsProvider } from "@/features/restaurants/customers/customers-actions-context";
 import { CustomersHeader } from "@/features/restaurants/customers/customers-header";
 import { CustomersTable } from "@/features/restaurants/customers/customers-table";
+import { VouchersModal } from "@/features/restaurants/customers/modal/vouchers-modal";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useClientPaginatedFilter } from "@/hooks/use-client-paginated-filter";
@@ -247,6 +248,18 @@ function CustomersPageComponent() {
 								.isPersisted.promise;
 							toast.success("Customer permanently deleted");
 						},
+					},
+				});
+			},
+			openVouchersModal: (customer: Customer) => {
+				open({
+					title: "Received Vouchers",
+					description: `Vouchers currently held by ${customer.name || customer.phone}`,
+					size: "md",
+					Content: VouchersModal,
+					payload: {
+						restaurantId: publicId,
+						customer,
 					},
 				});
 			},
