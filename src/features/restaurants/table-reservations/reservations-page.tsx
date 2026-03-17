@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, LayoutPanelTop } from "lucide-react";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
 	Empty,
 	EmptyContent,
@@ -11,6 +11,7 @@ import {
 	EmptyTitle,
 } from "@/components/ui/empty";
 import { Heading } from "@/components/ui/heading";
+import { cn } from "@/lib/utils";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import {
 	ReservationsProvider,
@@ -61,11 +62,16 @@ function ReservationsContent() {
 						</EmptyHeader>
 						{permissions.canManageSections && (
 							<EmptyContent>
-								<Button asChild className="bg-rose-600 hover:bg-rose-700">
-									<Link to={`/restaurants/${publicId}/table-planning`}>
-										Go to Table Planning
-									</Link>
-								</Button>
+								<Link
+									to="/restaurants/$publicId/table-planning"
+									params={{ publicId }}
+									className={cn(
+										buttonVariants({ variant: "default" }),
+										"bg-rose-600 hover:bg-rose-700",
+									)}
+								>
+									Go to Table Planning
+								</Link>
 							</EmptyContent>
 						)}
 					</Empty>

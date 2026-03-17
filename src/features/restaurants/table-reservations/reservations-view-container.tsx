@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { LayoutPanelTop } from "lucide-react";
 import { lazy, Suspense } from "react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
 	Empty,
 	EmptyContent,
@@ -10,6 +10,7 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "@/components/ui/empty";
+import { cn } from "@/lib/utils";
 import { useReservations } from "./context/reservations-context";
 import { ReservationsTimeline } from "./reservations-timeline";
 
@@ -46,11 +47,16 @@ export function ReservationsViewContainer({
 				</EmptyHeader>
 				{permissions.canManageTables && (
 					<EmptyContent>
-						<Button asChild className="bg-rose-600 hover:bg-rose-700">
-							<Link to={`/restaurants/${publicId}/table-planning`}>
-								Configure Tables
-							</Link>
-						</Button>
+						<Link
+							to="/restaurants/$publicId/table-planning"
+							params={{ publicId }}
+							className={cn(
+								buttonVariants({ variant: "default" }),
+								"bg-rose-600 hover:bg-rose-700",
+							)}
+						>
+							Configure Tables
+						</Link>
 					</EmptyContent>
 				)}
 			</Empty>

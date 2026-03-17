@@ -81,6 +81,22 @@ export const deleteReservationFn = createServerFn({ method: "POST" })
 			.json();
 	});
 
+export const extendReservationDurationFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(d: { restaurantId: string; id: number; additional_minutes: number }) => d,
+	)
+	.handler(async ({ data }): Promise<{ data: Reservation }> => {
+		return ky
+			.patch(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations/${data.id}/extend_duration`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: { additional_minutes: data.additional_minutes },
+				},
+			)
+			.json();
+	});
+
 export const suggestTablesFn = createServerFn({ method: "POST" })
 	.inputValidator(
 		(d: {

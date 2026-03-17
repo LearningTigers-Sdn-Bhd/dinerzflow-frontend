@@ -56,6 +56,7 @@ export function ReservationCardVertical({
 		updateReservationStatus,
 		handleCancelReservation,
 		openEditReservationModal,
+		openExtendDurationModal,
 	} = useReservations();
 
 	const [isPending, setIsPending] = useState(false);
@@ -122,19 +123,30 @@ export function ReservationCardVertical({
 								</Button>
 							) : null}
 							{isSeated ? (
-								<Button
-									size="sm"
-									variant="outline"
-									className="h-7 text-xs px-2.5 flex-1"
-									disabled={isPending}
-									onClick={() =>
-										handleAction(() =>
-											updateReservationStatus(reservation, "cleared"),
-										)
-									}
-								>
-									Clear
-								</Button>
+								<>
+									<Button
+										size="sm"
+										variant="outline"
+										className="h-7 text-xs px-2.5 flex-1"
+										disabled={isPending}
+										onClick={() =>
+											handleAction(() =>
+												updateReservationStatus(reservation, "cleared"),
+											)
+										}
+									>
+										Clear
+									</Button>
+									<Button
+										size="sm"
+										variant="outline"
+										className="h-7 text-xs px-2.5 flex-1 border-rose-200 hover:bg-rose-50 text-rose-600"
+										disabled={isPending}
+										onClick={() => openExtendDurationModal(reservation)}
+									>
+										Extend
+									</Button>
+								</>
 							) : null}
 							<Button
 								size="sm"
@@ -147,7 +159,7 @@ export function ReservationCardVertical({
 							</Button>
 						</>
 					) : null}
-					{permissions.canCancelReservation ? (
+					{permissions.canCancelReservation && !isSeated ? (
 						<Button
 							size="sm"
 							variant="ghost"

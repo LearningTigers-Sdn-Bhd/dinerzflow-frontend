@@ -34,6 +34,7 @@ import type {
 import { DEFAULT_SHIFT_BOUNDARIES } from "../lib/time-utils";
 import { CreateReservationModal } from "../modals/create-reservation-modal";
 import { EditReservationModal } from "../modals/edit-reservation-modal";
+import { ExtendDurationModal } from "../modals/extend-duration-modal";
 import type { ReservationSearchValues } from "../search";
 
 // ── Data Context (Stable Data) ────────────────────────────────────────────────
@@ -66,6 +67,7 @@ interface ReservationsDataContextValue {
 	onReserve: (tableId?: number) => void;
 	onWalkIn: (tableId?: number) => void;
 	openEditReservationModal: (reservation: Reservation) => void;
+	openExtendDurationModal: (reservation: Reservation) => void;
 	getTableStatus: (table: Table) => "active" | "maintenance";
 }
 
@@ -359,6 +361,23 @@ export function ReservationsProvider({
 		[activeSectionId, open, publicId, search.shift],
 	);
 
+	const openExtendDurationModal = useCallback(
+		(reservation: Reservation) => {
+			open({
+				title: "Extend Duration",
+				description: "Extend the booking duration for this table.",
+				size: "sm",
+				showCloseButton: true,
+				Content: ExtendDurationModal,
+				payload: {
+					restaurantId: publicId,
+					reservation,
+				},
+			});
+		},
+		[open, publicId],
+	);
+
 	const dataValue = useMemo(
 		() => ({
 			publicId,
@@ -379,6 +398,7 @@ export function ReservationsProvider({
 			onReserve,
 			onWalkIn,
 			openEditReservationModal,
+			openExtendDurationModal,
 			getTableStatus,
 		}),
 		[
@@ -400,6 +420,7 @@ export function ReservationsProvider({
 			onReserve,
 			onWalkIn,
 			openEditReservationModal,
+			openExtendDurationModal,
 			getTableStatus,
 		],
 	);

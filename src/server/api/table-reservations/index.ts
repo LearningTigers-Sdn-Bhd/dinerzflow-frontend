@@ -7,6 +7,7 @@ import { tablePlanningKeys } from "@/server/api/table-planning";
 import {
 	createReservationFn,
 	deleteReservationFn,
+	extendReservationDurationFn,
 	getReservationsFn,
 	type ReservationSearch,
 	suggestTablesFn,
@@ -132,6 +133,26 @@ export const useDeleteReservationMutation = (restaurantId: string) => {
 			}
 		},
 		onSettled: () => {
+			queryClient.invalidateQueries({ queryKey: reservationsKeys.all });
+			queryClient.invalidateQueries({ queryKey: tablePlanningKeys.all });
+		},
+	});
+};
+
+export const useExtendReservationDurationMutation = (restaurantId: string) => {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: ({
+			id,
+			additional_minutes,
+		}: {
+			id: number;
+			additional_minutes: number;
+		}) =>
+			extendReservationDurationFn({
+				data: { restaurantId, id, additional_minutes },
+			}),
+		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: reservationsKeys.all });
 			queryClient.invalidateQueries({ queryKey: tablePlanningKeys.all });
 		},

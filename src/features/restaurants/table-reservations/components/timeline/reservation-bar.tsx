@@ -1,4 +1,5 @@
 import {
+	CalendarAdd02Icon,
 	Cancel01Icon,
 	Chair01Icon,
 	CheckmarkCircle01Icon,
@@ -35,6 +36,7 @@ export function ReservationBar({
 }: ReservationBarProps) {
 	const {
 		openEditReservationModal,
+		openExtendDurationModal,
 		updateReservationStatus,
 		handleCancelReservation,
 	} = useReservations();
@@ -59,7 +61,7 @@ export function ReservationBar({
 	return (
 		<div
 			className={cn(
-				"group absolute top-2 bottom-2 rounded-md border px-2 py-1 text-left text-[10px] font-medium shadow-sm z-20",
+				"group absolute top-2 bottom-2 rounded-md border px-1.5 py-1 text-left text-[10px] font-medium shadow-sm z-20",
 				isSeated &&
 					"bg-red-500/15 border-red-500 text-red-700 dark:text-red-400",
 				isPending &&
@@ -101,6 +103,18 @@ export function ReservationBar({
 							<HugeiconsIcon icon={Edit02Icon} strokeWidth={2} />
 							Edit
 						</DropdownMenuItem>
+
+						{isSeated ? (
+							<DropdownMenuItem
+								onClick={(e) => {
+									e.stopPropagation();
+									openExtendDurationModal(reservation);
+								}}
+							>
+								<HugeiconsIcon icon={CalendarAdd02Icon} strokeWidth={2} />
+								Extend Stay
+							</DropdownMenuItem>
+						) : null}
 					</DropdownMenuGroup>
 
 					<DropdownMenuSeparator />
@@ -144,16 +158,18 @@ export function ReservationBar({
 							</DropdownMenuItem>
 						) : null}
 
-						<DropdownMenuItem
-							variant="destructive"
-							onClick={(e) => {
-								e.stopPropagation();
-								handleCancelReservation(reservation);
-							}}
-						>
-							<HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-							Cancel
-						</DropdownMenuItem>
+						{!isSeated ? (
+							<DropdownMenuItem
+								variant="destructive"
+								onClick={(e) => {
+									e.stopPropagation();
+									handleCancelReservation(reservation);
+								}}
+							>
+								<HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+								Cancel
+							</DropdownMenuItem>
+						) : null}
 					</DropdownMenuGroup>
 				</DropdownMenuContent>
 			</DropdownMenu>
