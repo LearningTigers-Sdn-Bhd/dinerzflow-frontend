@@ -61,7 +61,7 @@ export function ReservationBar({
 	return (
 		<div
 			className={cn(
-				"group absolute top-2 bottom-2 rounded-md border px-1.5 py-1 text-left text-[10px] font-medium shadow-sm z-20",
+				"group absolute top-2 bottom-2 rounded-md border px-1 py-1 text-left text-[10px] font-medium shadow-sm z-20",
 				isSeated &&
 					"bg-red-500/15 border-red-500 text-red-700 dark:text-red-400",
 				isPending &&

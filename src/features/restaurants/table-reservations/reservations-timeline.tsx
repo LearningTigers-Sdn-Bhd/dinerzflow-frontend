@@ -8,10 +8,10 @@ import { TimeGridLines } from "./components/timeline/time-grid-lines";
 import { useReservations } from "./context/reservations-context";
 import { generateTimeSlots } from "./lib/time-utils";
 
-const SLOT_WIDTH = 75; // px per 15 mins
+const SLOT_WIDTH = 60; // px per 15 mins
 const ROW_HEIGHT = 64; // px
 const HEADER_HEIGHT = 48; // px
-const SIDEBAR_WIDTH = 100; // px
+const SIDEBAR_WIDTH = 80; // px
 
 export function ReservationsTimeline() {
 	const { tables, reservationsByTable, openReservationModal, shiftHours } =
@@ -79,24 +79,24 @@ export function ReservationsTimeline() {
 									>
 										{/* Table Info (Sticky left) */}
 										<div
-											className="sticky left-0 z-30 flex flex-col justify-center border-r bg-background px-3 transition-colors group-hover:bg-muted flex-none"
+											className="sticky left-0 z-30 flex flex-col justify-center border-r bg-background px-2 transition-colors group-hover:bg-muted flex-none"
 											style={{ width: SIDEBAR_WIDTH, minWidth: SIDEBAR_WIDTH }}
 										>
 											<span
 												className={cn(
-													"font-bold text-sm",
+													"font-bold text-xs",
 													isMaintenance && "text-destructive",
 												)}
 											>
 												T-{table.table_number}
 											</span>
 											{isMaintenance ? (
-												<span className="text-[8px] font-black uppercase text-destructive tracking-tighter">
-													Maintenance
+												<span className="text-[7px] font-black uppercase text-destructive tracking-tighter leading-none">
+													MAINTENANCE
 												</span>
 											) : (
-												<span className="text-[10px] text-muted-foreground uppercase">
-													{table.capacity} seats
+												<span className="text-[9px] text-muted-foreground uppercase leading-none">
+													{table.capacity}p
 												</span>
 											)}
 										</div>
