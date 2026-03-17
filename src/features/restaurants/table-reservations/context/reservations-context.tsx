@@ -1,4 +1,8 @@
-import { useQueryClient, useSuspenseQueries } from "@tanstack/react-query";
+import {
+	useQueries,
+	useQueryClient,
+	useSuspenseQuery,
+} from "@tanstack/react-query";
 import { addDays, format, parseISO } from "date-fns";
 import {
 	createContext,
@@ -45,6 +49,7 @@ interface ReservationsDataContextValue {
 	shiftHours: { start: string; end: string };
 	featureConfig: ReservationFeatureConfig | undefined;
 	shouldShowEmptyState: boolean;
+	isLoading: boolean;
 
 	// Actions (Referentially stable)
 	refreshTableStatuses: () => Promise<void>;
@@ -131,30 +136,39 @@ export function ReservationsProvider({
 
 	const activeSectionId = search.section_id;
 
+	const { data: sectionsData } = useSuspenseQuery(
+		sectionsQueryOptions(publicId),
+	);
+	const sections = sectionsData.data;
+
 	const [
-		{ data: sectionsData },
-		{ data: tablesData },
-		{ data: reservationsData },
-	] = useSuspenseQueries({
+		{ data: tablesData, isPending: isTablesPending },
+		{ data: reservationsData, isPending: isReservationsPending },
+	] = useQueries({
 		queries: [
-			sectionsQueryOptions(publicId),
-			tablesQueryOptions(
-				publicId,
-				activeSectionId || "",
-				search.date,
-				search.shift,
-			),
-			reservationsListQueryOptions(publicId, {
-				date: search.date,
-				section_id: activeSectionId,
-				shift: search.shift,
-			}),
+			{
+				...tablesQueryOptions(
+					publicId,
+					activeSectionId || "",
+					search.date,
+					search.shift,
+				),
+				enabled: !!activeSectionId,
+			},
+			{
+				...reservationsListQueryOptions(publicId, {
+					date: search.date,
+					section_id: activeSectionId,
+					shift: search.shift,
+				}),
+				enabled: !!activeSectionId,
+			},
 		],
 	});
 
-	const sections = sectionsData.data;
-	const tables = tablesData.data;
-	const reservations = reservationsData.data;
+	const tables = tablesData?.data ?? [];
+	const reservations = reservationsData?.data ?? [];
+	const isLoading = isTablesPending || isReservationsPending;
 
 	const reservationsByTable = useMemo(() => {
 		const indexed: Record<number, Reservation[]> = {};
@@ -357,6 +371,7 @@ export function ReservationsProvider({
 			shiftHours,
 			featureConfig,
 			shouldShowEmptyState,
+			isLoading,
 			refreshTableStatuses,
 			updateReservationStatus,
 			handleCancelReservation,
@@ -377,6 +392,7 @@ export function ReservationsProvider({
 			shiftHours,
 			featureConfig,
 			shouldShowEmptyState,
+			isLoading,
 			refreshTableStatuses,
 			updateReservationStatus,
 			handleCancelReservation,

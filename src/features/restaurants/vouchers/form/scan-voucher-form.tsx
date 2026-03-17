@@ -79,6 +79,9 @@ export function ScanVoucherForm({
 					queryClient.invalidateQueries({
 						queryKey: ["customers", "vouchers", payload.restaurantId],
 					});
+					queryClient.invalidateQueries({
+						queryKey: ["analytics", payload.restaurantId],
+					});
 					close();
 				} else {
 					toast.error(result.message || "Redemption failed");

@@ -1,5 +1,15 @@
-import { CalendarDays } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { CalendarDays, LayoutPanelTop } from "lucide-react";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "@/components/ui/empty";
 import { Heading } from "@/components/ui/heading";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import {
@@ -22,7 +32,8 @@ interface ReservationsPageProps {
 }
 
 function ReservationsContent() {
-	const { search, shouldShowEmptyState } = useReservations();
+	const { search, shouldShowEmptyState, isLoading, permissions, publicId } =
+		useReservations();
 
 	return (
 		<div className="space-y-6 flex flex-col h-full relative">
@@ -34,10 +45,34 @@ function ReservationsContent() {
 
 			<ReservationsToolbar />
 
-			<div className="border-2 rounded-xl bg-muted/5 p-4 space-y-4">
+			<div className="border-2 rounded-xl bg-muted/5 p-4 space-y-4 min-h-[400px] flex flex-col">
 				{shouldShowEmptyState ? (
-					<div className="py-10 text-center text-muted-foreground">
-						No sections found. Create one in Table Planning first.
+					<Empty className="flex-1">
+						<EmptyHeader>
+							<EmptyMedia variant="icon">
+								<LayoutPanelTop className="size-4" />
+							</EmptyMedia>
+							<EmptyTitle>No Sections Found</EmptyTitle>
+							<EmptyDescription>
+								{permissions.canManageSections
+									? "You haven't created any sections for this restaurant yet. Sections are required to organize your tables."
+									: "This restaurant hasn't set up any floor sections yet. Please inform your restaurant owner or administrator to configure the table planning."}
+							</EmptyDescription>
+						</EmptyHeader>
+						{permissions.canManageSections && (
+							<EmptyContent>
+								<Button asChild className="bg-rose-600 hover:bg-rose-700">
+									<Link to={`/restaurants/${publicId}/table-planning`}>
+										Go to Table Planning
+									</Link>
+								</Button>
+							</EmptyContent>
+						)}
+					</Empty>
+				) : isLoading ? (
+					<div className="flex-1 flex flex-col items-center justify-center gap-2 text-muted-foreground py-20">
+						<div className="size-8 rounded-full border-2 border-rose-600 border-t-transparent animate-spin" />
+						<p className="text-sm font-medium">Loading section data...</p>
 					</div>
 				) : (
 					<ReservationsViewContainer view={search.view} />

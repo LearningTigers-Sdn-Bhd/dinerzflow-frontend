@@ -381,7 +381,7 @@ function VouchersPageComponent() {
 				});
 			},
 		}),
-		[open, close, publicId],
+		[open, close, publicId, queryClient],
 	);
 
 	const breadcrumbs = useMemo(

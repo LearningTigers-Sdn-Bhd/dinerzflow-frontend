@@ -147,7 +147,9 @@ export function RestaurantsLayout({
 										render={(props) => (
 											<Link
 												to={item.href}
-												activeOptions={{ exact: item.href === `/restaurants/${publicId}` }}
+												activeOptions={{
+													exact: item.href === `/restaurants/${publicId}`,
+												}}
 												className={cn(
 													"group flex items-center rounded-lg py-1.5 text-sm font-medium transition-all duration-200",
 													"xl:gap-3 xl:px-3",

@@ -1,4 +1,15 @@
+import { Link } from "@tanstack/react-router";
+import { LayoutPanelTop } from "lucide-react";
 import { lazy, Suspense } from "react";
+import { Button } from "@/components/ui/button";
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "@/components/ui/empty";
 import { useReservations } from "./context/reservations-context";
 import { ReservationsTimeline } from "./reservations-timeline";
 
@@ -17,13 +28,32 @@ interface ReservationsViewContainerProps {
 export function ReservationsViewContainer({
 	view,
 }: ReservationsViewContainerProps) {
-	const { tables } = useReservations();
+	const { tables, permissions, publicId } = useReservations();
 
 	if (tables.length === 0) {
 		return (
-			<div className="py-10 text-center text-muted-foreground">
-				No tables in this section yet.
-			</div>
+			<Empty className="flex-1 py-12">
+				<EmptyHeader>
+					<EmptyMedia variant="icon">
+						<LayoutPanelTop className="size-4" />
+					</EmptyMedia>
+					<EmptyTitle>No Tables in this Section</EmptyTitle>
+					<EmptyDescription>
+						{permissions.canManageTables
+							? "This section doesn't have any tables assigned yet. Add some tables in the planning view to start taking reservations."
+							: "There are no tables configured for this section yet. Please inform your restaurant owner or administrator to add tables to this area."}
+					</EmptyDescription>
+				</EmptyHeader>
+				{permissions.canManageTables && (
+					<EmptyContent>
+						<Button asChild className="bg-rose-600 hover:bg-rose-700">
+							<Link to={`/restaurants/${publicId}/table-planning`}>
+								Configure Tables
+							</Link>
+						</Button>
+					</EmptyContent>
+				)}
+			</Empty>
 		);
 	}
 

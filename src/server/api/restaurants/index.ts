@@ -82,7 +82,7 @@ export const restaurantsCollection = createCollection(
 
 		onUpdate: async ({ transaction }) => {
 			await Promise.all(
-				transaction.mutations.map((mutation) => {
+				transaction.mutations.map(async (mutation) => {
 					const id = mutation.key as string;
 					const original = mutation.original as Restaurant;
 					const changes = mutation.changes as Partial<
@@ -94,11 +94,15 @@ export const restaurantsCollection = createCollection(
 						(original.deleted_at ?? null) === null &&
 						(changes.deleted_at ?? null) !== null
 					) {
-						return archiveRestaurantFn({ data: id });
+						await archiveRestaurantFn({ data: id });
+					} else {
+						await updateRestaurantFn({
+							data: { id, values: changes as RestaurantFormOutput },
+						});
 					}
 
-					return updateRestaurantFn({
-						data: { id, values: changes as RestaurantFormOutput },
+					queryClient.invalidateQueries({
+						queryKey: restaurantsKeys.detail(id),
 					});
 				}),
 			);
@@ -106,13 +110,18 @@ export const restaurantsCollection = createCollection(
 
 		onDelete: async ({ transaction }) => {
 			await Promise.all(
-				transaction.mutations.map((mutation) => {
+				transaction.mutations.map(async (mutation) => {
 					const id = mutation.key as string;
 					const item = mutation.original as Restaurant;
 					if (item?.deleted_at == null) {
-						return archiveRestaurantFn({ data: id });
+						await archiveRestaurantFn({ data: id });
+					} else {
+						await forceDeleteRestaurantFn({ data: id });
 					}
-					return forceDeleteRestaurantFn({ data: id });
+
+					queryClient.invalidateQueries({
+						queryKey: restaurantsKeys.detail(id),
+					});
 				}),
 			);
 		},
@@ -161,6 +170,9 @@ export async function restoreRestaurant(id: string) {
 			deleted_at: null,
 		});
 	});
+	queryClient.invalidateQueries({
+		queryKey: restaurantsKeys.detail(id),
+	});
 }
 
 export function forceDeleteRestaurant(id: string) {
@@ -178,6 +190,11 @@ export async function bulkArchiveRestaurants(ids: string[]) {
 			});
 		}
 	});
+	for (const id of ids) {
+		queryClient.invalidateQueries({
+			queryKey: restaurantsKeys.detail(id),
+		});
+	}
 }
 
 export async function bulkRestoreRestaurants(ids: string[]) {
@@ -191,6 +208,11 @@ export async function bulkRestoreRestaurants(ids: string[]) {
 			});
 		}
 	});
+	for (const id of ids) {
+		queryClient.invalidateQueries({
+			queryKey: restaurantsKeys.detail(id),
+		});
+	}
 }
 
 export async function bulkForceDeleteRestaurants(ids: string[]) {
@@ -201,6 +223,11 @@ export async function bulkForceDeleteRestaurants(ids: string[]) {
 			restaurantsCollection.utils.writeDelete(id);
 		}
 	});
+	for (const id of ids) {
+		queryClient.invalidateQueries({
+			queryKey: restaurantsKeys.detail(id),
+		});
+	}
 }
 
 /**

@@ -14,7 +14,9 @@ export async function getFontData() {
 	const fontPath = fs.existsSync(prodPath) ? prodPath : devPath;
 
 	if (!fs.existsSync(fontPath)) {
-		throw new Error(`Font not found at: ${fontPath} (Checked: ${prodPath} and ${devPath})`);
+		throw new Error(
+			`Font not found at: ${fontPath} (Checked: ${prodPath} and ${devPath})`,
+		);
 	}
 
 	const rawFont = fs.readFileSync(fontPath);
