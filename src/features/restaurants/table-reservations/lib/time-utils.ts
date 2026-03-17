@@ -37,6 +37,8 @@ export function generateTimeSlots(startStr: string, endStr: string) {
 export function extractTime(time: string | Date): string {
 	try {
 		const d = typeof time === "string" ? parseISO(time) : time;
+		if (Number.isNaN(d.getTime())) return "00:00";
+
 		const hh = String(d.getUTCHours()).padStart(2, "0");
 		const mm = String(d.getUTCMinutes()).padStart(2, "0");
 		return `${hh}:${mm}`;

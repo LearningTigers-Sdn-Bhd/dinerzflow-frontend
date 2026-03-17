@@ -22,10 +22,7 @@ import { useModal } from "@/hooks/use-modal";
 import type { Customer } from "@/server/api/customers/schema";
 import { tablesQueryOptions } from "@/server/api/table-planning";
 import { useSuggestTablesMutation } from "@/server/api/table-reservations";
-import type {
-	ReservationFeatureConfig,
-	ReservationFormOutput,
-} from "@/server/api/table-reservations/schema";
+import type { ReservationFeatureConfig } from "@/server/api/table-reservations/schema";
 import {
 	addMinutesToTime,
 	defaultStartTimeForShift,
@@ -44,10 +41,16 @@ import { TimeSlotSelect } from "../inputs/time-slot-select";
 
 const {
 	fieldContext,
-	useFieldContext: useReservationFieldContext,
+	useFieldContext: useBaseFieldContext,
 	formContext,
-	useFormContext: useReservationFormContext,
+	useFormContext: useBaseFormContext,
 } = createFormHookContexts();
+
+// biome-ignore lint/suspicious/noExplicitAny: manual cast
+const useReservationFieldContext = <TData = any>() =>
+	useBaseFieldContext<TData>();
+// biome-ignore lint/suspicious/noExplicitAny: manual cast
+const useReservationFormContext = () => useBaseFormContext() as any; // Still cast to any but we will fix usage below if needed
 
 export { useReservationFieldContext, useReservationFormContext };
 
@@ -67,11 +70,11 @@ function PartySizeField() {
 				value={field.state.value}
 				onChange={field.handleChange}
 			/>
-			{field.state.meta.errors.length > 0 && (
+			{field.state.meta.errors.length > 0 ? (
 				<p className="text-xs text-destructive">
 					{field.state.meta.errors.join(", ")}
 				</p>
-			)}
+			) : null}
 		</div>
 	);
 }
@@ -139,12 +142,15 @@ function TableField({
 	const form = useReservationFormContext();
 	const suggestMutation = useSuggestTablesMutation(restaurantId);
 
-	const startTime = useStore(form.store, (state) => state.values.start_time);
+	const startTime = useStore(
+		form.store,
+		// biome-ignore lint/suspicious/noExplicitAny: manual cast
+		(state: any) => state.values.start_time,
+	);
 	const shift = useStore(
 		form.store,
-		(state) =>
-			(state.values as { shift?: "breakfast" | "lunch" | "dinner" }).shift ??
-			initialShift,
+		// biome-ignore lint/suspicious/noExplicitAny: manual cast
+		(state: any) => state.values.shift ?? initialShift,
 	);
 
 	const { data: tablesData } = useQuery({
@@ -152,8 +158,7 @@ function TableField({
 	});
 
 	const handleAutoAssign = async () => {
-		const { party_size } = form.state
-			.values as unknown as ReservationFormOutput;
+		const { party_size } = form.state.values;
 		try {
 			const result = await suggestMutation.mutateAsync({
 				date,
@@ -230,8 +235,7 @@ function ShiftField({
 					const nextShift = val as "breakfast" | "lunch" | "dinner";
 					field.handleChange(nextShift);
 					// When shift changes, update start_time to the default for that shift
-					// biome-ignore lint/suspicious/noExplicitAny: TanStack Form setFieldValue requires specific type casting here
-					(form.setFieldValue as any)(
+					form.setFieldValue(
 						"start_time",
 						defaultStartTimeForShift(nextShift, featureConfig),
 					);
@@ -241,9 +245,9 @@ function ShiftField({
 					<SelectValue>{SHIFT_LABELS[field.state.value]}</SelectValue>
 				</SelectTrigger>
 				<SelectContent>
-					{isBreakfastEnabled && (
+					{isBreakfastEnabled ? (
 						<SelectItem value="breakfast">Breakfast</SelectItem>
-					)}
+					) : null}
 					<SelectItem value="lunch">Lunch</SelectItem>
 					<SelectItem value="dinner">Dinner</SelectItem>
 				</SelectContent>
@@ -264,12 +268,15 @@ function TimeField({
 
 	const shift = useStore(
 		form.store,
-		(state) =>
-			(state.values as { shift?: "breakfast" | "lunch" | "dinner" }).shift ??
-			initialShift,
+		// biome-ignore lint/suspicious/noExplicitAny: manual cast
+		(state: any) => state.values.shift ?? initialShift,
 	);
 
-	const startTime = useStore(form.store, (state) => state.values.start_time);
+	const startTime = useStore(
+		form.store,
+		// biome-ignore lint/suspicious/noExplicitAny: manual cast
+		(state: any) => state.values.start_time,
+	);
 	const durationMins = getDurationMins(shift, featureConfig);
 	const endTimePreview = addMinutesToTime(
 		startTime || defaultStartTimeForShift(shift, featureConfig),
@@ -307,11 +314,11 @@ function TimeField({
 					slots={slots}
 					error={field.state.meta.errors.length > 0}
 				/>
-				{field.state.meta.errors.length > 0 && (
+				{field.state.meta.errors.length > 0 ? (
 					<p className="text-xs text-destructive">
 						{field.state.meta.errors.join(", ")}
 					</p>
-				)}
+				) : null}
 			</div>
 
 			<div className="space-y-1">
@@ -361,8 +368,11 @@ function SubmitButton({
 }) {
 	const form = useReservationFormContext();
 	return (
-		<form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
-			{([canSubmit, isSubmitting]) => (
+		<form.Subscribe
+			// biome-ignore lint/suspicious/noExplicitAny: manual cast
+			selector={(state: any) => [state.canSubmit, state.isSubmitting]}
+		>
+			{([canSubmit, isSubmitting]: [boolean, boolean]) => (
 				<Button
 					type="submit"
 					className={className}

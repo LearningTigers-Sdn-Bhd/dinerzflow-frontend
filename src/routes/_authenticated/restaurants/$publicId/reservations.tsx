@@ -29,12 +29,14 @@ export const Route = createFileRoute(
 	loaderDeps: ({ search }) => ({ search }),
 	loader: async ({ context, params, deps: { search } }) => {
 		const [restaurantData, sectionsData] = await Promise.all([
-			context.queryClient.ensureQueryData(
-				restaurantQueryOptions(params.publicId),
-			),
-			context.queryClient.ensureQueryData(
-				sectionsQueryOptions(params.publicId),
-			),
+			context.queryClient.ensureQueryData({
+				...restaurantQueryOptions(params.publicId),
+				staleTime: 5 * 60 * 1000,
+			}),
+			context.queryClient.ensureQueryData({
+				...sectionsQueryOptions(params.publicId),
+				staleTime: 5 * 60 * 1000,
+			}),
 		]);
 
 		const features = restaurantData.data.features || [];

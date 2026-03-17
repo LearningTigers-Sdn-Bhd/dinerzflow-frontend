@@ -61,14 +61,14 @@ export function ReservationsFloorMap() {
 			>
 				<FloorMapLegend />
 
-				{section && (
+				{section ? (
 					<ZoomControls
 						containerWidth={containerDimensions.width}
 						containerHeight={containerDimensions.height}
 						sectionWidth={section.width}
 						sectionHeight={section.height}
 					/>
-				)}
+				) : null}
 
 				{!section ? (
 					<div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">

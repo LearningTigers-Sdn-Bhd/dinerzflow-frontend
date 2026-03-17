@@ -29,34 +29,24 @@ import type {
 } from "@/server/api/table-reservations/schema";
 import { DEFAULT_SHIFT_BOUNDARIES } from "../lib/time-utils";
 import { CreateReservationModal } from "../modals/create-reservation-modal";
-import {
-	EditReservationModal,
-	type EditReservationModalPayload,
-} from "../modals/edit-reservation-modal";
+import { EditReservationModal } from "../modals/edit-reservation-modal";
 import type { ReservationSearchValues } from "../search";
 
-interface ReservationsContextValue {
+// ── Data Context (Stable Data) ────────────────────────────────────────────────
+
+interface ReservationsDataContextValue {
 	publicId: string;
 	restaurant: Restaurant;
-	search: ReservationSearchValues;
-	onSearchChange: (
-		updates: Partial<ReservationSearchValues>,
-		options?: { replace?: boolean },
-	) => void;
 	permissions: ReturnType<typeof useRestaurantPermissions>;
 	sections: Section[];
-	activeSectionId: string | undefined;
-	activeSection: Section | undefined;
 	tables: Table[];
 	reservations: Reservation[];
 	reservationsByTable: Record<number, Reservation[]>;
-	isDrawerOpen: boolean;
-	openTableId: number | null;
-	setOpenTableId: (id: number | null) => void;
 	shiftHours: { start: string; end: string };
+	featureConfig: ReservationFeatureConfig | undefined;
+	shouldShowEmptyState: boolean;
 
-	// Actions
-	handleDateChange: (days: number) => void;
+	// Actions (Referentially stable)
 	refreshTableStatuses: () => Promise<void>;
 	updateReservationStatus: (
 		reservation: Reservation,
@@ -71,24 +61,49 @@ interface ReservationsContextValue {
 	onReserve: (tableId?: number) => void;
 	onWalkIn: (tableId?: number) => void;
 	openEditReservationModal: (reservation: Reservation) => void;
-	shouldShowEmptyState: boolean;
 	getTableStatus: (table: Table) => "active" | "maintenance";
-	featureConfig: ReservationFeatureConfig | undefined;
 }
 
-const ReservationsContext = createContext<ReservationsContextValue | null>(
+const ReservationsDataContext =
+	createContext<ReservationsDataContextValue | null>(null);
+
+// ── UI Context (Volatile State) ───────────────────────────────────────────────
+
+interface ReservationsUIContextValue {
+	search: ReservationSearchValues;
+	onSearchChange: (
+		updates: Partial<ReservationSearchValues>,
+		options?: { replace?: boolean },
+	) => void;
+	activeSectionId: string | undefined;
+	activeSection: Section | undefined;
+	isDrawerOpen: boolean;
+	setIsDrawerOpen: (open: boolean) => void;
+	openTableId: number | null;
+	setOpenTableId: (id: number | null) => void;
+	handleDateChange: (days: number) => void;
+}
+
+const ReservationsUIContext = createContext<ReservationsUIContextValue | null>(
 	null,
 );
 
+// ── Combined Hook ─────────────────────────────────────────────────────────────
+
 export function useReservations() {
-	const context = useContext(ReservationsContext);
-	if (!context) {
+	const data = useContext(ReservationsDataContext);
+	const ui = useContext(ReservationsUIContext);
+
+	if (!data || !ui) {
 		throw new Error(
 			"useReservations must be used within a ReservationsProvider",
 		);
 	}
-	return context;
+
+	return { ...data, ...ui };
 }
+
+// ── Provider ──────────────────────────────────────────────────────────────────
 
 interface ReservationsProviderProps {
 	children: React.ReactNode;
@@ -109,6 +124,7 @@ export function ReservationsProvider({
 	onSearchChange,
 }: ReservationsProviderProps) {
 	const [openTableId, setOpenTableId] = useState<number | null>(null);
+	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 	const queryClient = useQueryClient();
 	const permissions = useRestaurantPermissions(restaurant);
 	const { open } = useModal();
@@ -140,8 +156,6 @@ export function ReservationsProvider({
 	const tables = tablesData.data;
 	const reservations = reservationsData.data;
 
-	// Index reservations by table_id for O(1) lookup
-	// Exclude terminal statuses that should not appear on the timeline or floor map
 	const reservationsByTable = useMemo(() => {
 		const indexed: Record<number, Reservation[]> = {};
 		for (const res of reservations) {
@@ -202,8 +216,6 @@ export function ReservationsProvider({
 	const updateReservation = useUpdateReservationMutation(publicId);
 	const cancelReservation = useDeleteReservationMutation(publicId);
 
-	const isDrawerOpen = search.drawer === "open";
-
 	const getTableStatus = useCallback((table: Table) => {
 		return table.maintenance_status ? "maintenance" : "active";
 	}, []);
@@ -231,7 +243,6 @@ export function ReservationsProvider({
 			status: ReservationFormOutput["status"],
 		) => {
 			if (!permissions.canUpdateReservations) return;
-
 			try {
 				await updateReservation.mutateAsync({
 					id: reservation.id,
@@ -254,7 +265,6 @@ export function ReservationsProvider({
 	const handleCancelReservation = useCallback(
 		async (reservation: Reservation) => {
 			if (!permissions.canCancelReservation) return;
-
 			try {
 				await cancelReservation.mutateAsync(reservation.id);
 				await refreshTableStatuses();
@@ -318,42 +328,35 @@ export function ReservationsProvider({
 	const openEditReservationModal = useCallback(
 		(reservation: Reservation) => {
 			if (!activeSectionId) return;
-			const editPayload: EditReservationModalPayload = {
-				restaurantId: publicId,
-				sectionId: activeSectionId,
-				shift: search.shift,
-				reservation,
-			};
 			open({
 				title: "Edit Reservation",
 				description: "Update the reservation details.",
 				size: "lg",
 				showCloseButton: true,
 				Content: EditReservationModal,
-				payload: editPayload,
+				payload: {
+					restaurantId: publicId,
+					sectionId: activeSectionId,
+					shift: search.shift,
+					reservation,
+				},
 			});
 		},
 		[activeSectionId, open, publicId, search.shift],
 	);
 
-	const value = useMemo(
+	const dataValue = useMemo(
 		() => ({
 			publicId,
 			restaurant,
-			search,
-			onSearchChange,
 			permissions,
 			sections,
-			activeSectionId,
-			activeSection,
 			tables,
 			reservations,
 			reservationsByTable,
-			isDrawerOpen,
-			openTableId,
-			setOpenTableId,
 			shiftHours,
-			handleDateChange,
+			featureConfig,
+			shouldShowEmptyState,
 			refreshTableStatuses,
 			updateReservationStatus,
 			handleCancelReservation,
@@ -361,26 +364,19 @@ export function ReservationsProvider({
 			onReserve,
 			onWalkIn,
 			openEditReservationModal,
-			shouldShowEmptyState,
 			getTableStatus,
-			featureConfig,
 		}),
 		[
 			publicId,
 			restaurant,
-			search,
-			onSearchChange,
 			permissions,
 			sections,
-			activeSectionId,
-			activeSection,
 			tables,
 			reservations,
 			reservationsByTable,
-			isDrawerOpen,
-			openTableId,
 			shiftHours,
-			handleDateChange,
+			featureConfig,
+			shouldShowEmptyState,
 			refreshTableStatuses,
 			updateReservationStatus,
 			handleCancelReservation,
@@ -388,15 +384,38 @@ export function ReservationsProvider({
 			onReserve,
 			onWalkIn,
 			openEditReservationModal,
-			shouldShowEmptyState,
 			getTableStatus,
-			featureConfig,
+		],
+	);
+
+	const uiValue = useMemo(
+		() => ({
+			search,
+			onSearchChange,
+			activeSectionId,
+			activeSection,
+			isDrawerOpen,
+			setIsDrawerOpen,
+			openTableId,
+			setOpenTableId,
+			handleDateChange,
+		}),
+		[
+			search,
+			onSearchChange,
+			activeSectionId,
+			activeSection,
+			isDrawerOpen,
+			openTableId,
+			handleDateChange,
 		],
 	);
 
 	return (
-		<ReservationsContext.Provider value={value}>
-			{children}
-		</ReservationsContext.Provider>
+		<ReservationsDataContext.Provider value={dataValue}>
+			<ReservationsUIContext.Provider value={uiValue}>
+				{children}
+			</ReservationsUIContext.Provider>
+		</ReservationsDataContext.Provider>
 	);
 }

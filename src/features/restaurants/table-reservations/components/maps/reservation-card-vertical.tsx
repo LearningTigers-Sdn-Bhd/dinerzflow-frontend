@@ -88,20 +88,25 @@ export function ReservationCardVertical({
 					{format(new Date(reservation.start_time), "HH:mm")} -{" "}
 					{format(new Date(reservation.end_time), "HH:mm")}
 				</div>
-				<div>{reservation.party_size} pax</div>
+				<div className="flex items-center gap-1.5">
+					<span className="font-semibold text-foreground bg-muted px-1.5 py-0.5 rounded text-[10px]">
+						Table: {reservation.tables.map((t) => t.table_number).join(", ")}
+					</span>
+					<span>{reservation.party_size} pax</span>
+				</div>
 			</div>
 
-			{reservation.notes && (
+			{reservation.notes ? (
 				<div className="text-[11px] text-muted-foreground italic border-t pt-2 mt-1">
 					{reservation.notes}
 				</div>
-			)}
+			) : null}
 
-			{!isTerminal && (
+			{!isTerminal ? (
 				<div className="flex items-center gap-1.5 pt-1 flex-wrap">
-					{permissions.canUpdateReservations && (
+					{permissions.canUpdateReservations ? (
 						<>
-							{!isSeated && (
+							{!isSeated ? (
 								<Button
 									size="sm"
 									variant="outline"
@@ -115,8 +120,8 @@ export function ReservationCardVertical({
 								>
 									Seat
 								</Button>
-							)}
-							{isSeated && (
+							) : null}
+							{isSeated ? (
 								<Button
 									size="sm"
 									variant="outline"
@@ -130,7 +135,7 @@ export function ReservationCardVertical({
 								>
 									Clear
 								</Button>
-							)}
+							) : null}
 							<Button
 								size="sm"
 								variant="ghost"
@@ -141,8 +146,8 @@ export function ReservationCardVertical({
 								Edit
 							</Button>
 						</>
-					)}
-					{permissions.canCancelReservation && (
+					) : null}
+					{permissions.canCancelReservation ? (
 						<Button
 							size="sm"
 							variant="ghost"
@@ -154,9 +159,9 @@ export function ReservationCardVertical({
 						>
 							Cancel
 						</Button>
-					)}
+					) : null}
 				</div>
-			)}
+			) : null}
 		</div>
 	);
 }

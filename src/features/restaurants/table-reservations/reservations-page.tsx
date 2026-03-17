@@ -6,6 +6,7 @@ import {
 	ReservationsProvider,
 	useReservations,
 } from "./context/reservations-context";
+import { ReservationLogsSheet } from "./reservation-logs-sheet";
 import { ReservationsToolbar } from "./reservations-toolbar";
 import { ReservationsViewContainer } from "./reservations-view-container";
 import type { ReservationSearchValues } from "./search";
@@ -21,19 +22,7 @@ interface ReservationsPageProps {
 }
 
 function ReservationsContent() {
-	const {
-		search,
-		restaurant,
-		sections,
-		activeSectionId,
-		reservations,
-		isDrawerOpen,
-		permissions,
-		handleDateChange,
-		onSearchChange,
-		onReserve,
-		shouldShowEmptyState,
-	} = useReservations();
+	const { search, shouldShowEmptyState } = useReservations();
 
 	return (
 		<div className="space-y-6 flex flex-col h-full relative">
@@ -43,27 +32,7 @@ function ReservationsContent() {
 				icon={CalendarDays}
 			/>
 
-			<ReservationsToolbar
-				restaurant={restaurant}
-				search={search}
-				sections={sections}
-				activeSectionId={activeSectionId}
-				reservationsCount={reservations.length}
-				isDrawerOpen={isDrawerOpen}
-				canCreateReservations={permissions.canCreateReservations}
-				canConfigureReservations={permissions.canConfigureReservations}
-				onPrevDate={() => handleDateChange(-1)}
-				onNextDate={() => handleDateChange(1)}
-				onShiftChange={(shift) => onSearchChange({ shift })}
-				onSectionChange={(sectionId) =>
-					onSearchChange({ section_id: sectionId })
-				}
-				onReserve={onReserve}
-				onToggleDrawer={() =>
-					onSearchChange({ drawer: isDrawerOpen ? "closed" : "open" })
-				}
-				onViewChange={(view) => onSearchChange({ view })}
-			/>
+			<ReservationsToolbar />
 
 			<div className="border-2 rounded-xl bg-muted/5 p-4 space-y-4">
 				{shouldShowEmptyState ? (
@@ -74,6 +43,8 @@ function ReservationsContent() {
 					<ReservationsViewContainer view={search.view} />
 				)}
 			</div>
+
+			<ReservationLogsSheet />
 		</div>
 	);
 }

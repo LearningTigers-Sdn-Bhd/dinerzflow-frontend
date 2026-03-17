@@ -108,7 +108,7 @@ export function ReservationBar({
 					<DropdownMenuGroup>
 						<DropdownMenuLabel>Actions</DropdownMenuLabel>
 
-						{canConfirm && (
+						{canConfirm ? (
 							<DropdownMenuItem
 								onClick={(e) => {
 									e.stopPropagation();
@@ -118,9 +118,9 @@ export function ReservationBar({
 								<HugeiconsIcon icon={CheckmarkCircle01Icon} strokeWidth={2} />
 								Confirm
 							</DropdownMenuItem>
-						)}
+						) : null}
 
-						{canSeat && (
+						{canSeat ? (
 							<DropdownMenuItem
 								onClick={(e) => {
 									e.stopPropagation();
@@ -130,9 +130,9 @@ export function ReservationBar({
 								<HugeiconsIcon icon={Chair01Icon} strokeWidth={2} />
 								Seat
 							</DropdownMenuItem>
-						)}
+						) : null}
 
-						{canClear && (
+						{canClear ? (
 							<DropdownMenuItem
 								onClick={(e) => {
 									e.stopPropagation();
@@ -142,7 +142,7 @@ export function ReservationBar({
 								<HugeiconsIcon icon={CleanIcon} strokeWidth={2} />
 								Clear
 							</DropdownMenuItem>
-						)}
+						) : null}
 
 						<DropdownMenuItem
 							variant="destructive"

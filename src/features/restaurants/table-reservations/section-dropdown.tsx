@@ -7,19 +7,11 @@ import {
 	DropdownMenuRadioItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Section } from "@/server/api/table-planning/schema";
+import { useReservations } from "./context/reservations-context";
 
-interface SectionDropdownProps {
-	sections: Section[];
-	activeSectionId?: string;
-	onSectionChange: (sectionId: string) => void;
-}
+export function SectionDropdown() {
+	const { sections, activeSectionId, onSearchChange } = useReservations();
 
-export function SectionDropdown({
-	sections,
-	activeSectionId,
-	onSectionChange,
-}: SectionDropdownProps) {
 	const activeSection = sections.find(
 		(section) => section.public_id === activeSectionId,
 	);
@@ -41,7 +33,9 @@ export function SectionDropdown({
 			<DropdownMenuContent className="min-w-[220px]" align="start">
 				<DropdownMenuRadioGroup
 					value={activeSectionId || ""}
-					onValueChange={onSectionChange}
+					onValueChange={(sectionId) =>
+						onSearchChange({ section_id: sectionId })
+					}
 				>
 					{sections.map((section) => (
 						<DropdownMenuRadioItem

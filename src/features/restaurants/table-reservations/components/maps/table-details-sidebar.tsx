@@ -3,9 +3,15 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useReservations } from "../../context/reservations-context";
 import { ReservationListByTime } from "./reservation-list-by-time";
+import { SelectedTableSidebar } from "./selected-table-sidebar";
 
 export function TableDetailsSidebar() {
-	const { reservations, permissions, onReserve } = useReservations();
+	const { reservations, permissions, onReserve, openTableId } =
+		useReservations();
+
+	if (openTableId) {
+		return <SelectedTableSidebar />;
+	}
 
 	const activeReservationsCount = reservations.filter(
 		(r) => r.status !== "cleared" && r.status !== "cancelled",
@@ -20,7 +26,7 @@ export function TableDetailsSidebar() {
 						{activeReservationsCount}
 					</span>
 				</div>
-				{permissions.canCreateReservations && (
+				{permissions.canCreateReservations ? (
 					<Button
 						size="sm"
 						className="h-8 bg-rose-600 hover:bg-rose-700 text-white shadow-sm"
@@ -29,7 +35,7 @@ export function TableDetailsSidebar() {
 						<Plus className="mr-1 size-3.5" />
 						Reserve
 					</Button>
-				)}
+				) : null}
 			</div>
 
 			<ScrollArea className="flex-1 h-0">
