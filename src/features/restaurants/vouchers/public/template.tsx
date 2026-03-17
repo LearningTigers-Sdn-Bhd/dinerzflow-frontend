@@ -270,7 +270,8 @@ export function VoucherImageTemplate({
 							}}
 							alt="QR Code"
 						/>
-						<span
+						{/* Public ID hidden per request */}
+						{/* <span
 							style={{
 								fontSize: "9px",
 								color: "#000000",
@@ -282,7 +283,7 @@ export function VoucherImageTemplate({
 							}}
 						>
 							{isPreview ? "PREVIEW-ONLY" : data.public_id}
-						</span>
+						</span> */}
 					</div>
 				</div>
 			</div>
@@ -306,7 +307,8 @@ export function VoucherImageTemplate({
 						alignItems: "flex-end",
 					}}
 				>
-					{!isPreview && (
+					{/* Commented out Issued to: - will be used later */}
+					{/* {!isPreview && (
 						<div
 							style={{
 								display: "flex",
@@ -330,7 +332,7 @@ export function VoucherImageTemplate({
 								{data.customer_name}
 							</span>
 						</div>
-					)}
+					)} */}
 
 					{data.valid_until && (
 						<div style={{ display: "flex", alignItems: "center" }}>
