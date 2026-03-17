@@ -1,7 +1,9 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
+import { Eye } from "lucide-react";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { Voucher } from "@/server/api/vouchers/schema";
 import { type VoucherActionHandlers, VoucherActionMenu } from "./action-menu";
 
@@ -26,11 +28,22 @@ export const getVoucherColumns = (
 				<DataTableColumnHeader column={column} title="Name" />
 			),
 			cell: ({ row }) => (
-				<div className="flex flex-col">
-					<span className="font-medium text-sm">{row.original.name}</span>
-					<span className="text-xs text-muted-foreground font-mono">
-						{row.original.code}
-					</span>
+				<div className="flex items-center gap-2">
+					<Button
+						variant="ghost"
+						size="icon"
+						className="h-8 w-8 flex-shrink-0 text-muted-foreground hover:text-foreground"
+						onClick={() => actions.onPreview(row.original)}
+					>
+						<Eye className="h-4 w-4" />
+						<span className="sr-only">Preview</span>
+					</Button>
+					<div className="flex flex-col">
+						<span className="font-medium text-sm">{row.original.name}</span>
+						<span className="text-xs text-muted-foreground font-mono">
+							{row.original.code}
+						</span>
+					</div>
 				</div>
 			),
 		},

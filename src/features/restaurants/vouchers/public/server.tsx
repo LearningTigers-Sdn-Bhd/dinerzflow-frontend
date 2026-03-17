@@ -1,38 +1,48 @@
 import { Resvg } from "@resvg/resvg-js";
 import { createServerFn } from "@tanstack/react-start";
 import satori from "satori";
-import { z } from "zod";
+import type { z } from "zod";
 import { getFontData } from "@/lib/font-utils";
 import { getImageFromService, getNoiseDataUrl } from "@/lib/image-utils";
 import { generateQRCode } from "@/lib/qr-code-utils";
 import { VoucherImageTemplate } from "./template";
-import { voucherImageDataSchema } from "./types";
+import type { voucherImageDataSchema } from "./types";
 
 /**
  * Server function to generate a voucher image PNG.
  * Follows TanStack Start best practices with createServerFn.
  */
 export const generateVoucherImageFn = createServerFn({ method: "GET" })
-	.inputValidator((data: { data: z.infer<typeof voucherImageDataSchema>; isPreview: boolean }) => data)
+	.inputValidator(
+		(data: {
+			data: z.infer<typeof voucherImageDataSchema>;
+			isPreview: boolean;
+		}) => data,
+	)
 	.handler(async ({ data: { data, isPreview } }) => {
 		try {
-			console.log(`[generateVoucherImageFn] Starting generation for ${data.public_id} (preview: ${isPreview})`);
-			
+			console.log(
+				`[generateVoucherImageFn] Starting generation for ${data.public_id} (preview: ${isPreview})`,
+			);
+
 			// 1. Parallelize data preparation with React-aware caching
 			const [qrCodeDataUrl, fontData, voucherImageBase64] = await Promise.all([
-				generateQRCode(data.public_id).catch(e => {
+				generateQRCode(data.public_id).catch((e) => {
 					console.error("[generateVoucherImageFn] QR Generation failed:", e);
 					throw e;
 				}),
-				getFontData().catch(e => {
+				getFontData().catch((e) => {
 					console.error("[generateVoucherImageFn] Font Loading failed:", e);
 					throw e;
 				}),
-				data.image_token 
-					? getImageFromService(data.image_token).catch(e => {
-						console.error("[generateVoucherImageFn] Image Service failed:", e);
-						return null; // Fallback to no image instead of crashing
-					}) 
+				data.image_token
+					? getImageFromService(data.image_token).catch((e) => {
+							console.error(
+								"[generateVoucherImageFn] Image Service failed:",
+								e,
+							);
+							return null; // Fallback to no image instead of crashing
+						})
 					: Promise.resolve(null),
 			]);
 
@@ -60,7 +70,7 @@ export const generateVoucherImageFn = createServerFn({ method: "GET" })
 						},
 					],
 				},
-			).catch(e => {
+			).catch((e) => {
 				console.error("[generateVoucherImageFn] Satori rendering failed:", e);
 				throw e;
 			});
@@ -74,7 +84,7 @@ export const generateVoucherImageFn = createServerFn({ method: "GET" })
 					value: 800, // Higher resolution for export
 				},
 			});
-			
+
 			const pngData = resvg.render();
 			const pngBuffer = pngData.asPng();
 
@@ -84,8 +94,8 @@ export const generateVoucherImageFn = createServerFn({ method: "GET" })
 			return {
 				buffer: Array.from(new Uint8Array(pngBuffer)),
 				contentType: "image/png",
-				cacheControl: isPreview 
-					? "no-cache" 
+				cacheControl: isPreview
+					? "no-cache"
 					: "public, max-age=31536000, immutable",
 			};
 		} catch (error) {
@@ -103,10 +113,10 @@ export async function generateVoucherImageResponse(
 	options: { isPreview: boolean },
 ) {
 	try {
-		const result = await generateVoucherImageFn({ 
-			data: { data, isPreview: options.isPreview } 
+		const result = await generateVoucherImageFn({
+			data: { data, isPreview: options.isPreview },
 		});
-		
+
 		return new Response(new Uint8Array(result.buffer), {
 			headers: {
 				"Content-Type": result.contentType,
@@ -115,6 +125,9 @@ export async function generateVoucherImageResponse(
 		});
 	} catch (error) {
 		console.error("[generateVoucherImageResponse] Wrapper error:", error);
-		return new Response(`Internal Server Error: ${error instanceof Error ? error.message : 'Unknown error'}`, { status: 500 });
+		return new Response(
+			`Internal Server Error: ${error instanceof Error ? error.message : "Unknown error"}`,
+			{ status: 500 },
+		);
 	}
 }

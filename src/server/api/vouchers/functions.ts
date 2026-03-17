@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { HTTPError } from "ky";
 import ky from "@/server/lib/ky";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
@@ -179,4 +180,132 @@ export const bulkForceDeleteVouchersFn = createServerFn({ method: "POST" })
 				},
 			)
 			.json();
+	});
+
+type VerifyVoucherResponse = {
+	success: boolean;
+	message?: string;
+	data: {
+		public_id: string;
+		customer: { name: string; email: string; phone: string };
+		voucher: {
+			name: string;
+			code: string;
+			voucher_type: "percentage" | "fixed" | "free_items";
+			value: string;
+			description: string;
+		};
+		available_redemptions: number;
+	} | null;
+};
+
+export const verifyVoucherFn = createServerFn({ method: "GET" })
+	.inputValidator((data: { restaurantId: string; publicId: string }) => data)
+	.handler(async ({ data }): Promise<VerifyVoucherResponse> => {
+		try {
+			const result = await ky
+				.get(
+					`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/redeems/${data.publicId}/verify`,
+					{
+						headers: getAuthJsonHeaders(),
+					},
+				)
+				.json<VerifyVoucherResponse>();
+			return result;
+		} catch (error: unknown) {
+			if (error instanceof HTTPError) {
+				const errorData = (await error.response
+					.json()
+					.catch(() => ({}))) as Record<string, string>;
+				return {
+					success: false,
+					message: errorData.message || "Failed to verify voucher",
+					data: null,
+				};
+			}
+			return {
+				success: false,
+				message: "Network or server error occurred",
+				data: null,
+			};
+		}
+	});
+
+export const redeemVoucherFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(data: {
+			restaurantId: string;
+			publicId: string;
+			originalPrice: number;
+			finalPrice: number;
+			discountedPrice: number;
+		}) => data,
+	)
+	.handler(async ({ data }) => {
+		return ky
+			.post(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/redeems`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: {
+						public_id: data.publicId,
+						original_price: data.originalPrice,
+						final_price: data.finalPrice,
+						discounted_price: data.discountedPrice,
+					},
+				},
+			)
+			.json<{ success: boolean; message: string }>();
+	});
+
+export const distributeVoucherToAllFn = createServerFn({ method: "POST" })
+	.inputValidator((data: { restaurantId: string; id: string }) => data)
+	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
+		try {
+			return await ky
+				.post(
+					`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/${data.id}/distribute_to_all`,
+					{
+						headers: getAuthJsonHeaders(),
+					},
+				)
+				.json();
+		} catch (error: unknown) {
+			if (error instanceof HTTPError) {
+				const errorData = (await error.response
+					.json()
+					.catch(() => ({}))) as Record<string, string>;
+				return {
+					success: false,
+					message: errorData.message || "Failed to distribute voucher",
+				};
+			}
+			return { success: false, message: "Network or server error occurred" };
+		}
+	});
+
+export const distributeAllVouchersToAllFn = createServerFn({ method: "POST" })
+	.inputValidator((data: { restaurantId: string }) => data)
+	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
+		try {
+			return await ky
+				.post(
+					`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/distribute_all_to_all`,
+					{
+						headers: getAuthJsonHeaders(),
+					},
+				)
+				.json();
+		} catch (error: unknown) {
+			if (error instanceof HTTPError) {
+				const errorData = (await error.response
+					.json()
+					.catch(() => ({}))) as Record<string, string>;
+				return {
+					success: false,
+					message: errorData.message || "Failed to start bulk distribution",
+				};
+			}
+			return { success: false, message: "Network or server error occurred" };
+		}
 	});

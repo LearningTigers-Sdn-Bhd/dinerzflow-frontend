@@ -1,0 +1,50 @@
+import type { VoucherAnalyticsResponse } from "@/server/api/analytics/schema";
+import { RecentActivityList } from "./recent-activity-list";
+import { RedemptionTrendsChart } from "./redemption-trends-chart";
+import { TopVouchersTable } from "./top-vouchers-table";
+import { VouchersSummarySection } from "./vouchers-summary-section";
+
+type Period = 7 | 14 | 21;
+
+interface VouchersAnalyticsPageProps {
+	data: VoucherAnalyticsResponse;
+	restaurantPublicId: string;
+	period: Period;
+	startDate: string;
+	onPeriodChange: (period: Period) => void;
+	onDateChange: (date: string) => void;
+}
+
+export function VouchersAnalyticsPage({
+	data,
+	period,
+	startDate,
+	onPeriodChange,
+	onDateChange,
+}: VouchersAnalyticsPageProps) {
+	return (
+		<div className="flex flex-col gap-6">
+			{/* Row 1: Stat cards */}
+			<VouchersSummarySection summary={data.summary} />
+
+			{/* Row 2: Redemption trends — full width */}
+			<RedemptionTrendsChart
+				trends={data.redemption_trends}
+				period={period}
+				startDate={startDate}
+				onPeriodChange={onPeriodChange}
+				onDateChange={onDateChange}
+			/>
+
+			{/* Row 3: 3-col grid — recent redemptions (2/3) + top vouchers (1/3) */}
+			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+				<div className="lg:col-span-2">
+					<RecentActivityList activities={data.recent_activity} />
+				</div>
+				<div className="lg:col-span-1">
+					<TopVouchersTable vouchers={data.top_vouchers} />
+				</div>
+			</div>
+		</div>
+	);
+}

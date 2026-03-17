@@ -31,6 +31,8 @@ export function VouchersTable({
 		openArchiveConfirm,
 		openRestoreConfirm,
 		openForceDeleteConfirm,
+		openPreviewModal,
+		openDistributeToAllConfirm,
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,
@@ -42,12 +44,16 @@ export function VouchersTable({
 			onArchive: openArchiveConfirm,
 			onRestore: openRestoreConfirm,
 			onForceDelete: openForceDeleteConfirm,
+			onPreview: openPreviewModal,
+			onDistributeToAll: openDistributeToAllConfirm,
 		}),
 		[
 			openEditModal,
 			openArchiveConfirm,
 			openRestoreConfirm,
 			openForceDeleteConfirm,
+			openPreviewModal,
+			openDistributeToAllConfirm,
 		],
 	);
 	const columns = useMemo(

@@ -9,11 +9,15 @@ import {
 	bulkForceDeleteVouchersFn,
 	bulkRestoreVouchersFn,
 	createVoucherFn,
+	distributeAllVouchersToAllFn,
+	distributeVoucherToAllFn,
 	forceDeleteVoucherFn,
 	getVoucherFn,
 	getVouchersFn,
+	redeemVoucherFn,
 	restoreVoucherFn,
 	updateVoucherFn,
+	verifyVoucherFn,
 } from "./functions";
 import type { Voucher, VoucherFormOutput, VoucherSearch } from "./schema";
 
@@ -228,4 +232,10 @@ export async function bulkForceDeleteVouchers(
 	});
 }
 
+export {
+	verifyVoucherFn,
+	redeemVoucherFn,
+	distributeVoucherToAllFn,
+	distributeAllVouchersToAllFn,
+};
 export type { Voucher, VoucherFormOutput, VoucherSearch, PaginationMeta };

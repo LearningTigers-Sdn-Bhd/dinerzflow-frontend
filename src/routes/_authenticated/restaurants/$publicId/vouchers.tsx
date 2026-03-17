@@ -1,17 +1,21 @@
 import { useLiveSuspenseQuery } from "@tanstack/react-db";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
 	createFileRoute,
 	redirect,
 	stripSearchParams,
 } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
+import { QrCode } from "lucide-react";
 import { lazy, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
+import { Button } from "@/components/ui/button";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
+import { ScanVoucherForm } from "@/features/restaurants/vouchers/form/scan-voucher-form";
 import { VouchersActionsProvider } from "@/features/restaurants/vouchers/vouchers-actions-context";
 import { VouchersHeader } from "@/features/restaurants/vouchers/vouchers-header";
+import { VoucherPreviewModal } from "@/features/restaurants/vouchers/vouchers-preview-modal";
 import { VouchersTable } from "@/features/restaurants/vouchers/vouchers-table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useClientPaginatedFilter } from "@/hooks/use-client-paginated-filter";
@@ -28,6 +32,8 @@ import {
 	bulkForceDeleteVouchers,
 	bulkRestoreVouchers,
 	createVoucher,
+	distributeAllVouchersToAllFn,
+	distributeVoucherToAllFn,
 	forceDeleteVoucher,
 	getVouchersCollection,
 	restoreVoucher,
@@ -111,6 +117,7 @@ function VouchersPageComponent() {
 	const { publicId } = Route.useParams();
 	const search = Route.useSearch();
 	const { open, close } = useModal();
+	const queryClient = useQueryClient();
 
 	const { data: restaurantData } = useSuspenseQuery(
 		restaurantQueryOptions(publicId),
@@ -239,6 +246,87 @@ function VouchersPageComponent() {
 					},
 				});
 			},
+			openPreviewModal: (voucher: Voucher) => {
+				open({
+					title: "Voucher Ticket Preview",
+					description: `Preview for "${voucher.name}"`,
+					size: "sm",
+					Content: VoucherPreviewModal,
+					payload: {
+						voucher,
+					},
+				});
+			},
+			openDistributeToAllConfirm: (voucher: Voucher) => {
+				open({
+					title: "Distribute Voucher to All?",
+					description: `This will assign "${voucher.name}" to EVERY customer in your restaurant database. Proceed?`,
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						variant: "default",
+						confirmLabel: "Distribute Now",
+						onConfirm: async () => {
+							const result = await distributeVoucherToAllFn({
+								data: { restaurantId: publicId, id: voucher.public_id },
+							});
+							if (result.success) {
+								toast.success(
+									result.message || "Distribution started successfully",
+								);
+								queryClient.invalidateQueries({
+									queryKey: ["customers", "vouchers", publicId],
+								});
+								close();
+							} else {
+								toast.error(result.message || "Failed to distribute voucher");
+							}
+						},
+					},
+				});
+			},
+			openDistributeAllToAllConfirm: () => {
+				open({
+					title: "Distribute ALL Active Vouchers to All Customers?",
+					description:
+						"This will assign EVERY active (non-archived) voucher to EVERY customer. This action might send multiple notifications to customers. Proceed?",
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						variant: "destructive",
+						confirmLabel: "Distribute All",
+						onConfirm: async () => {
+							const result = await distributeAllVouchersToAllFn({
+								data: { restaurantId: publicId },
+							});
+							if (result.success) {
+								toast.success(
+									result.message || "Bulk distribution started successfully",
+								);
+								queryClient.invalidateQueries({
+									queryKey: ["customers", "vouchers", publicId],
+								});
+								close();
+							} else {
+								toast.error(
+									result.message || "Failed to start bulk distribution",
+								);
+							}
+						},
+					},
+				});
+			},
+			openScanModal: () => {
+				open({
+					title: "Scan Voucher",
+					description: "Scan the customer's QR code to redeem.",
+					size: "sm",
+					Content: ScanVoucherForm,
+					payload: {
+						restaurantId: publicId,
+					},
+				});
+			},
 			openBulkArchiveConfirm: (ids: string[], onSuccess?: () => void) => {
 				open({
 					title: "Archive Selected?",
@@ -316,6 +404,7 @@ function VouchersPageComponent() {
 					canEditVouchers: permissions.canEditVouchers,
 					canArchiveVouchers: permissions.canArchiveVouchers,
 					canForceDeleteVouchers: permissions.canForceDeleteVouchers,
+					canRedeemVouchers: permissions.canRedeemVouchers,
 				},
 			}}
 		>
@@ -327,6 +416,18 @@ function VouchersPageComponent() {
 					pageCount={pageCount}
 				/>
 			</div>
+
+			{/* Floating Action Button for Scan */}
+			{permissions.canRedeemVouchers && (
+				<Button
+					aria-label="Scan Voucher"
+					className="fixed bottom-6 right-6 h-16 w-16 rounded-xl p-2 shadow-2xl transition-transform hover:scale-110 active:scale-95 z-50"
+					onClick={voucherActions.openScanModal}
+				>
+					<QrCode className="size-10" />
+					<span className="sr-only">Scan Voucher</span>
+				</Button>
+			)}
 		</VouchersActionsProvider>
 	);
 }

@@ -1,5 +1,7 @@
+import { Eye } from "lucide-react";
 import type React from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Voucher } from "@/server/api/vouchers/schema";
@@ -50,16 +52,30 @@ export function VoucherCard({
 				/>
 			</CardHeader>
 			<CardContent className="p-4 pt-0">
-				<div className="flex flex-col gap-2">
+				<div className="flex flex-col gap-3">
 					<div className="text-sm text-muted-foreground line-clamp-1">
 						{voucher.description || "No description"}
 					</div>
-					<div className="flex items-center gap-2">
-						<Badge variant="outline">{displayValue}</Badge>
-						<Badge variant={voucher.active_status ? "default" : "secondary"}>
-							{voucher.active_status ? "Active" : "Inactive"}
-						</Badge>
-						{isArchived && <Badge variant="outline">Archived</Badge>}
+					<div className="flex items-center justify-between gap-2">
+						<div className="flex items-center gap-2">
+							<Badge variant="outline">{displayValue}</Badge>
+							<Badge variant={voucher.active_status ? "default" : "secondary"}>
+								{voucher.active_status ? "Active" : "Inactive"}
+							</Badge>
+							{isArchived && <Badge variant="outline">Archived</Badge>}
+						</div>
+						<Button
+							variant="ghost"
+							size="icon"
+							className="h-8 w-8 text-muted-foreground hover:text-foreground"
+							onClick={(e) => {
+								e.stopPropagation();
+								actions.onPreview(voucher);
+							}}
+						>
+							<Eye className="h-4 w-4" />
+							<span className="sr-only">Preview Ticket</span>
+						</Button>
 					</div>
 				</div>
 			</CardContent>

@@ -1,4 +1,12 @@
-import { Archive, Edit, MoreHorizontal, RotateCcw, Trash2 } from "lucide-react";
+import {
+	Archive,
+	Edit,
+	Eye,
+	MoreHorizontal,
+	RotateCcw,
+	Send,
+	Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -16,6 +24,8 @@ export type VoucherActionHandlers = {
 	onArchive: (voucher: Voucher) => void;
 	onRestore: (voucher: Voucher) => void;
 	onForceDelete: (voucher: Voucher) => void;
+	onPreview: (voucher: Voucher) => void;
+	onDistributeToAll: (voucher: Voucher) => void;
 };
 
 export function VoucherActionMenu({
@@ -46,6 +56,20 @@ export function VoucherActionMenu({
 			<DropdownMenuContent align="end" className="w-56">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel>Actions</DropdownMenuLabel>
+					<DropdownMenuItem onClick={() => actions.onPreview(voucher)}>
+						<Eye className="mr-2 h-4 w-4" />
+						Preview Ticket
+					</DropdownMenuItem>
+					{!isArchived &&
+						voucher.active_status &&
+						permissions.canEditVouchers && (
+							<DropdownMenuItem
+								onClick={() => actions.onDistributeToAll(voucher)}
+							>
+								<Send className="mr-2 h-4 w-4" />
+								Send Voucher
+							</DropdownMenuItem>
+						)}
 					{permissions.canEditVouchers && (
 						<DropdownMenuItem onClick={() => actions.onEdit(voucher)}>
 							<Edit className="mr-2 h-4 w-4" />
