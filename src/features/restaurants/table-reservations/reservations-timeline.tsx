@@ -1,5 +1,6 @@
 import { ScrollArea } from "@base-ui/react/scroll-area";
 import { useMemo } from "react";
+import { cn } from "@/lib/utils";
 import type { Table } from "@/server/api/table-planning/schema";
 import { CurrentTimeMarker } from "./components/timeline/current-time-marker";
 import { ReservationBar } from "./components/timeline/reservation-bar";
@@ -68,6 +69,7 @@ export function ReservationsTimeline() {
 						<div className="flex flex-col">
 							{tables.map((table) => {
 								const tableReservations = reservationsByTable[table.id] ?? [];
+								const isMaintenance = table.maintenance_status;
 
 								return (
 									<div
@@ -80,12 +82,23 @@ export function ReservationsTimeline() {
 											className="sticky left-0 z-30 flex flex-col justify-center border-r bg-background px-4 transition-colors group-hover:bg-muted flex-none"
 											style={{ width: SIDEBAR_WIDTH, minWidth: SIDEBAR_WIDTH }}
 										>
-											<span className="font-bold text-sm">
+											<span
+												className={cn(
+													"font-bold text-sm",
+													isMaintenance && "text-destructive",
+												)}
+											>
 												T-{table.table_number}
 											</span>
-											<span className="text-[10px] text-muted-foreground uppercase">
-												{table.capacity} seats
-											</span>
+											{isMaintenance ? (
+												<span className="text-[8px] font-black uppercase text-destructive tracking-tighter">
+													Maintenance
+												</span>
+											) : (
+												<span className="text-[10px] text-muted-foreground uppercase">
+													{table.capacity} seats
+												</span>
+											)}
 										</div>
 
 										{/* Row Content: Grid Lines + Bars */}
@@ -99,6 +112,7 @@ export function ReservationsTimeline() {
 												timeSlots={timeSlots}
 												onSlotClick={handleSlotClick}
 												slotWidth={SLOT_WIDTH}
+												isMaintenance={isMaintenance}
 											/>
 
 											{/* Reservation Bars Layer (Absolute) */}
