@@ -1,4 +1,3 @@
-import { useLiveSuspenseQuery } from "@tanstack/react-db";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
 	createFileRoute,
@@ -6,7 +5,7 @@ import {
 	stripSearchParams,
 } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
-import { lazy, useCallback, useMemo } from "react";
+import { lazy, useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
@@ -14,7 +13,6 @@ import { RestaurantTeamHeader } from "@/features/restaurants/restaurant-team/hea
 import { RestaurantTeamProvider } from "@/features/restaurants/restaurant-team/restaurant-team-context";
 import { RestaurantTeamTable } from "@/features/restaurants/restaurant-team/table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
-import { useClientPaginatedFilter } from "@/hooks/use-client-paginated-filter";
 import { useModal } from "@/hooks/use-modal";
 import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
 import { isForbiddenOrNotFoundError } from "@/lib/http-error";
@@ -26,13 +24,11 @@ import type {
 import {
 	addRestaurantMember,
 	createRestaurantMember,
-	getRestaurantTeamCollection,
 	removeRestaurantMember,
 	restaurantTeamQueryOptions,
 	updateRestaurantMember,
 } from "@/server/api/restaurant-team";
 import {
-	type RestaurantMemberSearch,
 	restaurantMemberSearchDefaults,
 	restaurantMemberSearchSchema,
 } from "@/server/api/restaurant-team/schema";
@@ -92,36 +88,11 @@ function RouteComponent() {
 	const { isSystemStaff, canAssignMember, canCreateMember, canManageMember } =
 		useRestaurantPermissions(restaurant);
 
-	const { data: allMembers } = useLiveSuspenseQuery(
-		(q) => q.from({ m: getRestaurantTeamCollection(publicId) }),
-		[publicId],
+	const { data: teamResponse } = useSuspenseQuery(
+		restaurantTeamQueryOptions(publicId, search),
 	);
-
-	const filterMembers = useCallback(
-		(items: RestaurantMember[], s: RestaurantMemberSearch) => {
-			let result = items;
-			if (s.q) {
-				const q = s.q.toLowerCase();
-				result = result.filter(
-					(m) =>
-						m.user_details.name.toLowerCase().includes(q) ||
-						m.user_details.email.toLowerCase().includes(q),
-				);
-			}
-			if (s.role && s.role !== "all") {
-				result = result.filter((m) => m.role === s.role);
-			}
-
-			return result;
-		},
-		[],
-	);
-
-	const { paginatedData, pageCount } = useClientPaginatedFilter(
-		allMembers as RestaurantMember[],
-		search,
-		filterMembers,
-	);
+	const allMembers = teamResponse.data ?? [];
+	const pageCount = teamResponse.meta?.totalPages ?? 1;
 
 	const teamActions = useMemo(
 		() => ({
@@ -176,7 +147,7 @@ function RouteComponent() {
 					await updateRestaurantMember(publicId, {
 						id: member.id,
 						role,
-					}).isPersisted.promise;
+					});
 					toast.success("Role updated successfully");
 					close();
 				};
@@ -207,11 +178,11 @@ function RouteComponent() {
 										confirmLabel: "Transfer Ownership",
 										onConfirm: async () => {
 											await doUpdate(values.role);
-											// Optimistically demote the old owner in the collection
+											// In standard RQ, we rely on server invalidation
 											await updateRestaurantMember(publicId, {
 												id: existingOwner.id,
 												role: "admin",
-											}).isPersisted.promise;
+											});
 										},
 									},
 								});
@@ -233,8 +204,7 @@ function RouteComponent() {
 						variant: "destructive",
 						confirmLabel: "Remove Member",
 						onConfirm: async () => {
-							await removeRestaurantMember(publicId, member.id).isPersisted
-								.promise;
+							await removeRestaurantMember(publicId, member.id);
 							toast.success("Team member removed successfully");
 						},
 					},
@@ -270,7 +240,7 @@ function RouteComponent() {
 			<div className="space-y-6">
 				<RestaurantTeamHeader />
 				<RestaurantTeamTable
-					data={paginatedData}
+					data={allMembers as RestaurantMember[]}
 					search={search}
 					pageCount={pageCount}
 				/>

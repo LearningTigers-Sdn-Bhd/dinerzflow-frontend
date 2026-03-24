@@ -1,45 +1,78 @@
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
-import type { ModalContentProps } from "@/components/modal/modal-provider";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { NumberInput } from "@/components/ui/number-input";
-import { useExtendReservationDurationMutation } from "@/server/api/table-reservations";
-import type { Reservation } from "@/server/api/table-reservations/schema";
+import { extendReservationDurationFn } from "@/server/api/table-reservations/functions";
 
-export interface ExtendDurationModalPayload {
-	restaurantId: string;
-	reservation: Reservation;
-}
+const schema = z.object({
+	additional_minutes: z
+		.number()
+		.min(1, "Minimum 1 minute")
+		.max(120, "Maximum 120 minutes"),
+});
 
 export function ExtendDurationModal({
-	payload,
+	payload: { restaurantId, reservationPublicId, onSubmit },
 	close,
-}: ModalContentProps<ExtendDurationModalPayload>) {
-	const { reservation, restaurantId } = payload;
-	const extendDuration = useExtendReservationDurationMutation(restaurantId);
-
+}: {
+	payload: {
+		restaurantId: string;
+		reservationPublicId: string;
+		onSubmit: () => Promise<void>;
+	};
+	close: () => void;
+}) {
 	const form = useForm({
 		defaultValues: {
 			additional_minutes: 15,
 		},
+		validators: {
+			onChange: ({ value }) => {
+				const result = schema.safeParse(value);
+				if (result.success) return undefined;
+				return {
+					form: undefined,
+					fields: result.error.flatten().fieldErrors,
+				};
+			},
+		},
 		onSubmit: async ({ value }) => {
 			try {
-				await extendDuration.mutateAsync({
-					id: reservation.id,
-					additional_minutes: value.additional_minutes,
+				await extendReservationDurationFn({
+					data: {
+						restaurantId,
+						id: Number.parseInt(reservationPublicId, 10),
+						additional_minutes: value.additional_minutes,
+					},
 				});
 
 				toast.success("Duration extended successfully");
+				await onSubmit();
 				close();
-			} catch (error: any) {
+			} catch (error: unknown) {
 				let message = "Failed to extend duration";
 				try {
-					const body = await error.response.json();
-					if (body.errors) {
-						message = body.errors.join(", ");
-					} else if (body.message) {
-						message = body.message;
+					if (
+						error &&
+						typeof error === "object" &&
+						"response" in error &&
+						error.response &&
+						typeof error.response === "object" &&
+						"json" in error.response &&
+						typeof (error.response as { json: unknown }).json === "function"
+					) {
+						const body = await (
+							error.response as {
+								json: () => Promise<{ errors?: string[]; message?: string }>;
+							}
+						).json();
+						if (body.errors) {
+							message = body.errors.join(", ");
+						} else if (body.message) {
+							message = body.message;
+						}
 					}
 				} catch {
 					// fallback
@@ -59,30 +92,25 @@ export function ExtendDurationModal({
 			className="space-y-4 pt-4"
 		>
 			<div className="bg-muted/30 p-4 rounded-xl border space-y-3">
-				<div className="flex items-center justify-between gap-4">
-					<div className="space-y-1">
-						<Label className="text-sm font-bold">Extend by (minutes)</Label>
-						<p className="text-xs text-muted-foreground">
-							Add extra time to the current booking.
-						</p>
-					</div>
-					<form.Field name="additional_minutes">
-						{(field) => (
+				<form.Field name="additional_minutes">
+					{(field) => (
+						<Field>
+							<FieldLabel>Additional Minutes</FieldLabel>
 							<NumberInput
-								variant="int"
-								min={15}
-								max={240}
-								step={15}
 								value={field.state.value}
-								onChange={(v) => field.handleChange(v)}
-								className="bg-background w-28 h-10 text-sm font-bold"
+								onChange={(val) => field.handleChange(val)}
+								min={1}
+								max={120}
 							/>
-						)}
-					</form.Field>
-				</div>
+							{field.state.meta.errors[0] && (
+								<FieldError>{field.state.meta.errors[0].toString()}</FieldError>
+							)}
+						</Field>
+					)}
+				</form.Field>
 			</div>
 
-			<div className="flex items-center justify-end gap-2 pt-2">
+			<div className="flex justify-end gap-3 pt-2">
 				<Button type="button" variant="outline" onClick={close}>
 					Cancel
 				</Button>
@@ -90,12 +118,8 @@ export function ExtendDurationModal({
 					selector={(state) => [state.canSubmit, state.isSubmitting]}
 				>
 					{([canSubmit, isSubmitting]) => (
-						<Button
-							type="submit"
-							className="bg-rose-600 hover:bg-rose-700 text-white min-w-[120px]"
-							disabled={!canSubmit || isSubmitting}
-						>
-							{isSubmitting ? "Extending..." : "Confirm Extension"}
+						<Button type="submit" disabled={!canSubmit || isSubmitting}>
+							{isSubmitting ? "Extending..." : "Extend Duration"}
 						</Button>
 					)}
 				</form.Subscribe>

@@ -54,8 +54,7 @@ function RouteComponent() {
 					payload: {
 						initialData: r,
 						onSubmit: async (values: RestaurantFormOutput) => {
-							await updateRestaurant({ id: r.public_id, values }).isPersisted
-								.promise;
+							await updateRestaurant({ id: r.public_id, values });
 							toast.success("Restaurant updated successfully");
 							close();
 						},
@@ -72,7 +71,7 @@ function RouteComponent() {
 						variant: "destructive",
 						confirmLabel: "Archive",
 						onConfirm: async () => {
-							await archiveRestaurant(r.public_id).isPersisted.promise;
+							await archiveRestaurant(r.public_id);
 							toast.success("Restaurant archived successfully");
 						},
 					},
@@ -103,7 +102,7 @@ function RouteComponent() {
 						variant: "destructive",
 						confirmLabel: "Delete Permanently",
 						onConfirm: async () => {
-							await forceDeleteRestaurant(r.public_id).isPersisted.promise;
+							await forceDeleteRestaurant(r.public_id);
 							toast.success("Restaurant permanently deleted");
 						},
 					},

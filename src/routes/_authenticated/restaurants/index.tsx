@@ -1,7 +1,7 @@
-import { useLiveSuspenseQuery } from "@tanstack/react-db";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
-import { lazy, useCallback, useMemo } from "react";
+import { lazy, useMemo } from "react";
 import { toast } from "sonner";
 import { Main } from "@/components/layout/main";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
@@ -9,7 +9,6 @@ import { RestaurantsHeader } from "@/features/restaurants/entry/header";
 import { RestaurantsActionsProvider } from "@/features/restaurants/entry/restaurants-actions-context";
 import { RestaurantsTable } from "@/features/restaurants/entry/table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
-import { useClientPaginatedFilter } from "@/hooks/use-client-paginated-filter";
 import { useModal } from "@/hooks/use-modal";
 import { useUserPermissions } from "@/hooks/use-user-permissions";
 import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
@@ -24,13 +23,11 @@ import {
 	bulkRestoreRestaurants,
 	createRestaurant,
 	forceDeleteRestaurant,
-	restaurantsCollection,
 	restaurantsQueryOptions,
 	restoreRestaurant,
 	updateRestaurant,
 } from "@/server/api/restaurants";
 import {
-	type RestaurantSearch,
 	restaurantSearchDefaults,
 	restaurantSearchSchema,
 } from "@/server/api/restaurants/schema";
@@ -59,10 +56,11 @@ function RestaurantsPageComponent() {
 	const { open, close } = useModal();
 	const { isSystemStaff } = useUserPermissions();
 
-	const { data: allRestaurants } = useLiveSuspenseQuery(
-		(q) => q.from({ r: restaurantsCollection }),
-		[],
+	const { data: restaurantsResponse } = useSuspenseQuery(
+		restaurantsQueryOptions(search),
 	);
+	const restaurants = restaurantsResponse.data ?? [];
+	const pageCount = restaurantsResponse.meta?.totalPages ?? 1;
 
 	const restaurantActions = useMemo(
 		() => ({
@@ -75,7 +73,7 @@ function RestaurantsPageComponent() {
 					Content: RestaurantFormModal,
 					payload: {
 						onSubmit: async (values: RestaurantFormOutput) => {
-							await createRestaurant(values).isPersisted.promise;
+							await createRestaurant(values);
 							toast.success("Restaurant created successfully");
 							close();
 						},
@@ -92,8 +90,7 @@ function RestaurantsPageComponent() {
 					payload: {
 						initialData: restaurant,
 						onSubmit: async (values: RestaurantFormOutput) => {
-							await updateRestaurant({ id: restaurant.public_id, values })
-								.isPersisted.promise;
+							await updateRestaurant({ id: restaurant.public_id, values });
 							toast.success("Restaurant updated successfully");
 							close();
 						},
@@ -110,7 +107,7 @@ function RestaurantsPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Archive",
 						onConfirm: async () => {
-							await archiveRestaurant(restaurant.public_id).isPersisted.promise;
+							await archiveRestaurant(restaurant.public_id);
 							toast.success("Restaurant archived successfully");
 						},
 					},
@@ -141,8 +138,7 @@ function RestaurantsPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Delete Permanently",
 						onConfirm: async () => {
-							await forceDeleteRestaurant(restaurant.public_id).isPersisted
-								.promise;
+							await forceDeleteRestaurant(restaurant.public_id);
 							toast.success("Restaurant permanently deleted");
 						},
 					},
@@ -214,38 +210,6 @@ function RestaurantsPageComponent() {
 	);
 	useBreadcrumbs(breadcrumbs);
 
-	const filterRestaurants = useCallback(
-		(items: Restaurant[], s: RestaurantSearch) => {
-			let result = items;
-			if (s.status === "active") {
-				result = result.filter((r) => r.deleted_at === null);
-			} else if (s.status === "archived") {
-				result = result.filter((r) => r.deleted_at !== null);
-			}
-			if (s.q) {
-				const q = s.q.toLowerCase();
-				result = result.filter(
-					(r) =>
-						r.name.toLowerCase().includes(q) ||
-						r.slug.toLowerCase().includes(q),
-				);
-			}
-			if (s.active_status !== "all") {
-				const isActive = s.active_status === "active";
-				result = result.filter((r) => r.active_status === isActive);
-			}
-
-			return result;
-		},
-		[],
-	);
-
-	const { paginatedData, pageCount } = useClientPaginatedFilter(
-		allRestaurants as Restaurant[],
-		search,
-		filterRestaurants,
-	);
-
 	return (
 		<Main className="flex flex-col gap-6">
 			<RestaurantsActionsProvider
@@ -256,7 +220,7 @@ function RestaurantsPageComponent() {
 			>
 				<RestaurantsHeader />
 				<RestaurantsTable
-					data={paginatedData}
+					data={restaurants as Restaurant[]}
 					search={search}
 					pageCount={pageCount}
 				/>

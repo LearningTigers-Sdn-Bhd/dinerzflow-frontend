@@ -1,4 +1,3 @@
-import { useLiveSuspenseQuery } from "@tanstack/react-db";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
 	createFileRoute,
@@ -6,7 +5,7 @@ import {
 	stripSearchParams,
 } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
-import { lazy, useCallback, useMemo } from "react";
+import { lazy, useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { CustomersActionsProvider } from "@/features/restaurants/customers/customers-actions-context";
@@ -15,7 +14,6 @@ import { CustomersTable } from "@/features/restaurants/customers/customers-table
 import { VouchersModal } from "@/features/restaurants/customers/modal/vouchers-modal";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
-import { useClientPaginatedFilter } from "@/hooks/use-client-paginated-filter";
 import { useModal } from "@/hooks/use-modal";
 import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
 import { isForbiddenOrNotFoundError } from "@/lib/http-error";
@@ -29,12 +27,10 @@ import {
 	createCustomer,
 	customersListQueryOptions,
 	forceDeleteCustomer,
-	getCustomersCollection,
 	restoreCustomer,
 	updateCustomer,
 } from "@/server/api/customers";
 import {
-	type CustomerSearch,
 	customerSearchDefaults,
 	customerSearchSchema,
 } from "@/server/api/customers/schema";
@@ -126,40 +122,11 @@ function CustomersPageComponent() {
 		});
 	}
 
-	const { data: allCustomers } = useLiveSuspenseQuery(
-		(q) => q.from({ c: getCustomersCollection(publicId) }),
-		[publicId],
+	const { data: customersResponse } = useSuspenseQuery(
+		customersListQueryOptions(publicId, search),
 	);
-
-	const filterCustomers = useCallback(
-		(items: Customer[], s: CustomerSearch) => {
-			let result = items;
-			if (s.status === "active") {
-				result = result.filter((c) => c.deleted_at === null);
-			} else if (s.status === "archived") {
-				result = result.filter((c) => c.deleted_at !== null);
-			}
-			if (s.q) {
-				const q = s.q.toLowerCase();
-				result = result.filter(
-					(c) =>
-						c.email?.toLowerCase().includes(q) ||
-						c.phone?.toLowerCase().includes(q),
-				);
-			}
-			if (s.gender && s.gender !== "all") {
-				result = result.filter((c) => c.gender === s.gender);
-			}
-			return result;
-		},
-		[],
-	);
-
-	const { paginatedData, pageCount } = useClientPaginatedFilter(
-		allCustomers as Customer[],
-		search,
-		filterCustomers,
-	);
+	const customers = customersResponse.data ?? [];
+	const pageCount = customersResponse.meta?.totalPages ?? 1;
 
 	const customerActions = useMemo(
 		() => ({
@@ -172,7 +139,7 @@ function CustomersPageComponent() {
 					Content: CustomerFormModal,
 					payload: {
 						onSubmit: async (values: CustomerFormOutput) => {
-							await createCustomer(publicId, values).isPersisted.promise;
+							await createCustomer(publicId, values);
 							toast.success("Customer created successfully");
 							close();
 						},
@@ -192,7 +159,7 @@ function CustomersPageComponent() {
 							await updateCustomer(publicId, {
 								id: customer.public_id,
 								values,
-							}).isPersisted.promise;
+							});
 							toast.success("Customer updated successfully");
 							close();
 						},
@@ -210,8 +177,7 @@ function CustomersPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Archive",
 						onConfirm: async () => {
-							await archiveCustomer(publicId, customer.public_id).isPersisted
-								.promise;
+							await archiveCustomer(publicId, customer.public_id);
 							toast.success("Customer archived successfully");
 						},
 					},
@@ -244,8 +210,7 @@ function CustomersPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Delete Permanently",
 						onConfirm: async () => {
-							await forceDeleteCustomer(publicId, customer.public_id)
-								.isPersisted.promise;
+							await forceDeleteCustomer(publicId, customer.public_id);
 							toast.success("Customer permanently deleted");
 						},
 					},
@@ -346,7 +311,7 @@ function CustomersPageComponent() {
 			<div className="space-y-6">
 				<CustomersHeader />
 				<CustomersTable
-					data={paginatedData}
+					data={customers as Customer[]}
 					search={search}
 					pageCount={pageCount}
 				/>

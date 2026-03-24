@@ -371,7 +371,10 @@ export function ReservationsProvider({
 				Content: ExtendDurationModal,
 				payload: {
 					restaurantId: publicId,
-					reservation,
+					reservationPublicId: String(reservation.id),
+					onSubmit: async () => {
+						// Logic to refetch or update after extension if needed
+					},
 				},
 			});
 		},

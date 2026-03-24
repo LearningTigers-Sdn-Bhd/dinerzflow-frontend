@@ -1,4 +1,3 @@
-import { useLiveSuspenseQuery } from "@tanstack/react-db";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
 	createFileRoute,
@@ -7,7 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
 import { QrCode } from "lucide-react";
-import { lazy, useCallback, useMemo } from "react";
+import { lazy, useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { Button } from "@/components/ui/button";
@@ -18,7 +17,6 @@ import { VouchersHeader } from "@/features/restaurants/vouchers/vouchers-header"
 import { VoucherPreviewModal } from "@/features/restaurants/vouchers/vouchers-preview-modal";
 import { VouchersTable } from "@/features/restaurants/vouchers/vouchers-table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
-import { useClientPaginatedFilter } from "@/hooks/use-client-paginated-filter";
 import { useModal } from "@/hooks/use-modal";
 import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
 import { isForbiddenOrNotFoundError } from "@/lib/http-error";
@@ -35,13 +33,11 @@ import {
 	distributeAllVouchersToAllFn,
 	distributeVoucherToAllFn,
 	forceDeleteVoucher,
-	getVouchersCollection,
 	restoreVoucher,
 	updateVoucher,
 	vouchersListQueryOptions,
 } from "@/server/api/vouchers";
 import {
-	type VoucherSearch,
 	voucherSearchDefaults,
 	voucherSearchSchema,
 } from "@/server/api/vouchers/schema";
@@ -132,38 +128,11 @@ function VouchersPageComponent() {
 		});
 	}
 
-	const { data: allVouchers } = useLiveSuspenseQuery(
-		(q) => q.from({ v: getVouchersCollection(publicId) }),
-		[publicId],
+	const { data: vouchersResponse } = useSuspenseQuery(
+		vouchersListQueryOptions(publicId, search),
 	);
-
-	const filterVouchers = useCallback((items: Voucher[], s: VoucherSearch) => {
-		let result = items;
-		if (s.status === "active") {
-			result = result.filter((v) => v.deleted_at === null);
-		} else if (s.status === "archived") {
-			result = result.filter((v) => v.deleted_at !== null);
-		}
-		if (s.q) {
-			const q = s.q.toLowerCase();
-			result = result.filter(
-				(v) =>
-					v.name.toLowerCase().includes(q) || v.code.toLowerCase().includes(q),
-			);
-		}
-		if (s.active_status !== "all") {
-			const isActive = s.active_status === "active";
-			result = result.filter((v) => v.active_status === isActive);
-		}
-
-		return result;
-	}, []);
-
-	const { paginatedData, pageCount } = useClientPaginatedFilter(
-		allVouchers as Voucher[],
-		search,
-		filterVouchers,
-	);
+	const vouchers = vouchersResponse.data ?? [];
+	const pageCount = vouchersResponse.meta?.totalPages ?? 1;
 
 	const voucherActions = useMemo(
 		() => ({
@@ -174,7 +143,7 @@ function VouchersPageComponent() {
 					Content: VoucherFormModal,
 					payload: {
 						onSubmit: async (values: VoucherFormOutput) => {
-							await createVoucher(publicId, values).isPersisted.promise;
+							await createVoucher(publicId, values);
 							toast.success("Voucher created successfully");
 							close();
 						},
@@ -189,8 +158,7 @@ function VouchersPageComponent() {
 					payload: {
 						initialData: voucher,
 						onSubmit: async (values: VoucherFormOutput) => {
-							await updateVoucher(publicId, { id: voucher.public_id, values })
-								.isPersisted.promise;
+							await updateVoucher(publicId, { id: voucher.public_id, values });
 							toast.success("Voucher updated successfully");
 							close();
 						},
@@ -207,8 +175,7 @@ function VouchersPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Archive",
 						onConfirm: async () => {
-							await archiveVoucher(publicId, voucher.public_id).isPersisted
-								.promise;
+							await archiveVoucher(publicId, voucher.public_id);
 							toast.success("Voucher archived successfully");
 						},
 					},
@@ -239,8 +206,7 @@ function VouchersPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Delete Permanently",
 						onConfirm: async () => {
-							await forceDeleteVoucher(publicId, voucher.public_id).isPersisted
-								.promise;
+							await forceDeleteVoucher(publicId, voucher.public_id);
 							toast.success("Voucher permanently deleted");
 						},
 					},
@@ -411,7 +377,7 @@ function VouchersPageComponent() {
 			<div className="space-y-6">
 				<VouchersHeader />
 				<VouchersTable
-					data={paginatedData}
+					data={vouchers as Voucher[]}
 					search={search}
 					pageCount={pageCount}
 				/>
