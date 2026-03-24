@@ -152,4 +152,4 @@ export function removeRestaurantMember(publicId: string, id: number) {
 	return getRestaurantTeamCollection(publicId).delete(id);
 }
 
-export type { RestaurantMember, RestaurantMemberSearch, PaginationMeta };
+export type { PaginationMeta, RestaurantMember, RestaurantMemberSearch };

@@ -27,4 +27,4 @@ export const useCanvasControlStore = create<CanvasControlState>((set) => ({
 	resetViewport: () => set({ scale: 1, offsetX: 0, offsetY: 0 }),
 }));
 
-export { MIN_SCALE, MAX_SCALE };
+export { MAX_SCALE, MIN_SCALE };

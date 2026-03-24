@@ -28,4 +28,4 @@ export const useReservationsCanvasStore = create<ReservationsCanvasState>(
 	}),
 );
 
-export { MIN_SCALE, MAX_SCALE };
+export { MAX_SCALE, MIN_SCALE };

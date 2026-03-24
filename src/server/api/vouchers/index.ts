@@ -232,10 +232,10 @@ export async function bulkForceDeleteVouchers(
 	});
 }
 
+export type { PaginationMeta, Voucher, VoucherFormOutput, VoucherSearch };
 export {
-	verifyVoucherFn,
-	redeemVoucherFn,
-	distributeVoucherToAllFn,
 	distributeAllVouchersToAllFn,
+	distributeVoucherToAllFn,
+	redeemVoucherFn,
+	verifyVoucherFn,
 };
-export type { Voucher, VoucherFormOutput, VoucherSearch, PaginationMeta };

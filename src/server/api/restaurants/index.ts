@@ -254,8 +254,8 @@ export function useUpdateReservationConfigMutation(restaurantPublicId: string) {
 }
 
 export type {
+	PaginationMeta,
 	Restaurant,
 	RestaurantFormOutput,
 	RestaurantSearch,
-	PaginationMeta,
 };
