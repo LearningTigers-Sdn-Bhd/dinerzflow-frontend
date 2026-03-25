@@ -2,6 +2,8 @@ import {
 	Archive,
 	Edit,
 	Eye,
+	Globe,
+	Lock,
 	MoreHorizontal,
 	RotateCcw,
 	Send,
@@ -26,6 +28,7 @@ export type VoucherActionHandlers = {
 	onForceDelete: (voucher: Voucher) => void;
 	onPreview: (voucher: Voucher) => void;
 	onDistributeToAll: (voucher: Voucher) => void;
+	onTogglePublic: (voucher: Voucher) => void;
 };
 
 export function VoucherActionMenu({
@@ -70,6 +73,21 @@ export function VoucherActionMenu({
 								Send Voucher
 							</DropdownMenuItem>
 						)}
+					{permissions.canEditVouchers && (
+						<DropdownMenuItem onClick={() => actions.onTogglePublic(voucher)}>
+							{voucher.is_public ? (
+								<>
+									<Lock className="mr-2 h-4 w-4" />
+									Hide from Public
+								</>
+							) : (
+								<>
+									<Globe className="mr-2 h-4 w-4" />
+									Show to Public
+								</>
+							)}
+						</DropdownMenuItem>
+					)}
 					{permissions.canEditVouchers && (
 						<DropdownMenuItem onClick={() => actions.onEdit(voucher)}>
 							<Edit className="mr-2 h-4 w-4" />
