@@ -11,8 +11,14 @@ type UseVouchersTableConfigParams = {
 	openBulkArchiveConfirm: BulkConfirmHandler;
 	openBulkRestoreConfirm: BulkConfirmHandler;
 	openBulkForceDeleteConfirm: BulkConfirmHandler;
+	openBulkTogglePublicConfirm: (
+		ids: string[],
+		isPublic: boolean,
+		onSuccess?: () => void,
+	) => void;
 	canCreateVouchers: boolean;
 	canArchiveVouchers: boolean;
+	canEditVouchers: boolean;
 	canForceDeleteVouchers: boolean;
 	// biome-ignore lint/suspicious/noExplicitAny: Table generic is contravariant; any is required for assignability
 	isFiltered: (table: Table<any>) => boolean;
@@ -23,8 +29,10 @@ export function useVouchersTableConfig({
 	openBulkArchiveConfirm,
 	openBulkRestoreConfirm,
 	openBulkForceDeleteConfirm,
+	openBulkTogglePublicConfirm,
 	canCreateVouchers,
 	canArchiveVouchers,
+	canEditVouchers,
 	canForceDeleteVouchers,
 	isFiltered,
 }: UseVouchersTableConfigParams) {
@@ -42,6 +50,46 @@ export function useVouchersTableConfig({
 					: undefined,
 			},
 			bulkActions: [
+				{
+					id: "set-public",
+					label: "Show to Public",
+					variant: "outline",
+					when: ({ selectedRows }) =>
+						canEditVouchers &&
+						selectedRows.some((row) => !row.original.is_public),
+					onClick: ({ table, selectedRows }) => {
+						const ids = selectedRows
+							.map((row) => row.original)
+							.filter((v) => !v.is_public)
+							.map((v) => v.public_id);
+
+						if (ids.length > 0) {
+							openBulkTogglePublicConfirm(ids, true, () => {
+								table.resetRowSelection();
+							});
+						}
+					},
+				},
+				{
+					id: "set-private",
+					label: "Hide from Public",
+					variant: "outline",
+					when: ({ selectedRows }) =>
+						canEditVouchers &&
+						selectedRows.some((row) => row.original.is_public),
+					onClick: ({ table, selectedRows }) => {
+						const ids = selectedRows
+							.map((row) => row.original)
+							.filter((v) => v.is_public)
+							.map((v) => v.public_id);
+
+						if (ids.length > 0) {
+							openBulkTogglePublicConfirm(ids, false, () => {
+								table.resetRowSelection();
+							});
+						}
+					},
+				},
 				{
 					id: "archive",
 					label: "Archive Selected",
@@ -114,9 +162,11 @@ export function useVouchersTableConfig({
 			openBulkArchiveConfirm,
 			openBulkForceDeleteConfirm,
 			openBulkRestoreConfirm,
+			openBulkTogglePublicConfirm,
 			openCreateModal,
 			canCreateVouchers,
 			canArchiveVouchers,
+			canEditVouchers,
 			canForceDeleteVouchers,
 			isFiltered,
 		],

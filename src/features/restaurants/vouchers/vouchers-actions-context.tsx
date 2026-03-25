@@ -15,6 +15,7 @@ export type VouchersActionsContextValue = {
 	openArchiveConfirm: (voucher: Voucher) => void;
 	openRestoreConfirm: (voucher: Voucher) => void;
 	openForceDeleteConfirm: (voucher: Voucher) => void;
+	openTogglePublicConfirm: (voucher: Voucher) => void;
 	openPreviewModal: (voucher: Voucher) => void;
 	openDistributeToAllConfirm: (voucher: Voucher) => void;
 	openDistributeAllToAllConfirm: () => void;
@@ -22,6 +23,11 @@ export type VouchersActionsContextValue = {
 	openBulkArchiveConfirm: (ids: string[], onSuccess?: () => void) => void;
 	openBulkRestoreConfirm: (ids: string[], onSuccess?: () => void) => void;
 	openBulkForceDeleteConfirm: (ids: string[], onSuccess?: () => void) => void;
+	openBulkTogglePublicConfirm: (
+		ids: string[],
+		isPublic: boolean,
+		onSuccess?: () => void,
+	) => void;
 	permissions: VouchersPermissions;
 };
 
