@@ -59,6 +59,7 @@ export function VoucherForm({
 			is_limited: payload.initialData?.is_limited ?? false,
 			count_limit: payload.initialData?.count_limit ?? undefined,
 			max_redemption: payload.initialData?.max_redemption ?? 1,
+			is_public: payload.initialData?.is_public ?? false,
 			image: payload.initialData?.image_url ?? "",
 		} as VoucherFormValues & { image: string | File | null },
 		onSubmit: async ({ value }) => {
@@ -312,6 +313,20 @@ export function VoucherForm({
 					)}
 				</form.Subscribe>
 			</div>
+
+			{/* Public Status */}
+			<form.Field name="is_public">
+				{(field) => (
+					<div className="flex items-center gap-2 pt-2 border-t mt-4 pt-4">
+						<Switch
+							id={field.name}
+							checked={field.state.value}
+							onCheckedChange={field.handleChange}
+						/>
+						<Label htmlFor={field.name}>Show to Public</Label>
+					</div>
+				)}
+			</form.Field>
 
 			{/* Active Status */}
 			<form.Field name="active_status">

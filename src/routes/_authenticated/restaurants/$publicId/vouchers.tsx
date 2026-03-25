@@ -29,6 +29,7 @@ import {
 	bulkArchiveVouchers,
 	bulkForceDeleteVouchers,
 	bulkRestoreVouchers,
+	bulkTogglePublicVouchers,
 	createVoucher,
 	distributeAllVouchersToAllFn,
 	distributeVoucherToAllFn,
@@ -212,6 +213,30 @@ function VouchersPageComponent() {
 					},
 				});
 			},
+			openTogglePublicConfirm: (voucher: Voucher) => {
+				const isPublic = !voucher.is_public;
+				open({
+					title: isPublic ? "Show Voucher to Public?" : "Hide Voucher from Public?",
+					description: isPublic
+						? `Are you sure you want to show "${voucher.name}" to the public? It will be visible to all customers.`
+						: `Are you sure you want to hide "${voucher.name}" from the public?`,
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						confirmLabel: isPublic ? "Show to Public" : "Hide from Public",
+						onConfirm: async () => {
+							await bulkTogglePublicVouchers(
+								publicId,
+								[voucher.public_id],
+								isPublic,
+							);
+							toast.success(
+								`Voucher is now ${isPublic ? "shown to" : "hidden from"} public`,
+							);
+						},
+					},
+				});
+			},
 			openPreviewModal: (voucher: Voucher) => {
 				open({
 					title: "Voucher Ticket Preview",
@@ -340,6 +365,29 @@ function VouchersPageComponent() {
 						onConfirm: async () => {
 							await bulkForceDeleteVouchers(publicId, ids);
 							toast.success("Selected vouchers permanently deleted");
+							onSuccess?.();
+							close();
+						},
+					},
+				});
+			},
+			openBulkTogglePublicConfirm: (
+				ids: string[],
+				isPublic: boolean,
+				onSuccess?: () => void,
+			) => {
+				open({
+					title: isPublic ? "Show Selected to Public?" : "Hide Selected from Public?",
+					description: `Are you sure you want to ${isPublic ? "show" : "hide"} ${ids.length} selected voucher${ids.length > 1 ? "s" : ""} ${isPublic ? "to" : "from"} the public?`,
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						confirmLabel: isPublic ? "Show to Public" : "Hide from Public",
+						onConfirm: async () => {
+							await bulkTogglePublicVouchers(publicId, ids, isPublic);
+							toast.success(
+								`Selected vouchers are now ${isPublic ? "shown to" : "hidden from"} public`,
+							);
 							onSuccess?.();
 							close();
 						},

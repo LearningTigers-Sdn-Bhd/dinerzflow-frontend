@@ -182,6 +182,22 @@ export const bulkForceDeleteVouchersFn = createServerFn({ method: "POST" })
 			.json();
 	});
 
+export const bulkTogglePublicVouchersFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(data: { restaurantId: string; ids: string[]; isPublic: boolean }) => data,
+	)
+	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
+		return ky
+			.post(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/bulk_toggle_public`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: { ids: data.ids, is_public: data.isPublic },
+				},
+			)
+			.json();
+	});
+
 type VerifyVoucherResponse = {
 	success: boolean;
 	message?: string;

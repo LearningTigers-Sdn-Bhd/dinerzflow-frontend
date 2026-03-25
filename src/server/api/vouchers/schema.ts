@@ -23,6 +23,7 @@ export const voucherSchema = z.object({
 	is_limited: z.boolean(),
 	count_limit: z.number().nullable(),
 	max_redemption: z.number(),
+	is_public: z.boolean(),
 	deleted_at: z.string().nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
@@ -51,6 +52,7 @@ export const voucherFormSchema = z
 			.number()
 			.min(1, "Redemption must be at least 1")
 			.default(1),
+		is_public: z.boolean().default(false),
 		image_token: z.string().optional().nullable(),
 	})
 	.transform((data) => ({
