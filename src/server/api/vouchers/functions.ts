@@ -170,7 +170,7 @@ export const bulkRestoreVouchersFn = createServerFn({ method: "POST" })
 
 export const bulkForceDeleteVouchersFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; ids: string[] }) => data)
-	handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
+	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
 		return ky
 			.delete(
 				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/bulk_force_delete`,
@@ -182,7 +182,7 @@ export const bulkForceDeleteVouchersFn = createServerFn({ method: "POST" })
 			.json();
 	});
 
-	export const bulkTogglePublicVouchersFn = createServerFn({ method: "POST" })
+export const bulkTogglePublicVouchersFn = createServerFn({ method: "POST" })
 	.inputValidator(
 		(data: { restaurantId: string; ids: string[]; is_public: boolean }) => data,
 	)
@@ -198,7 +198,7 @@ export const bulkForceDeleteVouchersFn = createServerFn({ method: "POST" })
 			.json();
 	});
 
-	type VerifyVoucherResponse = {
+type VerifyVoucherResponse = {
 	success: boolean;
 	message?: string;
 	data: {

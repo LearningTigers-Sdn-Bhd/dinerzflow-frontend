@@ -119,7 +119,8 @@ export function useVouchersTableConfig({
 					label: "Make Public",
 					variant: "outline",
 					when: ({ selectedRows }) =>
-						canArchiveVouchers && selectedRows.some((row) => !row.original.is_public),
+						canArchiveVouchers &&
+						selectedRows.some((row) => !row.original.is_public),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
@@ -138,7 +139,8 @@ export function useVouchersTableConfig({
 					label: "Make Private",
 					variant: "outline",
 					when: ({ selectedRows }) =>
-						canArchiveVouchers && selectedRows.some((row) => row.original.is_public),
+						canArchiveVouchers &&
+						selectedRows.some((row) => row.original.is_public),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
