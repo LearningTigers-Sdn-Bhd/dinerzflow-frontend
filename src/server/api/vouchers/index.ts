@@ -6,6 +6,7 @@ import {
 	bulkArchiveVouchersFn,
 	bulkForceDeleteVouchersFn,
 	bulkRestoreVouchersFn,
+	bulkTogglePublicVouchersFn,
 	createVoucherFn,
 	distributeAllVouchersToAllFn,
 	distributeVoucherToAllFn,
@@ -144,6 +145,26 @@ export async function bulkForceDeleteVouchers(
 	if (ids.length === 0) return;
 	const result = await bulkForceDeleteVouchersFn({
 		data: { restaurantId, ids },
+	});
+	queryClient.invalidateQueries({
+		queryKey: vouchersKeys.lists(restaurantId),
+	});
+	for (const id of ids) {
+		queryClient.invalidateQueries({
+			queryKey: vouchersKeys.detail(restaurantId, id),
+		});
+	}
+	return result;
+}
+
+export async function bulkTogglePublicVouchers(
+	restaurantId: string,
+	ids: string[],
+	isPublic: boolean,
+) {
+	if (ids.length === 0) return;
+	const result = await bulkTogglePublicVouchersFn({
+		data: { restaurantId, ids, isPublic },
 	});
 	queryClient.invalidateQueries({
 		queryKey: vouchersKeys.lists(restaurantId),

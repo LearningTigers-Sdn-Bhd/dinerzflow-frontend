@@ -4,6 +4,7 @@ import { Eye } from "lucide-react";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import type { Voucher } from "@/server/api/vouchers/schema";
 import { type VoucherActionHandlers, VoucherActionMenu } from "./action-menu";
 
@@ -71,6 +72,23 @@ export const getVoucherColumns = (
 				if (type === "fixed") return <span className="text-sm">RM{value}</span>;
 				return (
 					<span className="text-muted-foreground italic text-xs">N/A</span>
+				);
+			},
+		},
+		{
+			accessorKey: "is_public",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="For Public" />
+			),
+			cell: ({ row }) => {
+				return (
+					<div className="flex justify-center pr-6">
+						<Checkbox
+							checked={row.original.is_public}
+							onCheckedChange={() => actions.onTogglePublic(row.original)}
+							disabled={!permissions.canEditVouchers}
+						/>
+					</div>
 				);
 			},
 		},
