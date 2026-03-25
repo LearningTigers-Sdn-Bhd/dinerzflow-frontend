@@ -22,6 +22,11 @@ export type VouchersActionsContextValue = {
 	openBulkArchiveConfirm: (ids: string[], onSuccess?: () => void) => void;
 	openBulkRestoreConfirm: (ids: string[], onSuccess?: () => void) => void;
 	openBulkForceDeleteConfirm: (ids: string[], onSuccess?: () => void) => void;
+	openBulkTogglePublicConfirm: (
+		ids: string[],
+		isPublic: boolean,
+		onSuccess?: () => void,
+	) => void;
 	permissions: VouchersPermissions;
 };
 

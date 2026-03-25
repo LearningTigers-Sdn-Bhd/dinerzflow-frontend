@@ -91,6 +91,21 @@ export const getVoucherColumns = (
 				);
 			},
 		});
+
+		columns.push({
+			accessorKey: "is_public",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Public" />
+			),
+			cell: ({ row }) => {
+				const isPublic = row.original.is_public;
+				return (
+					<Badge variant={isPublic ? "default" : "secondary"}>
+						{isPublic ? "Public" : "Private"}
+					</Badge>
+				);
+			},
+		});
 	}
 
 	columns.push(

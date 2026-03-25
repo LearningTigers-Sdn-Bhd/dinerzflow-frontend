@@ -11,6 +11,11 @@ type UseVouchersTableConfigParams = {
 	openBulkArchiveConfirm: BulkConfirmHandler;
 	openBulkRestoreConfirm: BulkConfirmHandler;
 	openBulkForceDeleteConfirm: BulkConfirmHandler;
+	openBulkTogglePublicConfirm: (
+		ids: string[],
+		isPublic: boolean,
+		onSuccess?: () => void,
+	) => void;
 	canCreateVouchers: boolean;
 	canArchiveVouchers: boolean;
 	canForceDeleteVouchers: boolean;
@@ -23,6 +28,7 @@ export function useVouchersTableConfig({
 	openBulkArchiveConfirm,
 	openBulkRestoreConfirm,
 	openBulkForceDeleteConfirm,
+	openBulkTogglePublicConfirm,
 	canCreateVouchers,
 	canArchiveVouchers,
 	canForceDeleteVouchers,
@@ -108,12 +114,51 @@ export function useVouchersTableConfig({
 						}
 					},
 				},
+				{
+					id: "make-public",
+					label: "Make Public",
+					variant: "outline",
+					when: ({ selectedRows }) =>
+						canArchiveVouchers && selectedRows.some((row) => !row.original.is_public),
+					onClick: ({ table, selectedRows }) => {
+						const ids = selectedRows
+							.map((row) => row.original)
+							.filter((v) => !v.is_public)
+							.map((v) => v.public_id);
+
+						if (ids.length > 0) {
+							openBulkTogglePublicConfirm(ids, true, () => {
+								table.resetRowSelection();
+							});
+						}
+					},
+				},
+				{
+					id: "make-private",
+					label: "Make Private",
+					variant: "outline",
+					when: ({ selectedRows }) =>
+						canArchiveVouchers && selectedRows.some((row) => row.original.is_public),
+					onClick: ({ table, selectedRows }) => {
+						const ids = selectedRows
+							.map((row) => row.original)
+							.filter((v) => v.is_public)
+							.map((v) => v.public_id);
+
+						if (ids.length > 0) {
+							openBulkTogglePublicConfirm(ids, false, () => {
+								table.resetRowSelection();
+							});
+						}
+					},
+				},
 			],
 		}),
 		[
 			openBulkArchiveConfirm,
 			openBulkForceDeleteConfirm,
 			openBulkRestoreConfirm,
+			openBulkTogglePublicConfirm,
 			openCreateModal,
 			canCreateVouchers,
 			canArchiveVouchers,

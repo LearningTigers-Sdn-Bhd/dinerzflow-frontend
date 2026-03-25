@@ -36,6 +36,7 @@ export function VouchersTable({
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,
+		openBulkTogglePublicConfirm,
 		permissions,
 	} = useVouchersActions();
 	const actions = useMemo<VoucherActionHandlers>(
@@ -68,6 +69,7 @@ export function VouchersTable({
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,
+		openBulkTogglePublicConfirm,
 		canCreateVouchers: permissions.canCreateVouchers,
 		canArchiveVouchers: permissions.canArchiveVouchers,
 		canForceDeleteVouchers: permissions.canForceDeleteVouchers,

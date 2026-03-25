@@ -29,6 +29,7 @@ import {
 	bulkArchiveVouchers,
 	bulkForceDeleteVouchers,
 	bulkRestoreVouchers,
+	bulkTogglePublicVouchers,
 	createVoucher,
 	distributeAllVouchersToAllFn,
 	distributeVoucherToAllFn,
@@ -340,6 +341,27 @@ function VouchersPageComponent() {
 						onConfirm: async () => {
 							await bulkForceDeleteVouchers(publicId, ids);
 							toast.success("Selected vouchers permanently deleted");
+							onSuccess?.();
+							close();
+						},
+					},
+				});
+			},
+			openBulkTogglePublicConfirm: (
+				ids: string[],
+				is_public: boolean,
+				onSuccess?: () => void,
+			) => {
+				open({
+					title: is_public ? "Make Public?" : "Make Private?",
+					description: `Change visibility of ${ids.length} selected voucher${ids.length > 1 ? "s" : ""} to ${is_public ? "public" : "private"}?`,
+					size: "sm",
+					Content: ConfirmModal,
+					payload: {
+						confirmLabel: "Change Visibility",
+						onConfirm: async () => {
+							await bulkTogglePublicVouchers(publicId, ids, is_public);
+							toast.success("Vouchers visibility updated successfully");
 							onSuccess?.();
 							close();
 						},
