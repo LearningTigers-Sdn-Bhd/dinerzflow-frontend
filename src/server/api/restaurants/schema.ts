@@ -51,6 +51,34 @@ export const restaurantSchema = z.object({
 			}),
 		)
 		.optional(),
+	overview: z
+		.object({
+			metrics: z.object({
+				bookings: z.number().nullable(),
+				active_vouchers: z.number(),
+				new_customers: z.number(),
+			}),
+			recent_activity: z.array(
+				z.discriminatedUnion("type", [
+					z.object({
+						type: z.literal("customer_log"),
+						customer_name: z.string(),
+						action_name: z.string(),
+						action_description: z.string().nullable(),
+						timestamp: z.string(),
+					}),
+					z.object({
+						type: z.literal("voucher_redemption"),
+						customer_name: z.string(),
+						voucher_name: z.string(),
+						voucher_code: z.string(),
+						action: z.literal("redeemed"),
+						timestamp: z.string(),
+					}),
+				]),
+			),
+		})
+		.optional(),
 });
 
 export type Restaurant = z.infer<typeof restaurantSchema>;
