@@ -1,6 +1,6 @@
 import { format, parseISO } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -48,6 +48,11 @@ export function RedemptionTrendsChart({
 	onDateChange,
 }: RedemptionTrendsChartProps) {
 	const [calendarOpen, setCalendarOpen] = useState(false);
+	const [isMounted, setIsMounted] = useState(false);
+
+	useEffect(() => {
+		setIsMounted(true);
+	}, []);
 
 	const chartConfig = {
 		count: {
@@ -141,12 +146,15 @@ export function RedemptionTrendsChart({
 			</CardHeader>
 
 			<CardContent>
-				{trends.length === 0 ? (
+				{!isMounted || trends.length === 0 ? (
 					<div className="flex items-center justify-center h-[300px] text-sm text-muted-foreground border border-dashed rounded-md">
-						No trend data available.
+						{!isMounted ? "Loading chart..." : "No trend data available."}
 					</div>
 				) : (
-					<ChartContainer config={chartConfig} className="h-[300px] w-full">
+					<ChartContainer
+						config={chartConfig}
+						className="h-[300px] w-full aspect-auto"
+					>
 						<BarChart
 							accessibilityLayer
 							data={chartData}
