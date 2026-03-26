@@ -66,8 +66,8 @@ function RootComponent() {
 
 	return (
 		<RootProvider queryClient={queryClient}>
-			<Suspense>
-				<AuthProvider>
+			<AuthProvider>
+				<Suspense>
 					<ThemeProvider defaultTheme="system" storageKey="dinerzflow-theme">
 						<ModalProvider>
 							<TooltipProvider>
@@ -77,8 +77,8 @@ function RootComponent() {
 							</TooltipProvider>
 						</ModalProvider>
 					</ThemeProvider>
-				</AuthProvider>
-			</Suspense>
+				</Suspense>
+			</AuthProvider>
 			<TanStackDevtools
 				config={{
 					position: "bottom-right",

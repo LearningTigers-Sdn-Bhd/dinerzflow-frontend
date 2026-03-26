@@ -216,7 +216,9 @@ function VouchersPageComponent() {
 			openTogglePublicConfirm: (voucher: Voucher) => {
 				const isPublic = !voucher.is_public;
 				open({
-					title: isPublic ? "Show Voucher to Public?" : "Hide Voucher from Public?",
+					title: isPublic
+						? "Show Voucher to Public?"
+						: "Hide Voucher from Public?",
 					description: isPublic
 						? `Are you sure you want to show "${voucher.name}" to the public? It will be visible to all customers.`
 						: `Are you sure you want to hide "${voucher.name}" from the public?`,
@@ -377,7 +379,9 @@ function VouchersPageComponent() {
 				onSuccess?: () => void,
 			) => {
 				open({
-					title: isPublic ? "Show Selected to Public?" : "Hide Selected from Public?",
+					title: isPublic
+						? "Show Selected to Public?"
+						: "Hide Selected from Public?",
 					description: `Are you sure you want to ${isPublic ? "show" : "hide"} ${ids.length} selected voucher${ids.length > 1 ? "s" : ""} ${isPublic ? "to" : "from"} the public?`,
 					size: "sm",
 					Content: ConfirmModal,
