@@ -68,7 +68,8 @@ function RouteComponent() {
 	const queryClient = useQueryClient();
 	const { data: rawData } = useSuspenseQuery(restaurantQueryOptions(publicId));
 	const restaurant = rawData.data;
-	const { canEditRestaurant } = useRestaurantPermissions(restaurant);
+	const { canEditRestaurant, canViewWebhooks } =
+		useRestaurantPermissions(restaurant);
 	const { open, close } = useModal();
 
 	const actions = useMemo(
@@ -227,7 +228,7 @@ function RouteComponent() {
 		<OverviewProvider
 			value={{
 				...actions,
-				permissions: { canEditRestaurant },
+				permissions: { canEditRestaurant, canViewWebhooks },
 			}}
 		>
 			<div className="space-y-6">

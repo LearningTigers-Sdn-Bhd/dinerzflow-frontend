@@ -1,11 +1,17 @@
-import { Link, useRouter } from "@tanstack/react-router";
-import { ChevronDown, Settings, ShieldCheck, User } from "lucide-react";
+import { Link, useLocation } from "@tanstack/react-router";
+import { ChevronDown, Key, Settings, ShieldCheck, User } from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const settingsNavItems = [
@@ -13,6 +19,11 @@ const settingsNavItems = [
 		title: "Profile",
 		href: "/settings/profile",
 		icon: User,
+	},
+	{
+		title: "API Keys",
+		href: "/settings/api-keys",
+		icon: Key,
 	},
 	{
 		title: "Browser Sessions",
@@ -31,12 +42,11 @@ export default function SettingsLayout({
 }: {
 	children: React.ReactNode;
 }) {
-	const router = useRouter();
+	const location = useLocation();
 
 	const activeItem =
-		settingsNavItems.find((item) =>
-			router.matchRoute({ to: item.href }, { fuzzy: true }),
-		) || settingsNavItems[0];
+		settingsNavItems.find((item) => location.pathname.startsWith(item.href)) ||
+		settingsNavItems[0];
 
 	return (
 		<div className="flex flex-col gap-8 py-6">
@@ -60,7 +70,7 @@ export default function SettingsLayout({
 									to={item.href}
 									className={cn(
 										"flex w-full items-center px-3 py-2 cursor-pointer rounded-md transition-colors",
-										router.matchRoute({ to: item.href }, { fuzzy: false })
+										location.pathname.startsWith(item.href)
 											? "bg-primary text-primary-foreground"
 											: "hover:bg-accent",
 									)}
@@ -74,47 +84,62 @@ export default function SettingsLayout({
 				</DropdownMenu>
 			</div>
 
-			<div className="grid grid-cols-1 gap-10 md:grid-cols-5">
-				{/* Desktop Sidebar Nav */}
-				<aside className="hidden md:block md:col-span-1">
-					<nav className="flex flex-col gap-1">
-						{settingsNavItems.map((item) => (
-							<Link
-								key={item.href}
-								to={item.href}
-								activeOptions={{ exact: true }}
-								className={cn(
-									"group flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200",
-								)}
-								activeProps={{
-									className:
-										"bg-primary text-primary-foreground shadow-md shadow-primary/20",
-								}}
-								inactiveProps={{
-									className:
-										"text-muted-foreground hover:bg-primary/10 hover:text-primary",
-								}}
-							>
-								{({ isActive }) => (
-									<>
-										<item.icon
-											className={cn(
-												"size-4 transition-colors",
-												isActive
-													? "text-primary-foreground"
-													: "text-muted-foreground group-hover:text-primary",
-											)}
-										/>
+			{/* md+ layout */}
+			<div className="grid grid-cols-1 gap-10 md:grid-cols-[auto_1fr]">
+				{/* Sidebar Nav */}
+				<aside className="hidden md:block sticky top-[calc(3.5rem+1.5rem)] self-start">
+					<TooltipProvider delay={300}>
+						<nav className="flex flex-col gap-1">
+							{settingsNavItems.map((item) => (
+								<Tooltip key={item.href}>
+									<TooltipTrigger
+										render={(props) => (
+											<Link
+												to={item.href}
+												className={cn(
+													"group flex items-center rounded-lg py-1.5 text-sm font-medium transition-all duration-200",
+													"xl:gap-3 xl:px-3",
+													"px-2 justify-center xl:justify-start",
+												)}
+												activeProps={{
+													className:
+														"bg-primary text-primary-foreground shadow-md shadow-primary/20",
+												}}
+												inactiveProps={{
+													className:
+														"text-muted-foreground hover:bg-primary/10 hover:text-primary",
+												}}
+												{...props}
+											>
+												{({ isActive }) => (
+													<>
+														<item.icon
+															className={cn(
+																"size-4 shrink-0 transition-colors",
+																isActive
+																	? "text-primary-foreground"
+																	: "text-muted-foreground group-hover:text-primary",
+															)}
+														/>
+														<span className="hidden xl:block">
+															{item.title}
+														</span>
+													</>
+												)}
+											</Link>
+										)}
+									/>
+									<TooltipContent side="right" className="xl:hidden">
 										{item.title}
-									</>
-								)}
-							</Link>
-						))}
-					</nav>
+									</TooltipContent>
+								</Tooltip>
+							))}
+						</nav>
+					</TooltipProvider>
 				</aside>
 
 				{/* Main Content */}
-				<main className="md:col-span-4">{children}</main>
+				<main className="min-w-0">{children}</main>
 			</div>
 		</div>
 	);

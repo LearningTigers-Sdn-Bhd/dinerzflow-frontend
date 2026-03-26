@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
 	ChevronsUpDown,
+	Key,
 	LogOut,
 	Settings,
 	ShieldCheck,
@@ -93,23 +94,31 @@ export function NavUser({ user }: UserProps) {
 							</DropdownMenuLabel>
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />
-						<DropdownMenuItem render={<Link to="/settings/profile" />}>
-							<User />
-							Profile
-						</DropdownMenuItem>
-						<DropdownMenuItem render={<Link to="/settings/user-sessions" />}>
-							<ShieldCheck />
-							Browser Sessions
-						</DropdownMenuItem>
-						<DropdownMenuItem render={<Link to="/settings/preferences" />}>
-							<Settings />
-							Preferences
-						</DropdownMenuItem>
+						<DropdownMenuGroup>
+							<DropdownMenuItem render={<Link to="/settings/profile" />}>
+								<User />
+								Profile
+							</DropdownMenuItem>
+							<DropdownMenuItem render={<Link to="/settings/api-keys" />}>
+								<Key />
+								API Keys
+							</DropdownMenuItem>
+							<DropdownMenuItem render={<Link to="/settings/user-sessions" />}>
+								<ShieldCheck />
+								Browser Sessions
+							</DropdownMenuItem>
+							<DropdownMenuItem render={<Link to="/settings/preferences" />}>
+								<Settings />
+								Preferences
+							</DropdownMenuItem>
+						</DropdownMenuGroup>
 						<DropdownMenuSeparator />
-						<DropdownMenuItem onClick={logout} disabled={isPending}>
-							<LogOut />
-							{isPending ? "Logging out..." : "Log out"}
-						</DropdownMenuItem>
+						<DropdownMenuGroup>
+							<DropdownMenuItem onClick={logout} disabled={isPending}>
+								<LogOut />
+								{isPending ? "Logging out..." : "Log out"}
+							</DropdownMenuItem>
+						</DropdownMenuGroup>
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</SidebarMenuItem>

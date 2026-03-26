@@ -23,6 +23,7 @@ import { Route as AuthenticatedRestaurantsIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedSettingsUserSessionsRouteImport } from './routes/_authenticated/settings/user-sessions'
 import { Route as AuthenticatedSettingsProfileRouteImport } from './routes/_authenticated/settings/profile'
 import { Route as AuthenticatedSettingsPreferencesRouteImport } from './routes/_authenticated/settings/preferences'
+import { Route as AuthenticatedSettingsApiKeysRouteImport } from './routes/_authenticated/settings/api-keys'
 import { Route as AuthenticatedRestaurantsPublicIdRouteRouteImport } from './routes/_authenticated/restaurants/$publicId/route'
 import { Route as AuthenticatedRestaurantsPublicIdIndexRouteImport } from './routes/_authenticated/restaurants/$publicId/index'
 import { Route as ApiImageVouchersPublicIdRouteImport } from './routes/api/image/vouchers/$publicId'
@@ -31,6 +32,7 @@ import { Route as AuthenticatedRestaurantsPublicIdTeamRouteImport } from './rout
 import { Route as AuthenticatedRestaurantsPublicIdTablePlanningRouteImport } from './routes/_authenticated/restaurants/$publicId/table-planning'
 import { Route as AuthenticatedRestaurantsPublicIdSurpriseMechanicsRouteImport } from './routes/_authenticated/restaurants/$publicId/surprise-mechanics'
 import { Route as AuthenticatedRestaurantsPublicIdReservationsRouteImport } from './routes/_authenticated/restaurants/$publicId/reservations'
+import { Route as AuthenticatedRestaurantsPublicIdEndpointsRouteImport } from './routes/_authenticated/restaurants/$publicId/endpoints'
 import { Route as AuthenticatedRestaurantsPublicIdCustomersRouteImport } from './routes/_authenticated/restaurants/$publicId/customers'
 import { Route as AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteImport } from './routes/_authenticated/restaurants/$publicId/analytics/route'
 import { Route as AuthenticatedRestaurantsPublicIdAnalyticsIndexRouteImport } from './routes/_authenticated/restaurants/$publicId/analytics/index'
@@ -111,6 +113,12 @@ const AuthenticatedSettingsPreferencesRoute =
     path: '/preferences',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
+const AuthenticatedSettingsApiKeysRoute =
+  AuthenticatedSettingsApiKeysRouteImport.update({
+    id: '/api-keys',
+    path: '/api-keys',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
 const AuthenticatedRestaurantsPublicIdRouteRoute =
   AuthenticatedRestaurantsPublicIdRouteRouteImport.update({
     id: '/$publicId',
@@ -163,6 +171,12 @@ const AuthenticatedRestaurantsPublicIdReservationsRoute =
     path: '/reservations',
     getParentRoute: () => AuthenticatedRestaurantsPublicIdRouteRoute,
   } as any)
+const AuthenticatedRestaurantsPublicIdEndpointsRoute =
+  AuthenticatedRestaurantsPublicIdEndpointsRouteImport.update({
+    id: '/endpoints',
+    path: '/endpoints',
+    getParentRoute: () => AuthenticatedRestaurantsPublicIdRouteRoute,
+  } as any)
 const AuthenticatedRestaurantsPublicIdCustomersRoute =
   AuthenticatedRestaurantsPublicIdCustomersRouteImport.update({
     id: '/customers',
@@ -204,12 +218,14 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/api/': typeof ApiIndexRoute
   '/restaurants/$publicId': typeof AuthenticatedRestaurantsPublicIdRouteRouteWithChildren
+  '/settings/api-keys': typeof AuthenticatedSettingsApiKeysRoute
   '/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
   '/restaurants/$publicId/analytics': typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren
   '/restaurants/$publicId/customers': typeof AuthenticatedRestaurantsPublicIdCustomersRoute
+  '/restaurants/$publicId/endpoints': typeof AuthenticatedRestaurantsPublicIdEndpointsRoute
   '/restaurants/$publicId/reservations': typeof AuthenticatedRestaurantsPublicIdReservationsRoute
   '/restaurants/$publicId/surprise-mechanics': typeof AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute
   '/restaurants/$publicId/table-planning': typeof AuthenticatedRestaurantsPublicIdTablePlanningRoute
@@ -228,11 +244,13 @@ export interface FileRoutesByTo {
   '/sign-up': typeof AuthSignUpRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/api': typeof ApiIndexRoute
+  '/settings/api-keys': typeof AuthenticatedSettingsApiKeysRoute
   '/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/restaurants': typeof AuthenticatedRestaurantsIndexRoute
   '/restaurants/$publicId/customers': typeof AuthenticatedRestaurantsPublicIdCustomersRoute
+  '/restaurants/$publicId/endpoints': typeof AuthenticatedRestaurantsPublicIdEndpointsRoute
   '/restaurants/$publicId/reservations': typeof AuthenticatedRestaurantsPublicIdReservationsRoute
   '/restaurants/$publicId/surprise-mechanics': typeof AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute
   '/restaurants/$publicId/table-planning': typeof AuthenticatedRestaurantsPublicIdTablePlanningRoute
@@ -257,12 +275,14 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/api/': typeof ApiIndexRoute
   '/_authenticated/restaurants/$publicId': typeof AuthenticatedRestaurantsPublicIdRouteRouteWithChildren
+  '/_authenticated/settings/api-keys': typeof AuthenticatedSettingsApiKeysRoute
   '/_authenticated/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
   '/_authenticated/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/_authenticated/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/_authenticated/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
   '/_authenticated/restaurants/$publicId/analytics': typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren
   '/_authenticated/restaurants/$publicId/customers': typeof AuthenticatedRestaurantsPublicIdCustomersRoute
+  '/_authenticated/restaurants/$publicId/endpoints': typeof AuthenticatedRestaurantsPublicIdEndpointsRoute
   '/_authenticated/restaurants/$publicId/reservations': typeof AuthenticatedRestaurantsPublicIdReservationsRoute
   '/_authenticated/restaurants/$publicId/surprise-mechanics': typeof AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute
   '/_authenticated/restaurants/$publicId/table-planning': typeof AuthenticatedRestaurantsPublicIdTablePlanningRoute
@@ -286,12 +306,14 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/api/'
     | '/restaurants/$publicId'
+    | '/settings/api-keys'
     | '/settings/preferences'
     | '/settings/profile'
     | '/settings/user-sessions'
     | '/restaurants/'
     | '/restaurants/$publicId/analytics'
     | '/restaurants/$publicId/customers'
+    | '/restaurants/$publicId/endpoints'
     | '/restaurants/$publicId/reservations'
     | '/restaurants/$publicId/surprise-mechanics'
     | '/restaurants/$publicId/table-planning'
@@ -310,11 +332,13 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/dashboard'
     | '/api'
+    | '/settings/api-keys'
     | '/settings/preferences'
     | '/settings/profile'
     | '/settings/user-sessions'
     | '/restaurants'
     | '/restaurants/$publicId/customers'
+    | '/restaurants/$publicId/endpoints'
     | '/restaurants/$publicId/reservations'
     | '/restaurants/$publicId/surprise-mechanics'
     | '/restaurants/$publicId/table-planning'
@@ -338,12 +362,14 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/api/'
     | '/_authenticated/restaurants/$publicId'
+    | '/_authenticated/settings/api-keys'
     | '/_authenticated/settings/preferences'
     | '/_authenticated/settings/profile'
     | '/_authenticated/settings/user-sessions'
     | '/_authenticated/restaurants/'
     | '/_authenticated/restaurants/$publicId/analytics'
     | '/_authenticated/restaurants/$publicId/customers'
+    | '/_authenticated/restaurants/$publicId/endpoints'
     | '/_authenticated/restaurants/$publicId/reservations'
     | '/_authenticated/restaurants/$publicId/surprise-mechanics'
     | '/_authenticated/restaurants/$publicId/table-planning'
@@ -463,6 +489,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsPreferencesRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
+    '/_authenticated/settings/api-keys': {
+      id: '/_authenticated/settings/api-keys'
+      path: '/api-keys'
+      fullPath: '/settings/api-keys'
+      preLoaderRoute: typeof AuthenticatedSettingsApiKeysRouteImport
+      parentRoute: typeof AuthenticatedSettingsRouteRoute
+    }
     '/_authenticated/restaurants/$publicId': {
       id: '/_authenticated/restaurants/$publicId'
       path: '/$publicId'
@@ -517,6 +550,13 @@ declare module '@tanstack/react-router' {
       path: '/reservations'
       fullPath: '/restaurants/$publicId/reservations'
       preLoaderRoute: typeof AuthenticatedRestaurantsPublicIdReservationsRouteImport
+      parentRoute: typeof AuthenticatedRestaurantsPublicIdRouteRoute
+    }
+    '/_authenticated/restaurants/$publicId/endpoints': {
+      id: '/_authenticated/restaurants/$publicId/endpoints'
+      path: '/endpoints'
+      fullPath: '/restaurants/$publicId/endpoints'
+      preLoaderRoute: typeof AuthenticatedRestaurantsPublicIdEndpointsRouteImport
       parentRoute: typeof AuthenticatedRestaurantsPublicIdRouteRoute
     }
     '/_authenticated/restaurants/$publicId/customers': {
@@ -592,6 +632,7 @@ const AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren =
 interface AuthenticatedRestaurantsPublicIdRouteRouteChildren {
   AuthenticatedRestaurantsPublicIdAnalyticsRouteRoute: typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren
   AuthenticatedRestaurantsPublicIdCustomersRoute: typeof AuthenticatedRestaurantsPublicIdCustomersRoute
+  AuthenticatedRestaurantsPublicIdEndpointsRoute: typeof AuthenticatedRestaurantsPublicIdEndpointsRoute
   AuthenticatedRestaurantsPublicIdReservationsRoute: typeof AuthenticatedRestaurantsPublicIdReservationsRoute
   AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute: typeof AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute
   AuthenticatedRestaurantsPublicIdTablePlanningRoute: typeof AuthenticatedRestaurantsPublicIdTablePlanningRoute
@@ -606,6 +647,8 @@ const AuthenticatedRestaurantsPublicIdRouteRouteChildren: AuthenticatedRestauran
       AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren,
     AuthenticatedRestaurantsPublicIdCustomersRoute:
       AuthenticatedRestaurantsPublicIdCustomersRoute,
+    AuthenticatedRestaurantsPublicIdEndpointsRoute:
+      AuthenticatedRestaurantsPublicIdEndpointsRoute,
     AuthenticatedRestaurantsPublicIdReservationsRoute:
       AuthenticatedRestaurantsPublicIdReservationsRoute,
     AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute:
@@ -643,6 +686,7 @@ const AuthenticatedRestaurantsRouteRouteWithChildren =
   )
 
 interface AuthenticatedSettingsRouteRouteChildren {
+  AuthenticatedSettingsApiKeysRoute: typeof AuthenticatedSettingsApiKeysRoute
   AuthenticatedSettingsPreferencesRoute: typeof AuthenticatedSettingsPreferencesRoute
   AuthenticatedSettingsProfileRoute: typeof AuthenticatedSettingsProfileRoute
   AuthenticatedSettingsUserSessionsRoute: typeof AuthenticatedSettingsUserSessionsRoute
@@ -650,6 +694,7 @@ interface AuthenticatedSettingsRouteRouteChildren {
 
 const AuthenticatedSettingsRouteRouteChildren: AuthenticatedSettingsRouteRouteChildren =
   {
+    AuthenticatedSettingsApiKeysRoute: AuthenticatedSettingsApiKeysRoute,
     AuthenticatedSettingsPreferencesRoute:
       AuthenticatedSettingsPreferencesRoute,
     AuthenticatedSettingsProfileRoute: AuthenticatedSettingsProfileRoute,

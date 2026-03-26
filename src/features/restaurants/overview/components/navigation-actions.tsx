@@ -1,4 +1,4 @@
-import { Building2, Calendar, ExternalLink } from "lucide-react";
+import { Building2, Calendar, ExternalLink, Webhook } from "lucide-react";
 import {
 	Card,
 	CardContent,
@@ -7,6 +7,7 @@ import {
 	CardTitle,
 } from "@/components/ui/card";
 import type { Restaurant } from "@/server/api/restaurants/schema";
+import { useOverviewContext } from "../overview-context";
 import { QuickButton } from "./quick-button";
 
 interface NavigationActionsProps {
@@ -14,6 +15,10 @@ interface NavigationActionsProps {
 }
 
 export function NavigationActions({ restaurant }: NavigationActionsProps) {
+	const {
+		permissions: { canViewWebhooks },
+	} = useOverviewContext();
+
 	return (
 		<Card className="flex flex-col">
 			<CardHeader className="pb-3">
@@ -42,6 +47,16 @@ export function NavigationActions({ restaurant }: NavigationActionsProps) {
 					description="Configure floorplan and sections"
 					variant="default"
 				/>
+				{canViewWebhooks && (
+					<QuickButton
+						to="/restaurants/$publicId/endpoints"
+						params={{ publicId: restaurant.public_id }}
+						icon={Webhook}
+						title="Webhooks"
+						description="External integration settings"
+						variant="default"
+					/>
+				)}
 			</CardContent>
 		</Card>
 	);
