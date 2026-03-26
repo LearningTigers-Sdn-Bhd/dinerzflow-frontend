@@ -57,11 +57,8 @@ export const getProfileFn = createServerFn({ method: "GET" }).handler(
 			});
 			const result = await response.json<SessionResponse>();
 			return result.data;
-		} catch (error) {
-			if (error instanceof HTTPError && error.response.status === 401) {
-				return null;
-			}
-			throw new Error("Unable to load session.");
+		} catch {
+			return null;
 		}
 	},
 );
