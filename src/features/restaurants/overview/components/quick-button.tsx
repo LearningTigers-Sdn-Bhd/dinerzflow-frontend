@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, type LinkProps } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -8,8 +8,8 @@ interface QuickButtonProps {
 	title: string;
 	description?: string;
 	onClick?: () => void;
-	to?: any;
-	params?: any;
+	to?: LinkProps["to"];
+	params?: LinkProps["params"];
 	variant?: "default" | "secondary" | "destructive";
 	className?: string;
 }
