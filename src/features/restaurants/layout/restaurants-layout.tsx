@@ -1,3 +1,4 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import {
 	BarChart2,
@@ -9,6 +10,7 @@ import {
 	Sparkles,
 	Ticket,
 	Users,
+	Webhook,
 } from "lucide-react";
 import { useMemo } from "react";
 import {
@@ -24,7 +26,9 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useRestaurantFeatures } from "@/features/restaurants/hooks/use-restaurant-features";
+import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { cn } from "@/lib/utils";
+import { restaurantQueryOptions } from "@/server/api/restaurants";
 
 export function RestaurantsLayout({
 	publicId,
@@ -36,6 +40,11 @@ export function RestaurantsLayout({
 	const matchRoute = useMatchRoute();
 	const { isTableReservationEnabled, isSurpriseMechanicsEnabled } =
 		useRestaurantFeatures(publicId);
+
+	const { data: restaurantData } = useSuspenseQuery(
+		restaurantQueryOptions(publicId),
+	);
+	const permissions = useRestaurantPermissions(restaurantData.data);
 
 	const navItems = useMemo(() => {
 		const items = [
@@ -88,8 +97,21 @@ export function RestaurantsLayout({
 			icon: Ticket,
 		});
 
+		if (permissions.canViewWebhooks) {
+			items.push({
+				title: "Webhooks",
+				href: `/restaurants/${publicId}/endpoints`,
+				icon: Webhook,
+			});
+		}
+
 		return items;
-	}, [publicId, isTableReservationEnabled, isSurpriseMechanicsEnabled]);
+	}, [
+		publicId,
+		isTableReservationEnabled,
+		isSurpriseMechanicsEnabled,
+		permissions.canViewWebhooks,
+	]);
 
 	const activeItem =
 		navItems.find((item) =>
