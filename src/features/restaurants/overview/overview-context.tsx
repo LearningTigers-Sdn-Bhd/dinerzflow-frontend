@@ -10,6 +10,10 @@ export type OverviewContextValue = {
 	openArchiveConfirm: (restaurant: Restaurant) => void;
 	openRestoreConfirm: (restaurant: Restaurant) => void;
 	openForceDeleteConfirm: (restaurant: Restaurant) => void;
+	openCreateVoucherModal: (restaurant: Restaurant) => void;
+	openCreateCustomerModal: (restaurant: Restaurant) => void;
+	openCreateMemberModal: (restaurant: Restaurant) => void;
+	openDetailsModal: (restaurant: Restaurant) => void;
 	permissions: OverviewPermissions;
 };
 

@@ -1,94 +1,56 @@
-import { format } from "date-fns";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+import { History } from "lucide-react";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import type { Restaurant } from "@/server/api/restaurants/schema";
+import { ActivityFeed } from "./components/activity-feed";
+import { MetricCards } from "./components/metric-cards";
+import { NavigationActions } from "./components/navigation-actions";
+import { QuickCreateActions } from "./components/quick-create-actions";
+import { RestaurantInfoCard } from "./components/restaurant-info-card";
+import { StatusMetaCard } from "./components/status-meta-card";
 import { useOverviewContext } from "./overview-context";
 
 export function OverviewDetails({ restaurant }: { restaurant: Restaurant }) {
-	const isArchived = restaurant.deleted_at !== null;
 	const {
 		permissions: { canEditRestaurant },
 	} = useOverviewContext();
 
+	const metrics = restaurant.overview?.metrics;
+	const activity = restaurant.overview?.recent_activity || [];
 	return (
-		<div className="grid gap-4 md:grid-cols-2">
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-sm font-medium">
-						Basic Information
-					</CardTitle>
+		<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+			{/* Row 1: Info, Create, Navigation */}
+			<RestaurantInfoCard restaurant={restaurant} />
+			{canEditRestaurant && <QuickCreateActions restaurant={restaurant} />}
+			<NavigationActions restaurant={restaurant} />
+
+			{/* Row 2: Activity & Metrics (col-span 2), Status & Meta */}
+			<Card className="md:col-span-2 lg:col-span-2">
+				<CardHeader className="pb-3">
+					<div className="flex items-center justify-between">
+						<CardTitle className="text-sm font-medium flex items-center gap-2">
+							<History className="h-4 w-4 text-muted-foreground" />
+							Activity & Metrics
+						</CardTitle>
+					</div>
+					<CardDescription className="text-xs">
+						Real-time overview of restaurant performance
+					</CardDescription>
 				</CardHeader>
-				<CardContent className="space-y-4">
-					<div className="space-y-1">
-						<Label className="text-xs text-muted-foreground">Name</Label>
-						<p className="text-sm font-medium">{restaurant.name}</p>
-					</div>
-					<div className="space-y-1">
-						<Label className="text-xs text-muted-foreground">Slug</Label>
-						<p className="text-sm font-mono">{restaurant.slug}</p>
-					</div>
-					<div className="space-y-1">
-						<Label className="text-xs text-muted-foreground">Description</Label>
-						<p className="text-sm">
-							{restaurant.description || "No description provided."}
-						</p>
-					</div>
+				<CardContent className="space-y-6">
+					<MetricCards metrics={metrics} />
+					<Separator className="bg-border/40" />
+					<ActivityFeed activity={activity} />
 				</CardContent>
 			</Card>
 
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-sm font-medium">
-						Status & Settings
-					</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-4">
-					{canEditRestaurant && (
-						<>
-							<div className="flex items-center justify-between">
-								<Label className="text-xs text-muted-foreground">
-									Visibility
-								</Label>
-								<Badge variant={isArchived ? "outline" : "default"}>
-									{isArchived ? "Archived" : "Visible"}
-								</Badge>
-							</div>
-							<div className="flex items-center justify-between">
-								<Label className="text-xs text-muted-foreground">
-									Payment Status
-								</Label>
-								<Badge
-									variant={restaurant.payment_status ? "default" : "secondary"}
-								>
-									{restaurant.payment_status ? "Paid" : "Unpaid"}
-								</Badge>
-							</div>
-						</>
-					)}
-					<div className="flex items-center justify-between">
-						<Label className="text-xs text-muted-foreground">Activity</Label>
-						<Badge variant={restaurant.active_status ? "default" : "secondary"}>
-							{restaurant.active_status ? "Active" : "Inactive"}
-						</Badge>
-					</div>
-					<div className="space-y-1">
-						<Label className="text-xs text-muted-foreground">Webhook URL</Label>
-						<p
-							className="text-sm truncate font-mono"
-							title={restaurant.webhook_url || "None"}
-						>
-							{restaurant.webhook_url || "Not configured"}
-						</p>
-					</div>
-					<div className="space-y-1 pt-2">
-						<Label className="text-xs text-muted-foreground">Created At</Label>
-						<p className="text-xs">
-							{format(new Date(restaurant.created_at), "PPPP p")}
-						</p>
-					</div>
-				</CardContent>
-			</Card>
+			<StatusMetaCard restaurant={restaurant} />
 		</div>
 	);
 }
