@@ -107,6 +107,8 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 		const canViewWebhooks =
 			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
 
+		const canViewVoucherEndpoints = isSystemStaff || isRestaurantOwner;
+
 		return {
 			role,
 			isSystemStaff,
@@ -139,6 +141,7 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 			canCancelReservation,
 			canConfigureReservations,
 			canViewWebhooks,
+			canViewVoucherEndpoints,
 		};
 	}, [isSuperAdmin, isSystemAdmin, role, canManageMember]);
 }

@@ -2,6 +2,14 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Code, KeyRound, Play, Server } from "lucide-react";
 import { Suspense, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { AuthorizationField } from "@/components/endpoints/core/authorization-field";
+import { EndpointsField } from "@/components/endpoints/core/endpoints-field";
+import { FieldList } from "@/components/endpoints/core/field-list";
+import {
+	LiveContext,
+	type LiveContextItem,
+} from "@/components/endpoints/core/live-context";
+import { TerminalBlock } from "@/components/endpoints/core/terminal-block";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,11 +17,6 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { webhookEndpointDetailOptions } from "@/server/api/webhook-endpoints";
-import { AuthorizationField } from "../components/authorization-field";
-import { EndpointsField } from "../components/endpoints-field";
-import { FieldList } from "../components/field-list";
-import { LiveContext, type LiveContextItem } from "../components/live-context";
-import { TerminalBlock } from "../components/terminal-block";
 
 const EMPTY_LIVE_DATA: LiveContextItem[] = [];
 
@@ -30,7 +33,7 @@ export function EndpointDetailModal({
 		<Suspense
 			fallback={
 				<div className="flex h-[400px] items-center justify-center">
-					<Spinner size="lg" />
+					<Spinner className="size-8" />
 				</div>
 			}
 		>
@@ -207,7 +210,10 @@ function EndpointDetailModalContent({
 						</div>
 
 						<div className="w-full">
-							<EndpointsField url={endpoint.full_url} />
+							<EndpointsField
+								url={endpoint.full_url}
+								restaurantId={restaurantId}
+							/>
 						</div>
 					</div>
 
@@ -328,7 +334,7 @@ function EndpointDetailModalContent({
 										isCopied={copied === scenario.label}
 										description={`Example response for: ${scenario.label}`}
 										responseType={
-											scenario.label.toLowerCase().includes("success")
+											/^(success|created|valid)$/i.test(scenario.label)
 												? "success"
 												: "error"
 										}

@@ -22,6 +22,10 @@ export const voucherSchema = z.object({
 	valid_until: z.string().nullable(),
 	is_limited: z.boolean(),
 	count_limit: z.number().nullable(),
+	/** How many customer_vouchers rows currently exist for this voucher. */
+	distributed_count: z.number(),
+	/** Remaining slots before count_limit is reached. Null when unlimited. */
+	available_count: z.number().nullable(),
 	max_redemption: z.number(),
 	is_public: z.boolean(),
 	deleted_at: z.string().nullable(),

@@ -1,9 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { EndpointDetailModal } from "@/components/endpoints/modal/endpoint-detail-modal";
 import { EndpointsActionsProvider } from "@/features/restaurants/endpoints/endpoints-context";
 import { EndpointsPage } from "@/features/restaurants/endpoints/endpoints-page";
-import { EndpointDetailModal } from "@/features/restaurants/endpoints/modal/endpoint-detail-modal";
 import { useRestaurantFeatures } from "@/features/restaurants/hooks/use-restaurant-features";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useModal } from "@/hooks/use-modal";

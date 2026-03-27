@@ -106,7 +106,6 @@ export function FieldList({
 							>
 								<Checkbox
 									checked={activeOptionalFields.includes(field)}
-									onCheckedChange={() => onToggle(field)}
 									tabIndex={-1}
 								/>
 								<div className="grid gap-0.5 pointer-events-none">
