@@ -35,8 +35,14 @@ interface DataTableProviderProps<TData> {
 		manualSorting?: boolean;
 		manualPagination?: boolean;
 		pageCount?: number;
+		rowSelection?: Record<string, boolean>;
+		onRowSelectionChange?: OnChangeFn<Record<string, boolean>>;
 	};
 	enableRowSelection?: boolean;
+	/** Per-row predicate — return false to disable selection for a specific row. */
+	enableRowSelectionFn?: (
+		row: import("@tanstack/react-table").Row<TData>,
+	) => boolean;
 }
 
 export function DataTableProvider<TData>({
@@ -48,6 +54,7 @@ export function DataTableProvider<TData>({
 	getRowId,
 	controlled,
 	enableRowSelection = true,
+	enableRowSelectionFn,
 }: DataTableProviderProps<TData>) {
 	const [rowSelection, setRowSelection] = useState({});
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
@@ -114,12 +121,12 @@ export function DataTableProvider<TData>({
 		state: {
 			sorting: resolvedSorting ?? internalSorting,
 			columnVisibility,
-			rowSelection,
+			rowSelection: controlled?.rowSelection ?? rowSelection,
 			columnFilters: resolvedColumnFilters ?? internalColumnFilters,
 			pagination: resolvedPagination ?? internalPagination,
 		},
-		enableRowSelection,
-		onRowSelectionChange: setRowSelection,
+		enableRowSelection: enableRowSelectionFn ?? enableRowSelection,
+		onRowSelectionChange: controlled?.onRowSelectionChange ?? setRowSelection,
 		onSortingChange: resolvedOnSortingChange ?? setInternalSorting,
 		onColumnVisibilityChange: setColumnVisibility,
 		onColumnFiltersChange:

@@ -7,8 +7,8 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { useEndpointsActions } from "@/features/restaurants/endpoints/endpoints-context";
 import type { WebhookEndpoint } from "@/server/api/webhook-endpoints/schema";
-import { useEndpointsActions } from "../endpoints-context";
 
 interface EndpointCardProps {
 	endpoint: WebhookEndpoint;

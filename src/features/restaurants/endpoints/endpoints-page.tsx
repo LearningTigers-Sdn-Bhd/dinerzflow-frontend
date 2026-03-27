@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { EndpointCard } from "@/components/endpoints/core/endpoint-card";
 import { webhookEndpointListOptions } from "@/server/api/webhook-endpoints";
 import type { WebhookEndpoint } from "@/server/api/webhook-endpoints/schema";
-import { EndpointCard } from "./components/endpoint-card";
 import { useEndpointsActions } from "./endpoints-context";
 import { EndpointsHeading } from "./endpoints-heading";
 

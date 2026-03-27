@@ -29,6 +29,16 @@ interface VoucherFormPayload {
 	onSubmit: (values: VoucherFormOutput) => void | Promise<void>;
 }
 
+const toLocalDateTimeInputValue = (value?: string | null) => {
+	if (!value) return "";
+	const parsed = new Date(value);
+	if (Number.isNaN(parsed.getTime())) return "";
+	const local = new Date(
+		parsed.getTime() - parsed.getTimezoneOffset() * 60_000,
+	);
+	return local.toISOString().slice(0, 16);
+};
+
 const voucherTypeLabels: Record<VoucherFormValues["voucher_type"], string> = {
 	percentage: "Percentage (%)",
 	fixed: "Fixed Amount",
@@ -50,12 +60,8 @@ export function VoucherForm({
 				? Number(payload.initialData.value)
 				: undefined,
 			active_status: payload.initialData?.active_status ?? true,
-			valid_from: payload.initialData?.valid_from
-				? new Date(payload.initialData.valid_from).toISOString().slice(0, 16)
-				: "",
-			valid_until: payload.initialData?.valid_until
-				? new Date(payload.initialData.valid_until).toISOString().slice(0, 16)
-				: "",
+			valid_from: toLocalDateTimeInputValue(payload.initialData?.valid_from),
+			valid_until: toLocalDateTimeInputValue(payload.initialData?.valid_until),
 			is_limited: payload.initialData?.is_limited ?? false,
 			count_limit: payload.initialData?.count_limit ?? undefined,
 			max_redemption: payload.initialData?.max_redemption ?? 1,
