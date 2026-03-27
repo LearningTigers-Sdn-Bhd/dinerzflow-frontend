@@ -10,8 +10,10 @@ import {
 	createVoucherFn,
 	distributeAllVouchersToAllFn,
 	distributeVoucherToAllFn,
+	distributeVoucherToCustomersFn,
 	forceDeleteVoucherFn,
 	getVoucherFn,
+	getVoucherOwnershipFn,
 	getVouchersFn,
 	redeemVoucherFn,
 	restoreVoucherFn,
@@ -181,6 +183,8 @@ export type { PaginationMeta, Voucher, VoucherFormOutput, VoucherSearch };
 export {
 	distributeAllVouchersToAllFn,
 	distributeVoucherToAllFn,
+	distributeVoucherToCustomersFn,
+	getVoucherOwnershipFn,
 	redeemVoucherFn,
 	verifyVoucherFn,
 };

@@ -7,6 +7,7 @@ export type VouchersPermissions = {
 	canArchiveVouchers: boolean;
 	canForceDeleteVouchers: boolean;
 	canRedeemVouchers: boolean;
+	canViewVoucherEndpoints: boolean;
 };
 
 export type VouchersActionsContextValue = {
@@ -19,6 +20,7 @@ export type VouchersActionsContextValue = {
 	openPreviewModal: (voucher: Voucher) => void;
 	openDistributeToAllConfirm: (voucher: Voucher) => void;
 	openDistributeAllToAllConfirm: () => void;
+	openDistributeModal: () => void;
 	openScanModal: () => void;
 	openBulkArchiveConfirm: (ids: string[], onSuccess?: () => void) => void;
 	openBulkRestoreConfirm: (ids: string[], onSuccess?: () => void) => void;

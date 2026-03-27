@@ -13,6 +13,7 @@ export function VoucherPreviewModal({
 	close,
 }: ModalContentProps<VoucherPreviewPayload>) {
 	const [isLoading, setIsLoading] = useState(true);
+	const [hasLoadError, setHasLoadError] = useState(false);
 	const imageUrl = `/api/image/vouchers/preview/${payload.voucher.public_id}`;
 
 	const handleDownload = async () => {
@@ -35,18 +36,30 @@ export function VoucherPreviewModal({
 	return (
 		<div className="flex flex-col items-center gap-6 py-4">
 			<div className="relative aspect-[400/700] w-full max-w-[320px] overflow-hidden rounded-2xl border bg-muted shadow-lg">
-				{isLoading && (
+				{isLoading && !hasLoadError && (
 					<div className="absolute inset-0 flex items-center justify-center bg-muted/50 backdrop-blur-sm">
 						<Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+					</div>
+				)}
+				{hasLoadError && (
+					<div className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-muted-foreground">
+						Failed to load preview image.
 					</div>
 				)}
 				<img
 					src={imageUrl}
 					alt={`Voucher Preview: ${payload.voucher.name}`}
 					className={`h-full w-full object-cover transition-opacity duration-300 ${
-						isLoading ? "opacity-0" : "opacity-100"
+						isLoading && !hasLoadError ? "opacity-0" : "opacity-100"
 					}`}
-					onLoad={() => setIsLoading(false)}
+					onLoad={() => {
+						setIsLoading(false);
+						setHasLoadError(false);
+					}}
+					onError={() => {
+						setIsLoading(false);
+						setHasLoadError(true);
+					}}
 				/>
 			</div>
 

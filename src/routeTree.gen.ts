@@ -27,16 +27,18 @@ import { Route as AuthenticatedSettingsApiKeysRouteImport } from './routes/_auth
 import { Route as AuthenticatedRestaurantsPublicIdRouteRouteImport } from './routes/_authenticated/restaurants/$publicId/route'
 import { Route as AuthenticatedRestaurantsPublicIdIndexRouteImport } from './routes/_authenticated/restaurants/$publicId/index'
 import { Route as ApiImageVouchersPublicIdRouteImport } from './routes/api/image/vouchers/$publicId'
-import { Route as AuthenticatedRestaurantsPublicIdVouchersRouteImport } from './routes/_authenticated/restaurants/$publicId/vouchers'
 import { Route as AuthenticatedRestaurantsPublicIdTeamRouteImport } from './routes/_authenticated/restaurants/$publicId/team'
 import { Route as AuthenticatedRestaurantsPublicIdTablePlanningRouteImport } from './routes/_authenticated/restaurants/$publicId/table-planning'
 import { Route as AuthenticatedRestaurantsPublicIdSurpriseMechanicsRouteImport } from './routes/_authenticated/restaurants/$publicId/surprise-mechanics'
 import { Route as AuthenticatedRestaurantsPublicIdReservationsRouteImport } from './routes/_authenticated/restaurants/$publicId/reservations'
 import { Route as AuthenticatedRestaurantsPublicIdEndpointsRouteImport } from './routes/_authenticated/restaurants/$publicId/endpoints'
 import { Route as AuthenticatedRestaurantsPublicIdCustomersRouteImport } from './routes/_authenticated/restaurants/$publicId/customers'
+import { Route as AuthenticatedRestaurantsPublicIdVouchersRouteRouteImport } from './routes/_authenticated/restaurants/$publicId/vouchers/route'
 import { Route as AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteImport } from './routes/_authenticated/restaurants/$publicId/analytics/route'
+import { Route as AuthenticatedRestaurantsPublicIdVouchersIndexRouteImport } from './routes/_authenticated/restaurants/$publicId/vouchers/index'
 import { Route as AuthenticatedRestaurantsPublicIdAnalyticsIndexRouteImport } from './routes/_authenticated/restaurants/$publicId/analytics/index'
 import { Route as ApiImageVouchersPreviewPublicIdRouteImport } from './routes/api/image/vouchers/preview/$publicId'
+import { Route as AuthenticatedRestaurantsPublicIdVouchersEndpointsRouteImport } from './routes/_authenticated/restaurants/$publicId/vouchers/endpoints'
 import { Route as AuthenticatedRestaurantsPublicIdAnalyticsVouchersRouteImport } from './routes/_authenticated/restaurants/$publicId/analytics/vouchers'
 
 const ApiRouteRoute = ApiRouteRouteImport.update({
@@ -137,12 +139,6 @@ const ApiImageVouchersPublicIdRoute =
     path: '/image/vouchers/$publicId',
     getParentRoute: () => ApiRouteRoute,
   } as any)
-const AuthenticatedRestaurantsPublicIdVouchersRoute =
-  AuthenticatedRestaurantsPublicIdVouchersRouteImport.update({
-    id: '/vouchers',
-    path: '/vouchers',
-    getParentRoute: () => AuthenticatedRestaurantsPublicIdRouteRoute,
-  } as any)
 const AuthenticatedRestaurantsPublicIdTeamRoute =
   AuthenticatedRestaurantsPublicIdTeamRouteImport.update({
     id: '/team',
@@ -183,11 +179,23 @@ const AuthenticatedRestaurantsPublicIdCustomersRoute =
     path: '/customers',
     getParentRoute: () => AuthenticatedRestaurantsPublicIdRouteRoute,
   } as any)
+const AuthenticatedRestaurantsPublicIdVouchersRouteRoute =
+  AuthenticatedRestaurantsPublicIdVouchersRouteRouteImport.update({
+    id: '/vouchers',
+    path: '/vouchers',
+    getParentRoute: () => AuthenticatedRestaurantsPublicIdRouteRoute,
+  } as any)
 const AuthenticatedRestaurantsPublicIdAnalyticsRouteRoute =
   AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteImport.update({
     id: '/analytics',
     path: '/analytics',
     getParentRoute: () => AuthenticatedRestaurantsPublicIdRouteRoute,
+  } as any)
+const AuthenticatedRestaurantsPublicIdVouchersIndexRoute =
+  AuthenticatedRestaurantsPublicIdVouchersIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedRestaurantsPublicIdVouchersRouteRoute,
   } as any)
 const AuthenticatedRestaurantsPublicIdAnalyticsIndexRoute =
   AuthenticatedRestaurantsPublicIdAnalyticsIndexRouteImport.update({
@@ -200,6 +208,12 @@ const ApiImageVouchersPreviewPublicIdRoute =
     id: '/image/vouchers/preview/$publicId',
     path: '/image/vouchers/preview/$publicId',
     getParentRoute: () => ApiRouteRoute,
+  } as any)
+const AuthenticatedRestaurantsPublicIdVouchersEndpointsRoute =
+  AuthenticatedRestaurantsPublicIdVouchersEndpointsRouteImport.update({
+    id: '/endpoints',
+    path: '/endpoints',
+    getParentRoute: () => AuthenticatedRestaurantsPublicIdVouchersRouteRoute,
   } as any)
 const AuthenticatedRestaurantsPublicIdAnalyticsVouchersRoute =
   AuthenticatedRestaurantsPublicIdAnalyticsVouchersRouteImport.update({
@@ -224,18 +238,20 @@ export interface FileRoutesByFullPath {
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
   '/restaurants/$publicId/analytics': typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren
+  '/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersRouteRouteWithChildren
   '/restaurants/$publicId/customers': typeof AuthenticatedRestaurantsPublicIdCustomersRoute
   '/restaurants/$publicId/endpoints': typeof AuthenticatedRestaurantsPublicIdEndpointsRoute
   '/restaurants/$publicId/reservations': typeof AuthenticatedRestaurantsPublicIdReservationsRoute
   '/restaurants/$publicId/surprise-mechanics': typeof AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute
   '/restaurants/$publicId/table-planning': typeof AuthenticatedRestaurantsPublicIdTablePlanningRoute
   '/restaurants/$publicId/team': typeof AuthenticatedRestaurantsPublicIdTeamRoute
-  '/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersRoute
   '/api/image/vouchers/$publicId': typeof ApiImageVouchersPublicIdRoute
   '/restaurants/$publicId/': typeof AuthenticatedRestaurantsPublicIdIndexRoute
   '/restaurants/$publicId/analytics/vouchers': typeof AuthenticatedRestaurantsPublicIdAnalyticsVouchersRoute
+  '/restaurants/$publicId/vouchers/endpoints': typeof AuthenticatedRestaurantsPublicIdVouchersEndpointsRoute
   '/api/image/vouchers/preview/$publicId': typeof ApiImageVouchersPreviewPublicIdRoute
   '/restaurants/$publicId/analytics/': typeof AuthenticatedRestaurantsPublicIdAnalyticsIndexRoute
+  '/restaurants/$publicId/vouchers/': typeof AuthenticatedRestaurantsPublicIdVouchersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -255,12 +271,13 @@ export interface FileRoutesByTo {
   '/restaurants/$publicId/surprise-mechanics': typeof AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute
   '/restaurants/$publicId/table-planning': typeof AuthenticatedRestaurantsPublicIdTablePlanningRoute
   '/restaurants/$publicId/team': typeof AuthenticatedRestaurantsPublicIdTeamRoute
-  '/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersRoute
   '/api/image/vouchers/$publicId': typeof ApiImageVouchersPublicIdRoute
   '/restaurants/$publicId': typeof AuthenticatedRestaurantsPublicIdIndexRoute
   '/restaurants/$publicId/analytics/vouchers': typeof AuthenticatedRestaurantsPublicIdAnalyticsVouchersRoute
+  '/restaurants/$publicId/vouchers/endpoints': typeof AuthenticatedRestaurantsPublicIdVouchersEndpointsRoute
   '/api/image/vouchers/preview/$publicId': typeof ApiImageVouchersPreviewPublicIdRoute
   '/restaurants/$publicId/analytics': typeof AuthenticatedRestaurantsPublicIdAnalyticsIndexRoute
+  '/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -281,18 +298,20 @@ export interface FileRoutesById {
   '/_authenticated/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/_authenticated/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
   '/_authenticated/restaurants/$publicId/analytics': typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren
+  '/_authenticated/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersRouteRouteWithChildren
   '/_authenticated/restaurants/$publicId/customers': typeof AuthenticatedRestaurantsPublicIdCustomersRoute
   '/_authenticated/restaurants/$publicId/endpoints': typeof AuthenticatedRestaurantsPublicIdEndpointsRoute
   '/_authenticated/restaurants/$publicId/reservations': typeof AuthenticatedRestaurantsPublicIdReservationsRoute
   '/_authenticated/restaurants/$publicId/surprise-mechanics': typeof AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute
   '/_authenticated/restaurants/$publicId/table-planning': typeof AuthenticatedRestaurantsPublicIdTablePlanningRoute
   '/_authenticated/restaurants/$publicId/team': typeof AuthenticatedRestaurantsPublicIdTeamRoute
-  '/_authenticated/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersRoute
   '/api/image/vouchers/$publicId': typeof ApiImageVouchersPublicIdRoute
   '/_authenticated/restaurants/$publicId/': typeof AuthenticatedRestaurantsPublicIdIndexRoute
   '/_authenticated/restaurants/$publicId/analytics/vouchers': typeof AuthenticatedRestaurantsPublicIdAnalyticsVouchersRoute
+  '/_authenticated/restaurants/$publicId/vouchers/endpoints': typeof AuthenticatedRestaurantsPublicIdVouchersEndpointsRoute
   '/api/image/vouchers/preview/$publicId': typeof ApiImageVouchersPreviewPublicIdRoute
   '/_authenticated/restaurants/$publicId/analytics/': typeof AuthenticatedRestaurantsPublicIdAnalyticsIndexRoute
+  '/_authenticated/restaurants/$publicId/vouchers/': typeof AuthenticatedRestaurantsPublicIdVouchersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -312,18 +331,20 @@ export interface FileRouteTypes {
     | '/settings/user-sessions'
     | '/restaurants/'
     | '/restaurants/$publicId/analytics'
+    | '/restaurants/$publicId/vouchers'
     | '/restaurants/$publicId/customers'
     | '/restaurants/$publicId/endpoints'
     | '/restaurants/$publicId/reservations'
     | '/restaurants/$publicId/surprise-mechanics'
     | '/restaurants/$publicId/table-planning'
     | '/restaurants/$publicId/team'
-    | '/restaurants/$publicId/vouchers'
     | '/api/image/vouchers/$publicId'
     | '/restaurants/$publicId/'
     | '/restaurants/$publicId/analytics/vouchers'
+    | '/restaurants/$publicId/vouchers/endpoints'
     | '/api/image/vouchers/preview/$publicId'
     | '/restaurants/$publicId/analytics/'
+    | '/restaurants/$publicId/vouchers/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -343,12 +364,13 @@ export interface FileRouteTypes {
     | '/restaurants/$publicId/surprise-mechanics'
     | '/restaurants/$publicId/table-planning'
     | '/restaurants/$publicId/team'
-    | '/restaurants/$publicId/vouchers'
     | '/api/image/vouchers/$publicId'
     | '/restaurants/$publicId'
     | '/restaurants/$publicId/analytics/vouchers'
+    | '/restaurants/$publicId/vouchers/endpoints'
     | '/api/image/vouchers/preview/$publicId'
     | '/restaurants/$publicId/analytics'
+    | '/restaurants/$publicId/vouchers'
   id:
     | '__root__'
     | '/'
@@ -368,18 +390,20 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/user-sessions'
     | '/_authenticated/restaurants/'
     | '/_authenticated/restaurants/$publicId/analytics'
+    | '/_authenticated/restaurants/$publicId/vouchers'
     | '/_authenticated/restaurants/$publicId/customers'
     | '/_authenticated/restaurants/$publicId/endpoints'
     | '/_authenticated/restaurants/$publicId/reservations'
     | '/_authenticated/restaurants/$publicId/surprise-mechanics'
     | '/_authenticated/restaurants/$publicId/table-planning'
     | '/_authenticated/restaurants/$publicId/team'
-    | '/_authenticated/restaurants/$publicId/vouchers'
     | '/api/image/vouchers/$publicId'
     | '/_authenticated/restaurants/$publicId/'
     | '/_authenticated/restaurants/$publicId/analytics/vouchers'
+    | '/_authenticated/restaurants/$publicId/vouchers/endpoints'
     | '/api/image/vouchers/preview/$publicId'
     | '/_authenticated/restaurants/$publicId/analytics/'
+    | '/_authenticated/restaurants/$publicId/vouchers/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -517,13 +541,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiImageVouchersPublicIdRouteImport
       parentRoute: typeof ApiRouteRoute
     }
-    '/_authenticated/restaurants/$publicId/vouchers': {
-      id: '/_authenticated/restaurants/$publicId/vouchers'
-      path: '/vouchers'
-      fullPath: '/restaurants/$publicId/vouchers'
-      preLoaderRoute: typeof AuthenticatedRestaurantsPublicIdVouchersRouteImport
-      parentRoute: typeof AuthenticatedRestaurantsPublicIdRouteRoute
-    }
     '/_authenticated/restaurants/$publicId/team': {
       id: '/_authenticated/restaurants/$publicId/team'
       path: '/team'
@@ -566,12 +583,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRestaurantsPublicIdCustomersRouteImport
       parentRoute: typeof AuthenticatedRestaurantsPublicIdRouteRoute
     }
+    '/_authenticated/restaurants/$publicId/vouchers': {
+      id: '/_authenticated/restaurants/$publicId/vouchers'
+      path: '/vouchers'
+      fullPath: '/restaurants/$publicId/vouchers'
+      preLoaderRoute: typeof AuthenticatedRestaurantsPublicIdVouchersRouteRouteImport
+      parentRoute: typeof AuthenticatedRestaurantsPublicIdRouteRoute
+    }
     '/_authenticated/restaurants/$publicId/analytics': {
       id: '/_authenticated/restaurants/$publicId/analytics'
       path: '/analytics'
       fullPath: '/restaurants/$publicId/analytics'
       preLoaderRoute: typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteImport
       parentRoute: typeof AuthenticatedRestaurantsPublicIdRouteRoute
+    }
+    '/_authenticated/restaurants/$publicId/vouchers/': {
+      id: '/_authenticated/restaurants/$publicId/vouchers/'
+      path: '/'
+      fullPath: '/restaurants/$publicId/vouchers/'
+      preLoaderRoute: typeof AuthenticatedRestaurantsPublicIdVouchersIndexRouteImport
+      parentRoute: typeof AuthenticatedRestaurantsPublicIdVouchersRouteRoute
     }
     '/_authenticated/restaurants/$publicId/analytics/': {
       id: '/_authenticated/restaurants/$publicId/analytics/'
@@ -586,6 +617,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/image/vouchers/preview/$publicId'
       preLoaderRoute: typeof ApiImageVouchersPreviewPublicIdRouteImport
       parentRoute: typeof ApiRouteRoute
+    }
+    '/_authenticated/restaurants/$publicId/vouchers/endpoints': {
+      id: '/_authenticated/restaurants/$publicId/vouchers/endpoints'
+      path: '/endpoints'
+      fullPath: '/restaurants/$publicId/vouchers/endpoints'
+      preLoaderRoute: typeof AuthenticatedRestaurantsPublicIdVouchersEndpointsRouteImport
+      parentRoute: typeof AuthenticatedRestaurantsPublicIdVouchersRouteRoute
     }
     '/_authenticated/restaurants/$publicId/analytics/vouchers': {
       id: '/_authenticated/restaurants/$publicId/analytics/vouchers'
@@ -629,15 +667,33 @@ const AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren =
     AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteChildren,
   )
 
+interface AuthenticatedRestaurantsPublicIdVouchersRouteRouteChildren {
+  AuthenticatedRestaurantsPublicIdVouchersEndpointsRoute: typeof AuthenticatedRestaurantsPublicIdVouchersEndpointsRoute
+  AuthenticatedRestaurantsPublicIdVouchersIndexRoute: typeof AuthenticatedRestaurantsPublicIdVouchersIndexRoute
+}
+
+const AuthenticatedRestaurantsPublicIdVouchersRouteRouteChildren: AuthenticatedRestaurantsPublicIdVouchersRouteRouteChildren =
+  {
+    AuthenticatedRestaurantsPublicIdVouchersEndpointsRoute:
+      AuthenticatedRestaurantsPublicIdVouchersEndpointsRoute,
+    AuthenticatedRestaurantsPublicIdVouchersIndexRoute:
+      AuthenticatedRestaurantsPublicIdVouchersIndexRoute,
+  }
+
+const AuthenticatedRestaurantsPublicIdVouchersRouteRouteWithChildren =
+  AuthenticatedRestaurantsPublicIdVouchersRouteRoute._addFileChildren(
+    AuthenticatedRestaurantsPublicIdVouchersRouteRouteChildren,
+  )
+
 interface AuthenticatedRestaurantsPublicIdRouteRouteChildren {
   AuthenticatedRestaurantsPublicIdAnalyticsRouteRoute: typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren
+  AuthenticatedRestaurantsPublicIdVouchersRouteRoute: typeof AuthenticatedRestaurantsPublicIdVouchersRouteRouteWithChildren
   AuthenticatedRestaurantsPublicIdCustomersRoute: typeof AuthenticatedRestaurantsPublicIdCustomersRoute
   AuthenticatedRestaurantsPublicIdEndpointsRoute: typeof AuthenticatedRestaurantsPublicIdEndpointsRoute
   AuthenticatedRestaurantsPublicIdReservationsRoute: typeof AuthenticatedRestaurantsPublicIdReservationsRoute
   AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute: typeof AuthenticatedRestaurantsPublicIdSurpriseMechanicsRoute
   AuthenticatedRestaurantsPublicIdTablePlanningRoute: typeof AuthenticatedRestaurantsPublicIdTablePlanningRoute
   AuthenticatedRestaurantsPublicIdTeamRoute: typeof AuthenticatedRestaurantsPublicIdTeamRoute
-  AuthenticatedRestaurantsPublicIdVouchersRoute: typeof AuthenticatedRestaurantsPublicIdVouchersRoute
   AuthenticatedRestaurantsPublicIdIndexRoute: typeof AuthenticatedRestaurantsPublicIdIndexRoute
 }
 
@@ -645,6 +701,8 @@ const AuthenticatedRestaurantsPublicIdRouteRouteChildren: AuthenticatedRestauran
   {
     AuthenticatedRestaurantsPublicIdAnalyticsRouteRoute:
       AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren,
+    AuthenticatedRestaurantsPublicIdVouchersRouteRoute:
+      AuthenticatedRestaurantsPublicIdVouchersRouteRouteWithChildren,
     AuthenticatedRestaurantsPublicIdCustomersRoute:
       AuthenticatedRestaurantsPublicIdCustomersRoute,
     AuthenticatedRestaurantsPublicIdEndpointsRoute:
@@ -657,8 +715,6 @@ const AuthenticatedRestaurantsPublicIdRouteRouteChildren: AuthenticatedRestauran
       AuthenticatedRestaurantsPublicIdTablePlanningRoute,
     AuthenticatedRestaurantsPublicIdTeamRoute:
       AuthenticatedRestaurantsPublicIdTeamRoute,
-    AuthenticatedRestaurantsPublicIdVouchersRoute:
-      AuthenticatedRestaurantsPublicIdVouchersRoute,
     AuthenticatedRestaurantsPublicIdIndexRoute:
       AuthenticatedRestaurantsPublicIdIndexRoute,
   }
