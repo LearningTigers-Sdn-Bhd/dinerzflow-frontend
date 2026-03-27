@@ -43,6 +43,21 @@ type VoucherInfo = {
 	available_redemptions: number;
 };
 
+const extractPublicIdFromScan = (rawText: string) => {
+	const text = rawText.trim();
+	if (!text) return "";
+
+	try {
+		const parsedUrl = new URL(text);
+		const segment = parsedUrl.pathname.split("/").filter(Boolean).pop();
+		return segment?.trim() ?? "";
+	} catch {
+		const sanitized = text.split(/[?#]/)[0];
+		const segment = sanitized.split("/").filter(Boolean).pop();
+		return segment?.trim() ?? "";
+	}
+};
+
 export function ScanVoucherForm({
 	payload,
 	close,
@@ -100,7 +115,7 @@ export function ScanVoucherForm({
 			setIsVerifying(true);
 
 			try {
-				const publicId = text.includes("/") ? text.split("/").pop() : text;
+				const publicId = extractPublicIdFromScan(text);
 				if (!publicId) throw new Error("Invalid QR Code");
 
 				const result = await verifyVoucherFn({

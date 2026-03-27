@@ -1,5 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
+import { format, isValid } from "date-fns";
 import { Eye } from "lucide-react";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
@@ -8,10 +8,27 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { Voucher } from "@/server/api/vouchers/schema";
 import { type VoucherActionHandlers, VoucherActionMenu } from "./action-menu";
 
-const voucherTypeLabels: Record<string, string> = {
+const voucherTypeLabels: Record<Voucher["voucher_type"], string> = {
 	percentage: "Percentage (%)",
 	fixed: "Fixed Amount",
 	free_items: "Free Items",
+};
+
+const renderDateValue = (date: string | null, emptyLabel: string) => {
+	if (!date) {
+		return (
+			<span className="text-muted-foreground italic text-xs">{emptyLabel}</span>
+		);
+	}
+
+	const parsed = new Date(date);
+	if (!isValid(parsed)) {
+		return (
+			<span className="text-muted-foreground italic text-xs">Invalid date</span>
+		);
+	}
+
+	return format(parsed, "MMM d, yyyy HH:mm");
 };
 
 export const getVoucherColumns = (
@@ -54,8 +71,12 @@ export const getVoucherColumns = (
 				<DataTableColumnHeader column={column} title="Type" />
 			),
 			cell: ({ row }) => {
-				const type = row.getValue("voucher_type") as string;
-				return <span className="text-sm">{voucherTypeLabels[type]}</span>;
+				const type = row.getValue("voucher_type") as Voucher["voucher_type"];
+				return (
+					<span className="text-sm">
+						{voucherTypeLabels[type] ?? "Unknown"}
+					</span>
+				);
 			},
 		},
 		{
@@ -87,6 +108,7 @@ export const getVoucherColumns = (
 							checked={row.original.is_public}
 							onCheckedChange={() => actions.onTogglePublic(row.original)}
 							disabled={!permissions.canEditVouchers}
+							aria-label={`Toggle public visibility for ${row.original.name}`}
 						/>
 					</div>
 				);
@@ -140,19 +162,48 @@ export const getVoucherColumns = (
 			},
 		},
 		{
+			id: "remaining",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Remaining" />
+			),
+			cell: ({ row }) => {
+				const isLimited = row.original.is_limited;
+				const available = row.original.available_count;
+				if (!isLimited) {
+					return (
+						<span className="text-muted-foreground italic text-xs">
+							Unlimited
+						</span>
+					);
+				}
+				if (available === null || available === undefined) {
+					return (
+						<span className="text-muted-foreground italic text-xs">—</span>
+					);
+				}
+				return (
+					<Badge
+						variant={
+							available === 0
+								? "destructive"
+								: available <= 5
+									? "secondary"
+									: "outline"
+						}
+					>
+						{available === 0 ? "Full" : available}
+					</Badge>
+				);
+			},
+		},
+		{
 			accessorKey: "valid_from",
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Start From" />
 			),
 			cell: ({ row }) => {
 				const date = row.getValue("valid_from") as string | null;
-				return date ? (
-					format(new Date(date), "MMM d, yyyy HH:mm")
-				) : (
-					<span className="text-muted-foreground italic text-xs">
-						Immediate
-					</span>
-				);
+				return renderDateValue(date, "Immediate");
 			},
 		},
 		{
@@ -162,11 +213,7 @@ export const getVoucherColumns = (
 			),
 			cell: ({ row }) => {
 				const date = row.getValue("valid_until") as string | null;
-				return date ? (
-					format(new Date(date), "MMM d, yyyy HH:mm")
-				) : (
-					<span className="text-muted-foreground italic text-xs">Never</span>
-				);
+				return renderDateValue(date, "Never");
 			},
 		},
 		{

@@ -12,7 +12,7 @@ import type { voucherImageDataSchema } from "./types";
  * Server function to generate a voucher image PNG.
  * Follows TanStack Start best practices with createServerFn.
  */
-export const generateVoucherImageFn = createServerFn({ method: "GET" })
+export const generateVoucherImageFn = createServerFn({ method: "POST" })
 	.inputValidator(
 		(data: {
 			data: z.infer<typeof voucherImageDataSchema>;
@@ -125,9 +125,6 @@ export async function generateVoucherImageResponse(
 		});
 	} catch (error) {
 		console.error("[generateVoucherImageResponse] Wrapper error:", error);
-		return new Response(
-			`Internal Server Error: ${error instanceof Error ? error.message : "Unknown error"}`,
-			{ status: 500 },
-		);
+		return new Response("Internal Server Error", { status: 500 });
 	}
 }

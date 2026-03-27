@@ -1,4 +1,4 @@
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import {
 	createFileRoute,
 	redirect,
@@ -12,6 +12,8 @@ import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { Button } from "@/components/ui/button";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { ScanVoucherForm } from "@/features/restaurants/vouchers/form/scan-voucher-form";
+import { DistributeAllVouchersModal } from "@/features/restaurants/vouchers/modal/distribute-all-vouchers-modal";
+import { DistributeVoucherModal } from "@/features/restaurants/vouchers/modal/distribute-voucher-modal";
 import { VouchersActionsProvider } from "@/features/restaurants/vouchers/vouchers-actions-context";
 import { VouchersHeader } from "@/features/restaurants/vouchers/vouchers-header";
 import { VoucherPreviewModal } from "@/features/restaurants/vouchers/vouchers-preview-modal";
@@ -31,8 +33,6 @@ import {
 	bulkRestoreVouchers,
 	bulkTogglePublicVouchers,
 	createVoucher,
-	distributeAllVouchersToAllFn,
-	distributeVoucherToAllFn,
 	forceDeleteVoucher,
 	restoreVoucher,
 	updateVoucher,
@@ -77,7 +77,7 @@ function canViewVouchers(
 }
 
 export const Route = createFileRoute(
-	"/_authenticated/restaurants/$publicId/vouchers",
+	"/_authenticated/restaurants/$publicId/vouchers/",
 )({
 	validateSearch: zodValidator(voucherSearchSchema),
 	search: {
@@ -124,7 +124,6 @@ function VouchersPageComponent() {
 	const { publicId } = Route.useParams();
 	const search = Route.useSearch();
 	const { open, close } = useModal();
-	const queryClient = useQueryClient();
 
 	const { data: restaurantData } = useSuspenseQuery(
 		restaurantQueryOptions(publicId),
@@ -265,27 +264,8 @@ function VouchersPageComponent() {
 					title: "Distribute Voucher to All?",
 					description: `This will assign "${voucher.name}" to EVERY customer in your restaurant database. Proceed?`,
 					size: "sm",
-					Content: ConfirmModal,
-					payload: {
-						variant: "default",
-						confirmLabel: "Distribute Now",
-						onConfirm: async () => {
-							const result = await distributeVoucherToAllFn({
-								data: { restaurantId: publicId, id: voucher.public_id },
-							});
-							if (result.success) {
-								toast.success(
-									result.message || "Distribution started successfully",
-								);
-								queryClient.invalidateQueries({
-									queryKey: ["customers", "vouchers", publicId],
-								});
-								close();
-							} else {
-								toast.error(result.message || "Failed to distribute voucher");
-							}
-						},
-					},
+					Content: DistributeVoucherModal,
+					payload: { restaurantId: publicId, voucher },
 				});
 			},
 			openDistributeAllToAllConfirm: () => {
@@ -294,29 +274,8 @@ function VouchersPageComponent() {
 					description:
 						"This will assign EVERY active (non-archived) voucher to EVERY customer. This action might send multiple notifications to customers. Proceed?",
 					size: "sm",
-					Content: ConfirmModal,
-					payload: {
-						variant: "destructive",
-						confirmLabel: "Distribute All",
-						onConfirm: async () => {
-							const result = await distributeAllVouchersToAllFn({
-								data: { restaurantId: publicId },
-							});
-							if (result.success) {
-								toast.success(
-									result.message || "Bulk distribution started successfully",
-								);
-								queryClient.invalidateQueries({
-									queryKey: ["customers", "vouchers", publicId],
-								});
-								close();
-							} else {
-								toast.error(
-									result.message || "Failed to start bulk distribution",
-								);
-							}
-						},
-					},
+					Content: DistributeAllVouchersModal,
+					payload: { restaurantId: publicId },
 				});
 			},
 			openDistributeModal: () => {
@@ -421,7 +380,7 @@ function VouchersPageComponent() {
 				});
 			},
 		}),
-		[open, close, publicId, queryClient],
+		[open, close, publicId],
 	);
 
 	const breadcrumbs = useMemo(
@@ -446,11 +405,12 @@ function VouchersPageComponent() {
 					canArchiveVouchers: permissions.canArchiveVouchers,
 					canForceDeleteVouchers: permissions.canForceDeleteVouchers,
 					canRedeemVouchers: permissions.canRedeemVouchers,
+					canViewVoucherEndpoints: permissions.canViewVoucherEndpoints,
 				},
 			}}
 		>
 			<div className="space-y-6">
-				<VouchersHeader />
+				<VouchersHeader publicId={publicId} />
 				<VouchersTable
 					data={vouchers as Voucher[]}
 					search={search}

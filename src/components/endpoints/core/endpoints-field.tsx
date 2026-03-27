@@ -10,13 +10,18 @@ import {
 
 interface EndpointsFieldProps {
 	url: string;
+	restaurantId?: string;
 }
 
-export function EndpointsField({ url }: EndpointsFieldProps) {
+export function EndpointsField({ url, restaurantId }: EndpointsFieldProps) {
 	const [copied, setCopied] = useState(false);
 
+	const displayUrl = restaurantId
+		? url.replace(":restaurant_id", restaurantId)
+		: url;
+
 	const handleCopy = () => {
-		navigator.clipboard.writeText(url);
+		navigator.clipboard.writeText(displayUrl);
 		setCopied(true);
 		toast.success("URL copied to clipboard");
 		setTimeout(() => setCopied(false), 2000);
@@ -28,7 +33,7 @@ export function EndpointsField({ url }: EndpointsFieldProps) {
 				<Globe className="h-3.5 w-3.5 text-muted-foreground/60" />
 			</InputGroupAddon>
 			<InputGroupInput
-				value={url}
+				value={displayUrl}
 				readOnly
 				className="text-[11px] font-mono text-muted-foreground/80 px-2"
 			/>

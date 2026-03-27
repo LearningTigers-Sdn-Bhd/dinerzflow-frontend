@@ -1,14 +1,20 @@
-import { Plus, Send, Share2, Ticket } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
+import { Code2, Plus, Send, Share2, Ticket } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
+import { cn } from "@/lib/utils";
 import { useVouchersActions } from "./vouchers-actions-context";
 
-export function VouchersHeader() {
+export function VouchersHeader({ publicId }: { publicId: string }) {
 	const {
 		openCreateModal,
 		openDistributeAllToAllConfirm,
 		openDistributeModal,
-		permissions: { canCreateVouchers, canEditVouchers },
+		permissions: {
+			canCreateVouchers,
+			canEditVouchers,
+			canViewVoucherEndpoints,
+		},
 	} = useVouchersActions();
 
 	return (
@@ -18,6 +24,19 @@ export function VouchersHeader() {
 			icon={Ticket}
 		>
 			<div className="flex flex-col gap-2 md:flex-row md:items-center">
+				{canViewVoucherEndpoints && (
+					<Link
+						to="/restaurants/$publicId/vouchers/endpoints"
+						params={{ publicId }}
+						className={cn(
+							buttonVariants({ variant: "outline" }),
+							"w-full md:w-auto",
+						)}
+					>
+						<Code2 className="mr-2 h-4 w-4" />
+						API Endpoints
+					</Link>
+				)}
 				{canEditVouchers && (
 					<Button
 						variant="outline"

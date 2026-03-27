@@ -13,6 +13,7 @@ import {
 	distributeVoucherToCustomersFn,
 	forceDeleteVoucherFn,
 	getVoucherFn,
+	getVoucherOwnershipFn,
 	getVouchersFn,
 	redeemVoucherFn,
 	restoreVoucherFn,
@@ -183,6 +184,7 @@ export {
 	distributeAllVouchersToAllFn,
 	distributeVoucherToAllFn,
 	distributeVoucherToCustomersFn,
+	getVoucherOwnershipFn,
 	redeemVoucherFn,
 	verifyVoucherFn,
 };

@@ -7,6 +7,7 @@ export type VouchersPermissions = {
 	canArchiveVouchers: boolean;
 	canForceDeleteVouchers: boolean;
 	canRedeemVouchers: boolean;
+	canViewVoucherEndpoints: boolean;
 };
 
 export type VouchersActionsContextValue = {
