@@ -35,6 +35,8 @@ interface DataTableProviderProps<TData> {
 		manualSorting?: boolean;
 		manualPagination?: boolean;
 		pageCount?: number;
+		rowSelection?: Record<string, boolean>;
+		onRowSelectionChange?: OnChangeFn<Record<string, boolean>>;
 	};
 	enableRowSelection?: boolean;
 }
@@ -114,12 +116,12 @@ export function DataTableProvider<TData>({
 		state: {
 			sorting: resolvedSorting ?? internalSorting,
 			columnVisibility,
-			rowSelection,
+			rowSelection: controlled?.rowSelection ?? rowSelection,
 			columnFilters: resolvedColumnFilters ?? internalColumnFilters,
 			pagination: resolvedPagination ?? internalPagination,
 		},
 		enableRowSelection,
-		onRowSelectionChange: setRowSelection,
+		onRowSelectionChange: controlled?.onRowSelectionChange ?? setRowSelection,
 		onSortingChange: resolvedOnSortingChange ?? setInternalSorting,
 		onColumnVisibilityChange: setColumnVisibility,
 		onColumnFiltersChange:

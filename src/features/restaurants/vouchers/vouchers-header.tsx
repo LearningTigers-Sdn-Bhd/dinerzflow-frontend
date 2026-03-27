@@ -1,4 +1,4 @@
-import { Plus, Send, Ticket } from "lucide-react";
+import { Plus, Send, Share2, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { useVouchersActions } from "./vouchers-actions-context";
@@ -7,6 +7,7 @@ export function VouchersHeader() {
 	const {
 		openCreateModal,
 		openDistributeAllToAllConfirm,
+		openDistributeModal,
 		permissions: { canCreateVouchers, canEditVouchers },
 	} = useVouchersActions();
 
@@ -25,6 +26,16 @@ export function VouchersHeader() {
 					>
 						<Send className="mr-2 h-4 w-4" />
 						Send All Vouchers
+					</Button>
+				)}
+				{canEditVouchers && (
+					<Button
+						variant="outline"
+						onClick={openDistributeModal}
+						className="w-full md:w-auto"
+					>
+						<Share2 className="mr-2 h-4 w-4" />
+						Distribute Vouchers
 					</Button>
 				)}
 				{canCreateVouchers && (

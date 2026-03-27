@@ -300,6 +300,42 @@ export const distributeVoucherToAllFn = createServerFn({ method: "POST" })
 		}
 	});
 
+export const distributeVoucherToCustomersFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(data: {
+			restaurantId: string;
+			voucher_ids: string[];
+			customer_ids: string[];
+		}) => data,
+	)
+	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
+		try {
+			return await ky
+				.post(
+					`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/distribute`,
+					{
+						headers: getAuthJsonHeaders(),
+						json: {
+							voucher_ids: data.voucher_ids,
+							customer_ids: data.customer_ids,
+						},
+					},
+				)
+				.json();
+		} catch (error: unknown) {
+			if (error instanceof HTTPError) {
+				const errorData = (await error.response
+					.json()
+					.catch(() => ({}))) as Record<string, string>;
+				return {
+					success: false,
+					message: errorData.message || "Failed to distribute vouchers",
+				};
+			}
+			return { success: false, message: "Network or server error occurred" };
+		}
+	});
+
 export const distributeAllVouchersToAllFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {

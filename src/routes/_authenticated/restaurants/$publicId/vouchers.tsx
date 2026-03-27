@@ -51,6 +51,16 @@ const LazyVoucherForm = lazy(() =>
 
 const VoucherFormModal = createLazyFormModal(LazyVoucherForm);
 
+const LazyDistributeVoucherForm = lazy(() =>
+	import(
+		"@/features/restaurants/vouchers/form/distribute-voucher/distribute-voucher-form"
+	).then((module) => ({ default: module.DistributeVoucherForm })),
+);
+
+const DistributeVoucherFormModal = createLazyFormModal(
+	LazyDistributeVoucherForm,
+);
+
 function canViewVouchers(
 	sessionRole: string | undefined,
 	restaurantRole: string | null | undefined,
@@ -309,6 +319,18 @@ function VouchersPageComponent() {
 					},
 				});
 			},
+			openDistributeModal: () => {
+				open({
+					title: "Distribute Vouchers",
+					description: "Select vouchers and customers to distribute to.",
+					size: "full",
+					showCloseButton: true,
+					Content: DistributeVoucherFormModal,
+					payload: {
+						restaurantId: publicId,
+					},
+				});
+			},
 			openScanModal: () => {
 				open({
 					title: "Scan Voucher",
@@ -417,6 +439,7 @@ function VouchersPageComponent() {
 		<VouchersActionsProvider
 			value={{
 				...voucherActions,
+				openDistributeModal: voucherActions.openDistributeModal,
 				permissions: {
 					canCreateVouchers: permissions.canCreateVouchers,
 					canEditVouchers: permissions.canEditVouchers,
