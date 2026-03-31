@@ -27,7 +27,6 @@ export const restaurantSchema = z.object({
 	description: z.string().nullable(),
 	active_status: z.boolean(),
 	payment_status: z.boolean(),
-	webhook_url: z.string().url().nullable(),
 	deleted_at: z.string().nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
@@ -89,7 +88,6 @@ export const restaurantFormSchema = z
 		slug: z.string().optional().nullable(),
 		description: z.string().optional().nullable(),
 		active_status: z.boolean().default(true),
-		webhook_url: z.string().url().optional().nullable().or(z.literal("")),
 		custom_labels_attributes: z
 			.array(
 				z.object({
@@ -117,7 +115,6 @@ export const restaurantFormSchema = z
 		return {
 			...data,
 			slug: data.slug?.trim().toLowerCase(),
-			webhook_url: data.webhook_url === "" ? null : data.webhook_url,
 		};
 	});
 

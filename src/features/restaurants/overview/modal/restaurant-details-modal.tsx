@@ -1,4 +1,4 @@
-import { Globe, Hash, Info, Link2 } from "lucide-react";
+import { Hash, Info, Link2 } from "lucide-react";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Separator } from "@/components/ui/separator";
 import type { Restaurant } from "@/server/api/restaurants/schema";
@@ -27,12 +27,6 @@ export function RestaurantDetailsModal({
 					label="Public ID"
 					value={restaurant.public_id}
 					icon={Hash}
-				/>
-
-				<CopyableField
-					label="Webhook URL"
-					value={restaurant.webhook_url || "Not configured"}
-					icon={Globe}
 				/>
 			</div>
 

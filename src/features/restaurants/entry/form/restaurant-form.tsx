@@ -38,7 +38,6 @@ export function RestaurantForm({
 			slug: payload.initialData?.slug ?? "",
 			description: payload.initialData?.description ?? "",
 			active_status: payload.initialData?.active_status ?? true,
-			webhook_url: payload.initialData?.webhook_url ?? "",
 			custom_labels_attributes:
 				payload.initialData?.custom_labels?.map((cl) => ({
 					id: cl.id,
