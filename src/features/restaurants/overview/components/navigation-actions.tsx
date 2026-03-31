@@ -52,7 +52,7 @@ export function NavigationActions({ restaurant }: NavigationActionsProps) {
 						to="/restaurants/$publicId/endpoints"
 						params={{ publicId: restaurant.public_id }}
 						icon={Webhook}
-						title="Webhooks"
+						title="Inbound Webhook"
 						description="External integration settings"
 						variant="default"
 					/>
