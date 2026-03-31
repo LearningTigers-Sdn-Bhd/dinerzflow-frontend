@@ -73,27 +73,6 @@ export const GeneralSection = withForm({
 					)}
 				</form.Field>
 
-				<form.Field name="webhook_url">
-					{(field) => (
-						<div className="space-y-1">
-							<Label htmlFor={field.name}>Webhook URL</Label>
-							<Input
-								id={field.name}
-								name={field.name}
-								value={field.state.value ?? ""}
-								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
-								placeholder="https://api.example.com/webhook"
-							/>
-							{field.state.meta.errors ? (
-								<p className="text-xs text-destructive">
-									{field.state.meta.errors.join(", ")}
-								</p>
-							) : null}
-						</div>
-					)}
-				</form.Field>
-
 				<form.Field name="active_status">
 					{(field) => (
 						<div className="flex items-center gap-2 pt-2">
