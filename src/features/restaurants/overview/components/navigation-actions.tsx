@@ -49,10 +49,10 @@ export function NavigationActions({ restaurant }: NavigationActionsProps) {
 				/>
 				{canViewWebhooks && (
 					<QuickButton
-						to="/restaurants/$publicId/endpoints"
+						to="/restaurants/$publicId/webhooks"
 						params={{ publicId: restaurant.public_id }}
 						icon={Webhook}
-						title="Inbound Webhook"
+						title="Webhooks"
 						description="External integration settings"
 						variant="default"
 					/>

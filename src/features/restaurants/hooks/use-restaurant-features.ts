@@ -13,10 +13,14 @@ export function useRestaurantFeatures(publicId: string) {
 	const isSurpriseMechanicsEnabled = features.some(
 		(f: { feature: string }) => f.feature === "surprise_mechanics",
 	);
+	const isExposeApiDocsEnabled = features.some(
+		(f: { feature: string }) => f.feature === "expose_api_docs",
+	);
 
 	return {
 		isTableReservationEnabled,
 		isSurpriseMechanicsEnabled,
+		isExposeApiDocsEnabled,
 		features,
 	};
 }

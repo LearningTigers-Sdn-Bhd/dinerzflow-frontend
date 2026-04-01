@@ -1,20 +1,19 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { EndpointCard } from "@/components/endpoints/core/endpoint-card";
-import { webhookEndpointListOptions } from "@/server/api/webhook-endpoints";
-import type { WebhookEndpoint } from "@/server/api/webhook-endpoints/schema";
-import { useEndpointsActions } from "./endpoints-context";
-import { EndpointsHeading } from "./endpoints-heading";
+import { inboundEndpointListOptions } from "@/server/api/inbound-endpoints";
+import type { InboundEndpoint } from "@/server/api/inbound-endpoints/schema";
+import { useInboundEndpointsActions } from "./endpoints-context";
 
-interface EndpointsPageProps {
+interface InboundEndpointsPageProps {
 	publicId: string;
 }
 
-export function EndpointsPage({ publicId }: EndpointsPageProps) {
+export function InboundEndpointsPage({ publicId }: InboundEndpointsPageProps) {
 	const { data: endpoints } = useSuspenseQuery(
-		webhookEndpointListOptions(publicId),
+		inboundEndpointListOptions(publicId),
 	);
-	const { isTableReservationEnabled } = useEndpointsActions();
+	const { isTableReservationEnabled } = useInboundEndpointsActions();
 
 	const allowedCategories = useMemo(
 		() => [
@@ -26,7 +25,7 @@ export function EndpointsPage({ publicId }: EndpointsPageProps) {
 	);
 
 	const groupedEndpoints = useMemo(() => {
-		const groups: Record<string, WebhookEndpoint[]> = Object.fromEntries(
+		const groups: Record<string, InboundEndpoint[]> = Object.fromEntries(
 			allowedCategories.map((cat) => [cat, []]),
 		);
 
@@ -41,8 +40,6 @@ export function EndpointsPage({ publicId }: EndpointsPageProps) {
 
 	return (
 		<div className="space-y-10">
-			<EndpointsHeading />
-
 			{Object.entries(groupedEndpoints).map(([category, items]) => (
 				<section key={category} className="space-y-6">
 					<div className="flex items-center gap-4">
