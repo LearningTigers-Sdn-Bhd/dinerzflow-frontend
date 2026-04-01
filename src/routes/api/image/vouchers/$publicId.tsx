@@ -19,7 +19,17 @@ export const Route = createFileRoute("/api/image/vouchers/$publicId")({
 						isPreview: false,
 					});
 				} catch (error) {
-					console.error("Voucher image generation error:", error);
+					if (error instanceof Error && "response" in error) {
+						const kyError = error as { response: Response };
+						if (kyError.response.status === 404) {
+							console.warn(
+								`[api/image/vouchers] Voucher not found: ${params.publicId}`,
+							);
+							return new Response("Voucher not found", { status: 404 });
+						}
+					}
+
+					console.error("[api/image/vouchers] Generation error:", error);
 					return new Response("Failed to generate image", { status: 500 });
 				}
 			},
