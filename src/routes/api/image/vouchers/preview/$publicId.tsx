@@ -33,7 +33,10 @@ export const Route = createFileRoute("/api/image/vouchers/preview/$publicId")({
 						}
 					}
 
-					console.error("[api/image/vouchers/preview] Generation error:", error);
+					console.error(
+						"[api/image/vouchers/preview] Generation error:",
+						error,
+					);
 					return new Response("Failed to generate preview image", {
 						status: 500,
 					});

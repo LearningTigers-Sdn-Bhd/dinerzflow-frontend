@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { webhookEndpointDetailOptions } from "@/server/api/webhook-endpoints";
+import { inboundEndpointDetailOptions } from "@/server/api/inbound-endpoints";
 
 const EMPTY_LIVE_DATA: LiveContextItem[] = [];
 
@@ -52,7 +52,7 @@ function EndpointDetailModalContent({
 	close,
 }: EndpointDetailPayload & { close: () => void }) {
 	const { data: endpoint } = useSuspenseQuery(
-		webhookEndpointDetailOptions(restaurantId, slug),
+		inboundEndpointDetailOptions(restaurantId, slug),
 	);
 
 	const [activeOptionalFields, setActiveOptionalFields] = useState<string[]>(

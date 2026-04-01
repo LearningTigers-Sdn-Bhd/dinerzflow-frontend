@@ -1,4 +1,4 @@
-import { LayoutPanelTop, Sparkles } from "lucide-react";
+import { BookOpen, LayoutPanelTop, Sparkles } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { RestaurantFormValues } from "@/server/api/restaurants/schema";
@@ -131,6 +131,71 @@ export const FeaturesSection = withForm({
 												} else {
 													const index = currentFeatures.findIndex(
 														(f) => f.feature === "surprise_mechanics",
+													);
+													if (index > -1) {
+														field.removeValue(index);
+													}
+												}
+											}
+										}}
+									/>
+								);
+							}}
+						</form.Field>
+					</div>
+
+					<div className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm">
+						<div className="space-y-0.5">
+							<div className="flex items-center gap-2">
+								<BookOpen className="size-4 text-primary" />
+								<Label className="text-base font-semibold">
+									Expose API Docs
+								</Label>
+							</div>
+							<p className="text-sm text-muted-foreground">
+								Allow public access to restaurant API documentation for vouchers
+								and other services.
+							</p>
+						</div>
+						<form.Field name="restaurant_features_attributes" mode="array">
+							{(field) => {
+								const currentFeatures = field.state.value || [];
+								const exposeApiDocsFeature = currentFeatures.find(
+									(f) => f.feature === "expose_api_docs" && !f._destroy,
+								);
+								const existingFeature = currentFeatures.find(
+									(f) => f.feature === "expose_api_docs",
+								);
+
+								return (
+									<Switch
+										checked={!!exposeApiDocsFeature}
+										onCheckedChange={(checked) => {
+											if (checked) {
+												if (existingFeature?.id) {
+													const updatedFeatures = currentFeatures.map((f) =>
+														f.feature === "expose_api_docs"
+															? { ...f, _destroy: false }
+															: f,
+													);
+													field.handleChange(updatedFeatures);
+												} else if (!existingFeature) {
+													field.pushValue({
+														feature: "expose_api_docs",
+														_destroy: false,
+													});
+												}
+											} else {
+												if (existingFeature?.id) {
+													const updatedFeatures = currentFeatures.map((f) =>
+														f.feature === "expose_api_docs"
+															? { ...f, _destroy: true }
+															: f,
+													);
+													field.handleChange(updatedFeatures);
+												} else {
+													const index = currentFeatures.findIndex(
+														(f) => f.feature === "expose_api_docs",
 													);
 													if (index > -1) {
 														field.removeValue(index);

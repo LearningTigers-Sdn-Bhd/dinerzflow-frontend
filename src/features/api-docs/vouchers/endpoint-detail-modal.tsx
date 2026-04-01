@@ -12,15 +12,20 @@ import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { voucherEndpointDetailOptions } from "@/server/api/voucher-endpoints";
+import {
+	publicVoucherEndpointDetailOptions,
+	voucherEndpointDetailOptions,
+} from "@/server/api/api-docs/vouchers";
+import type { VoucherEndpoint } from "@/server/api/api-docs/vouchers/schema";
 
 interface VoucherEndpointDetailPayload {
 	restaurantId: string;
 	slug: string;
+	isPublic?: boolean;
 }
 
 export function VoucherEndpointDetailModal({
-	payload: { restaurantId, slug },
+	payload: { restaurantId, slug, isPublic },
 	close,
 }: ModalContentProps<VoucherEndpointDetailPayload>) {
 	return (
@@ -31,24 +36,94 @@ export function VoucherEndpointDetailModal({
 				</div>
 			}
 		>
-			<VoucherEndpointDetailModalContent
+			<VoucherEndpointDetailModalSwitch
 				restaurantId={restaurantId}
 				slug={slug}
+				isPublic={isPublic}
 				close={close}
 			/>
 		</Suspense>
 	);
 }
 
-function VoucherEndpointDetailModalContent({
+function VoucherEndpointDetailModalSwitch({
+	restaurantId,
+	slug,
+	isPublic,
+	close,
+}: VoucherEndpointDetailPayload & { close: () => void }) {
+	if (isPublic) {
+		return (
+			<PublicVoucherEndpointDetailModalContent
+				restaurantId={restaurantId}
+				slug={slug}
+				close={close}
+			/>
+		);
+	}
+
+	return (
+		<AuthenticatedVoucherEndpointDetailModalContent
+			restaurantId={restaurantId}
+			slug={slug}
+			close={close}
+		/>
+	);
+}
+
+function PublicVoucherEndpointDetailModalContent({
 	restaurantId,
 	slug,
 	close,
-}: VoucherEndpointDetailPayload & { close: () => void }) {
+}: {
+	restaurantId: string;
+	slug: string;
+	close: () => void;
+}) {
+	const { data: endpoint } = useSuspenseQuery(
+		publicVoucherEndpointDetailOptions(restaurantId, slug),
+	);
+
+	return (
+		<VoucherEndpointDetailModalContent
+			endpoint={endpoint}
+			restaurantId={restaurantId}
+			close={close}
+		/>
+	);
+}
+
+function AuthenticatedVoucherEndpointDetailModalContent({
+	restaurantId,
+	slug,
+	close,
+}: {
+	restaurantId: string;
+	slug: string;
+	close: () => void;
+}) {
 	const { data: endpoint } = useSuspenseQuery(
 		voucherEndpointDetailOptions(restaurantId, slug),
 	);
 
+	return (
+		<VoucherEndpointDetailModalContent
+			endpoint={endpoint}
+			restaurantId={restaurantId}
+			close={close}
+		/>
+	);
+}
+
+function VoucherEndpointDetailModalContent({
+	endpoint,
+	restaurantId,
+	close,
+}: {
+	endpoint: VoucherEndpoint;
+	restaurantId: string;
+	close: () => void;
+}) {
 	const [activeOptionalFields, setActiveOptionalFields] = useState<string[]>(
 		[],
 	);

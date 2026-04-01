@@ -7,15 +7,15 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { useEndpointsActions } from "@/features/restaurants/endpoints/endpoints-context";
-import type { WebhookEndpoint } from "@/server/api/webhook-endpoints/schema";
+import { useInboundEndpointsActions } from "@/features/restaurants/webhooks/inbound/endpoints-context";
+import type { InboundEndpoint } from "@/server/api/inbound-endpoints/schema";
 
 interface EndpointCardProps {
-	endpoint: WebhookEndpoint;
+	endpoint: InboundEndpoint;
 }
 
 export function EndpointCard({ endpoint }: EndpointCardProps) {
-	const { openDetails } = useEndpointsActions();
+	const { openDetails } = useInboundEndpointsActions();
 
 	return (
 		<Card className="h-full flex flex-col justify-between">
