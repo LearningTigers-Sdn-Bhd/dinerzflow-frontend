@@ -12,6 +12,13 @@ import { TheSolutionSection } from "@/features/landing/the-solution-section";
 import { WhyChooseUsSection } from "@/features/landing/why-choose-us-section";
 
 export const Route = createFileRoute("/")({
+	head: () => ({
+		meta: [
+			{
+				title: "DinerzFlow - Streamline Your Restaurant Operations with Ease",
+			},
+		],
+	}),
 	component: App,
 });
 

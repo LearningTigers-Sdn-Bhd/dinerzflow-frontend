@@ -60,9 +60,15 @@ export const Route = createFileRoute(
 	loaderDeps: ({ search }) => ({ search }),
 	loader: async ({ context, params, deps }) => {
 		try {
+			const restaurantData = await context.queryClient.ensureQueryData(
+				restaurantQueryOptions(params.publicId),
+			);
 			await context.queryClient.ensureQueryData(
 				restaurantTeamQueryOptions(params.publicId, deps.search),
 			);
+			return {
+				restaurant: restaurantData.data,
+			};
 		} catch (error) {
 			if (isForbiddenOrNotFoundError(error)) {
 				throw redirect({
@@ -73,6 +79,13 @@ export const Route = createFileRoute(
 			throw error;
 		}
 	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Team] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 	component: RouteComponent,
 });
 

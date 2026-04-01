@@ -4,10 +4,26 @@ import { VoucherEndpointDetailModal } from "@/features/api-docs/vouchers/endpoin
 import { VoucherEndpointsActionsProvider } from "@/features/api-docs/vouchers/endpoints-context";
 import { VoucherEndpointsPage } from "@/features/api-docs/vouchers/endpoints-page";
 import { useModal } from "@/hooks/use-modal";
+import { restaurantQueryOptions } from "@/server/api/restaurants";
 
 export const Route = createFileRoute(
 	"/api-docs/restaurants/$publicId/vouchers",
 )({
+	loader: async ({ context: { queryClient }, params: { publicId } }) => {
+		const data = await queryClient.ensureQueryData(
+			restaurantQueryOptions(publicId),
+		);
+		return {
+			restaurant: data.data,
+		};
+	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Voucher API Docs] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 	component: RouteComponent,
 });
 

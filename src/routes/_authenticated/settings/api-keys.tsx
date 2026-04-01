@@ -21,6 +21,13 @@ export const Route = createFileRoute("/_authenticated/settings/api-keys")({
 	validateSearch: zodValidator(apiKeySearchSchema),
 	loader: ({ context: { queryClient } }) =>
 		queryClient.ensureQueryData(apiKeyListQueryOptions()),
+	head: () => ({
+		meta: [
+			{
+				title: "[API Keys] | DinerzFlow",
+			},
+		],
+	}),
 	component: ApiKeysPageComponent,
 });
 

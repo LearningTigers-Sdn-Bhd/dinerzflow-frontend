@@ -23,7 +23,18 @@ export const Route = createFileRoute(
 				params: { publicId: params.publicId },
 			});
 		}
+
+		return {
+			restaurant: restaurantData.data,
+		};
 	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Surprise Mechanics] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 	component: SurpriseMechanicsPlaceholder,
 });
 
