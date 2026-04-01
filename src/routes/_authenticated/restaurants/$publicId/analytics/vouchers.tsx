@@ -26,7 +26,7 @@ export const Route = createFileRoute(
 		startDate: search.startDate,
 	}),
 	loader: async ({ context: { queryClient }, params, deps }) => {
-		await Promise.all([
+		const [_, restaurantData] = await Promise.all([
 			queryClient.ensureQueryData(
 				voucherAnalyticsQueryOptions(
 					params.publicId,
@@ -36,7 +36,18 @@ export const Route = createFileRoute(
 			),
 			queryClient.ensureQueryData(restaurantQueryOptions(params.publicId)),
 		]);
+
+		return {
+			restaurant: restaurantData.data,
+		};
 	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Vouchers Analytics] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 	component: VouchersAnalyticsRouteComponent,
 });
 

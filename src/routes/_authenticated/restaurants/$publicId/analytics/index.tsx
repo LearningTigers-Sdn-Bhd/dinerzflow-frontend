@@ -16,8 +16,20 @@ export const Route = createFileRoute(
 	"/_authenticated/restaurants/$publicId/analytics/",
 )({
 	loader: async ({ context: { queryClient }, params }) => {
-		await queryClient.ensureQueryData(restaurantQueryOptions(params.publicId));
+		const data = await queryClient.ensureQueryData(
+			restaurantQueryOptions(params.publicId),
+		);
+		return {
+			restaurant: data.data,
+		};
 	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Analytics] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 	component: AnalyticsIndexComponent,
 });
 

@@ -6,13 +6,28 @@ import { InboundEndpointsActionsProvider } from "@/features/restaurants/webhooks
 import { InboundEndpointsPage } from "@/features/restaurants/webhooks/inbound/endpoints-page";
 import { useModal } from "@/hooks/use-modal";
 import { inboundEndpointListOptions } from "@/server/api/inbound-endpoints";
+import { restaurantQueryOptions } from "@/server/api/restaurants";
 
 export const Route = createFileRoute(
 	"/_authenticated/restaurants/$publicId/webhooks/inbounds",
 )({
 	loader: async ({ context: { queryClient }, params: { publicId } }) => {
-		await queryClient.ensureQueryData(inboundEndpointListOptions(publicId));
+		const [restaurantData] = await Promise.all([
+			queryClient.ensureQueryData(restaurantQueryOptions(publicId)),
+			queryClient.ensureQueryData(inboundEndpointListOptions(publicId)),
+		]);
+
+		return {
+			restaurant: restaurantData.data,
+		};
 	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Inbound Webhooks] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 	component: InboundEndpointsRouteComponent,
 });
 

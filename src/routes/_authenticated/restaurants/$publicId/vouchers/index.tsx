@@ -107,6 +107,10 @@ export const Route = createFileRoute(
 			await context.queryClient.ensureQueryData(
 				vouchersListQueryOptions(params.publicId, deps.search),
 			);
+
+			return {
+				restaurant: restaurantResponse.data,
+			};
 		} catch (error) {
 			if (isForbiddenOrNotFoundError(error)) {
 				throw redirect({
@@ -117,6 +121,13 @@ export const Route = createFileRoute(
 			throw error;
 		}
 	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Vouchers] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 	component: VouchersPageComponent,
 });
 

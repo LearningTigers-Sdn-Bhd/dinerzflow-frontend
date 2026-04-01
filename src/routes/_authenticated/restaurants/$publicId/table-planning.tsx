@@ -26,5 +26,16 @@ export const Route = createFileRoute(
 				params: { publicId: params.publicId },
 			});
 		}
+
+		return {
+			restaurant: restaurantData.data,
+		};
 	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Table Planning] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 });
