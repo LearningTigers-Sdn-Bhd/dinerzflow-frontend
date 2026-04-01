@@ -90,7 +90,18 @@ export const Route = createFileRoute(
 				),
 			]);
 		}
+
+		return {
+			restaurant: restaurantData.data,
+		};
 	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Reservations] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 	component: ReservationsRouteComponent,
 	errorComponent: ({ error, reset }) => (
 		<div className="p-10 text-center space-y-4">

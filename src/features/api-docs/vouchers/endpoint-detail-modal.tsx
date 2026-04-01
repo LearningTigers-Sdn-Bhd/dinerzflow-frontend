@@ -1,10 +1,18 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, Code, KeyRound, Play, Server } from "lucide-react";
+import {
+	ArrowLeft,
+	Code,
+	KeyRound,
+	ListFilter,
+	Play,
+	Server,
+} from "lucide-react";
 import { Suspense, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AuthorizationField } from "@/components/endpoints/core/authorization-field";
 import { EndpointsField } from "@/components/endpoints/core/endpoints-field";
 import { FieldList } from "@/components/endpoints/core/field-list";
+import { ParametersTable } from "@/components/endpoints/core/parameters-table";
 import { TerminalBlock } from "@/components/endpoints/core/terminal-block";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Badge } from "@/components/ui/badge";
@@ -234,6 +242,23 @@ function VoucherEndpointDetailModalContent({
 							/>
 						</div>
 					</div>
+
+					{/* Endpoint Parameters */}
+					{(endpoint.path_params?.length || endpoint.query_params?.length) && (
+						<div className="space-y-6">
+							<div className="flex items-center gap-4">
+								<h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+									<ListFilter className="h-4 w-4" />
+									Endpoint Parameters
+								</h3>
+								<div className="h-px flex-1 bg-border/60" />
+							</div>
+							<ParametersTable
+								pathParams={endpoint.path_params}
+								queryParams={endpoint.query_params}
+							/>
+						</div>
+					)}
 
 					{/* Authorization */}
 					<div className="space-y-6">
