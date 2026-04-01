@@ -5,6 +5,13 @@ import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useLogout } from "@/hooks/use-logout";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+	head: () => ({
+		meta: [
+			{
+				title: "[Dashboard] | DinerzFlow",
+			},
+		],
+	}),
 	component: DashboardComponent,
 });
 

@@ -60,6 +60,21 @@ const CustomerFormModal = createLazyFormModal(LazyCustomerForm);
 const CreateMemberFormModal = createLazyFormModal(LazyCreateMemberForm);
 
 export const Route = createFileRoute("/_authenticated/restaurants/$publicId/")({
+	loader: async ({ context, params }) => {
+		const data = await context.queryClient.ensureQueryData(
+			restaurantQueryOptions(params.publicId),
+		);
+		return {
+			restaurant: data.data,
+		};
+	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Overview] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 	component: RouteComponent,
 });
 

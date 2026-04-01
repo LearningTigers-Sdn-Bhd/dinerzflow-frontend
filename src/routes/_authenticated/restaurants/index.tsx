@@ -48,6 +48,13 @@ export const Route = createFileRoute("/_authenticated/restaurants/")({
 	loaderDeps: ({ search }) => ({ search }),
 	loader: ({ context, deps }) =>
 		context.queryClient.ensureQueryData(restaurantsQueryOptions(deps.search)),
+	head: () => ({
+		meta: [
+			{
+				title: "[All Restaurants] | DinerzFlow",
+			},
+		],
+	}),
 	component: RestaurantsPageComponent,
 });
 

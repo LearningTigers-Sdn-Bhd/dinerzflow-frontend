@@ -44,6 +44,12 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 				title: "DinerzFlow",
 			},
 		],
+		links: [
+			{
+				rel: "icon",
+				href: "/favicon.ico",
+			},
+		],
 	}),
 	component: RootComponent,
 	shellComponent: RootDocument,
