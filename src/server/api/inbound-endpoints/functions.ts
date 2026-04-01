@@ -1,40 +1,40 @@
 import { createServerFn } from "@tanstack/react-start";
 import ky from "@/server/lib/ky";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
-import type { WebhookEndpoint, WebhookEndpointDetail } from "./schema";
+import type { InboundEndpoint, InboundEndpointDetail } from "./schema";
 
-type WebhookEndpointsResponse = {
+type InboundEndpointsResponse = {
 	success: boolean;
-	data: WebhookEndpoint[];
+	data: InboundEndpoint[];
 };
 
-type WebhookEndpointDetailResponse = {
+type InboundEndpointDetailResponse = {
 	success: boolean;
-	data: WebhookEndpointDetail;
+	data: InboundEndpointDetail;
 };
 
-export const getWebhookEndpointsFn = createServerFn({ method: "GET" })
+export const getInboundEndpointsFn = createServerFn({ method: "GET" })
 	.inputValidator((d: { restaurantId: string }) => d)
-	.handler(async ({ data }): Promise<WebhookEndpoint[]> => {
+	.handler(async ({ data }): Promise<InboundEndpoint[]> => {
 		const response = await ky.get(
 			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/webhook_endpoints`,
 			{
 				headers: getAuthJsonHeaders(),
 			},
 		);
-		const result = await response.json<WebhookEndpointsResponse>();
+		const result = await response.json<InboundEndpointsResponse>();
 		return result.data ?? [];
 	});
 
-export const getWebhookEndpointDetailFn = createServerFn({ method: "GET" })
+export const getInboundEndpointDetailFn = createServerFn({ method: "GET" })
 	.inputValidator((d: { restaurantId: string; slug: string }) => d)
-	.handler(async ({ data }): Promise<WebhookEndpointDetail> => {
+	.handler(async ({ data }): Promise<InboundEndpointDetail> => {
 		const response = await ky.get(
 			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/webhook_endpoints/${data.slug}`,
 			{
 				headers: getAuthJsonHeaders(),
 			},
 		);
-		const result = await response.json<WebhookEndpointDetailResponse>();
+		const result = await response.json<InboundEndpointDetailResponse>();
 		return result.data;
 	});

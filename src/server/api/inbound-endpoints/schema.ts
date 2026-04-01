@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const webhookEndpointSchema = z.object({
+export const inboundEndpointSchema = z.object({
 	slug: z.string(),
 	name: z.string(),
 	description: z.string(),
@@ -19,7 +19,7 @@ export const webhookEndpointSchema = z.object({
 	),
 });
 
-export type WebhookEndpoint = z.infer<typeof webhookEndpointSchema>;
+export type InboundEndpoint = z.infer<typeof inboundEndpointSchema>;
 
 export const voucherContextSchema = z.object({
 	active_vouchers: z.array(
@@ -34,7 +34,7 @@ export const voucherContextSchema = z.object({
 
 export type VoucherContext = z.infer<typeof voucherContextSchema>;
 
-export const webhookEndpointDetailSchema = webhookEndpointSchema.extend({
+export const inboundEndpointDetailSchema = inboundEndpointSchema.extend({
 	context: z
 		.object({
 			active_vouchers: z.array(
@@ -49,4 +49,4 @@ export const webhookEndpointDetailSchema = webhookEndpointSchema.extend({
 		.optional(),
 });
 
-export type WebhookEndpointDetail = z.infer<typeof webhookEndpointDetailSchema>;
+export type InboundEndpointDetail = z.infer<typeof inboundEndpointDetailSchema>;

@@ -1,4 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { BarChart2 } from "lucide-react";
+import { Heading } from "@/components/ui/heading";
 import { cn } from "@/lib/utils";
 
 interface AnalyticsLayoutProps {
@@ -17,7 +19,10 @@ export function AnalyticsLayout({
 		{
 			name: "Overview",
 			href: basePath,
-			isActive: location.pathname === basePath,
+			isActive:
+				location.pathname === basePath ||
+				location.pathname === `${basePath}/` ||
+				location.pathname === basePath.replace(/\/$/, ""),
 		},
 		{
 			name: "Vouchers",
@@ -27,25 +32,24 @@ export function AnalyticsLayout({
 	];
 
 	return (
-		<div className="flex flex-col h-full gap-6 w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
-			<div>
-				<h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
-				<p className="text-muted-foreground mt-2">
-					Monitor your restaurant's performance and marketing campaigns.
-				</p>
-			</div>
+		<div className="flex flex-col h-full gap-8 w-full max-w-7xl">
+			<Heading
+				title="Analytics"
+				description="Monitor your restaurant's performance and marketing campaigns."
+				icon={BarChart2}
+			/>
 
-			<div className="border-b">
+			<div className="border-b border-border/60">
 				<nav className="-mb-px flex space-x-8" aria-label="Tabs">
 					{tabs.map((tab) => (
 						<Link
 							key={tab.name}
 							to={tab.href}
 							className={cn(
+								"whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-all duration-200",
 								tab.isActive
-									? "border-primary text-primary"
-									: "border-transparent text-muted-foreground hover:border-gray-300 hover:text-foreground",
-								"whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium",
+									? "border-primary text-primary shadow-[0_1px_0_0_currentColor]"
+									: "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
 							)}
 						>
 							{tab.name}
