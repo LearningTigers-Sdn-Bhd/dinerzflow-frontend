@@ -21,7 +21,19 @@ export const Route = createFileRoute("/api/image/vouchers/preview/$publicId")({
 						isPreview: true,
 					});
 				} catch (error) {
-					console.error("Voucher preview image generation error:", error);
+					if (error instanceof Error && "response" in error) {
+						const kyError = error as { response: Response };
+						if (kyError.response.status === 404) {
+							console.warn(
+								`[api/image/vouchers/preview] Voucher template not found: ${params.publicId}`,
+							);
+							return new Response("Voucher template not found", {
+								status: 404,
+							});
+						}
+					}
+
+					console.error("[api/image/vouchers/preview] Generation error:", error);
 					return new Response("Failed to generate preview image", {
 						status: 500,
 					});

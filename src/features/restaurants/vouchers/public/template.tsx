@@ -8,6 +8,12 @@ interface VoucherImageTemplateProps {
 	isPreview?: boolean;
 }
 
+/**
+ * Voucher Image Template
+ * Note: Satori does NOT support z-index.
+ * Stacking is determined solely by the order of elements in the DOM (bottom-up).
+ * To avoid clipping, we use absolute positioning for all layers.
+ */
 export function VoucherImageTemplate({
 	data,
 	qrCodeDataUrl,
@@ -29,38 +35,11 @@ export function VoucherImageTemplate({
 				position: "relative",
 			}}
 		>
-			{/* Preview Banner */}
-			{isPreview && (
-				<div
-					style={{
-						width: "100%",
-						backgroundColor: "#0284c7", // sky-600
-						color: "#ffffff",
-						padding: "10px",
-						display: "flex",
-						justifyContent: "center",
-						alignItems: "center",
-						zIndex: 100,
-					}}
-				>
-					<span
-						style={{
-							fontSize: "14px",
-							fontWeight: 900,
-							textTransform: "uppercase",
-							letterSpacing: "1.5px",
-						}}
-					>
-						Preview Purpose Only
-					</span>
-				</div>
-			)}
-
-			{/* 1. Full Background Image */}
+			{/* 1. Full Background Image (Lowest Layer) */}
 			<div
 				style={{
 					position: "absolute",
-					top: isPreview ? "40px" : 0, // Push down if banner is present (approx 10px padding + 20px text)
+					top: 0,
 					left: 0,
 					right: 0,
 					bottom: 0,
@@ -105,16 +84,16 @@ export function VoucherImageTemplate({
 				)}
 			</div>
 
-			{/* 2. Overlays for Legibility */}
+			{/* 2. Overlays for Legibility (Middle Layers) */}
 			<div
 				style={{
 					position: "absolute",
-					top: isPreview ? "40px" : 0,
+					top: 0,
 					left: 0,
 					right: 0,
 					height: "250px",
 					background:
-						"linear-gradient(to bottom, rgba(0,0,0,0.7), transparent)",
+						"linear-gradient(to bottom, rgba(0,0,0,0.8), transparent)",
 					display: "flex",
 				}}
 			/>
@@ -131,16 +110,15 @@ export function VoucherImageTemplate({
 				}}
 			/>
 
-			{/* 3. Header: Restaurant Name */}
+			{/* 3. Header: Restaurant Name (Upper Layer) */}
 			<div
 				style={{
-					position: "relative",
+					position: "absolute",
+					top: isPreview ? "40px" : "0px",
+					left: "0px",
+					right: "0px",
 					display: "flex",
-					justifyContent: "space-between",
-					alignItems: "center",
 					padding: "40px",
-					zIndex: 10,
-					marginTop: isPreview ? "0px" : "0px",
 				}}
 			>
 				<span
@@ -150,7 +128,7 @@ export function VoucherImageTemplate({
 						fontWeight: 800,
 						textTransform: "uppercase",
 						letterSpacing: "2px",
-						textShadow: "0 2px 8px rgba(0,0,0,0.8)",
+						textShadow: "0 2px 8px rgba(0,0,0,0.9)",
 						flex: 1,
 					}}
 				>
@@ -158,7 +136,7 @@ export function VoucherImageTemplate({
 				</span>
 			</div>
 
-			{/* 4. Main Content: Voucher Details & QR Code */}
+			{/* 4. Main Content: Voucher Details & QR Code (Upper Layer) */}
 			<div
 				style={{
 					position: "absolute",
@@ -167,25 +145,29 @@ export function VoucherImageTemplate({
 					right: "40px",
 					display: "flex",
 					flexDirection: "column",
-					zIndex: 10,
 				}}
 			>
-				{/* Unified Column for Name, Value, Text, and Separator */}
-				<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+				<div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
 					<h1
 						style={{
-							fontSize: "32px",
+							fontSize: "28px",
 							fontWeight: 800,
 							color: "#ffffff",
 							margin: "0px",
-							lineHeight: 1.1,
+							lineHeight: 1.2,
 							textShadow: "0 2px 10px rgba(0,0,0,0.8)",
 						}}
 					>
 						{data.voucher_name}
 					</h1>
 
-					<div style={{ display: "flex", alignItems: "baseline" }}>
+					<div
+						style={{
+							display: "flex",
+							alignItems: "baseline",
+							marginBottom: "4px",
+						}}
+					>
 						<span
 							style={{
 								fontSize: "64px",
@@ -228,7 +210,6 @@ export function VoucherImageTemplate({
 						On your next visit
 					</span>
 
-					{/* Full Width Separator */}
 					<div
 						style={{
 							width: "100%",
@@ -241,7 +222,6 @@ export function VoucherImageTemplate({
 					/>
 				</div>
 
-				{/* QR Code Section (Now above Validity) */}
 				<div
 					style={{
 						display: "flex",
@@ -270,25 +250,11 @@ export function VoucherImageTemplate({
 							}}
 							alt="QR Code"
 						/>
-						{/* Public ID hidden per request */}
-						{/* <span
-							style={{
-								fontSize: "9px",
-								color: "#000000",
-								marginTop: "6px",
-								fontWeight: 800,
-								fontFamily: "monospace",
-								letterSpacing: "0.5px",
-								opacity: isPreview ? 0.5 : 0.8,
-							}}
-						>
-							{isPreview ? "PREVIEW-ONLY" : data.public_id}
-						</span> */}
 					</div>
 				</div>
 			</div>
 
-			{/* 5. Footer: Validity & Info (Moved to bottom right) */}
+			{/* 5. Footer: Validity & Info (Upper Layer) */}
 			<div
 				style={{
 					position: "absolute",
@@ -297,7 +263,6 @@ export function VoucherImageTemplate({
 					right: "40px",
 					display: "flex",
 					justifyContent: "flex-end",
-					zIndex: 20,
 				}}
 			>
 				<div
@@ -307,33 +272,6 @@ export function VoucherImageTemplate({
 						alignItems: "flex-end",
 					}}
 				>
-					{/* Commented out Issued to: - will be used later */}
-					{/* {!isPreview && (
-						<div
-							style={{
-								display: "flex",
-								alignItems: "center",
-								marginBottom: "2px",
-							}}
-						>
-							<span
-								style={{ fontSize: "12px", color: "rgba(255,255,255,0.6)" }}
-							>
-								Issued to:
-							</span>
-							<span
-								style={{
-									fontSize: "12px",
-									color: "#ffffff",
-									fontWeight: 700,
-									marginLeft: "6px",
-								}}
-							>
-								{data.customer_name}
-							</span>
-						</div>
-					)} */}
-
 					{data.valid_until && (
 						<div style={{ display: "flex", alignItems: "center" }}>
 							<span
@@ -359,6 +297,35 @@ export function VoucherImageTemplate({
 					)}
 				</div>
 			</div>
+
+			{/* 6. Preview Banner (Highest Layer - rendered last for stacking) */}
+			{isPreview && (
+				<div
+					style={{
+						position: "absolute",
+						top: 0,
+						left: 0,
+						width: "100%",
+						height: "40px",
+						backgroundColor: "#0284c7",
+						color: "#ffffff",
+						display: "flex",
+						justifyContent: "center",
+						alignItems: "center",
+					}}
+				>
+					<span
+						style={{
+							fontSize: "14px",
+							fontWeight: 900,
+							textTransform: "uppercase",
+							letterSpacing: "1.5px",
+						}}
+					>
+						Preview Purpose Only
+					</span>
+				</div>
+			)}
 		</div>
 	);
 }
