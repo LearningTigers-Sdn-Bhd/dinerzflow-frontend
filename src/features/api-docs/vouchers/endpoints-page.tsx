@@ -9,8 +9,11 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { voucherEndpointListOptions } from "@/server/api/voucher-endpoints";
-import type { VoucherEndpoint } from "@/server/api/voucher-endpoints/schema";
+import {
+	publicVoucherEndpointListOptions,
+	voucherEndpointListOptions,
+} from "@/server/api/api-docs/vouchers";
+import type { VoucherEndpoint } from "@/server/api/api-docs/vouchers/schema";
 import { useVoucherEndpointsActions } from "./endpoints-context";
 import { VoucherEndpointsHeading } from "./endpoints-heading";
 
@@ -51,15 +54,17 @@ function VoucherEndpointCard({ endpoint }: VoucherEndpointCardProps) {
 	);
 }
 
-interface VoucherEndpointsPageProps {
+interface VoucherEndpointsListProps {
+	endpoints: VoucherEndpoint[];
 	publicId: string;
+	isPublic?: boolean;
 }
 
-export function VoucherEndpointsPage({ publicId }: VoucherEndpointsPageProps) {
-	const { data: endpoints } = useSuspenseQuery(
-		voucherEndpointListOptions(publicId),
-	);
-
+function VoucherEndpointsList({
+	endpoints,
+	publicId,
+	isPublic,
+}: VoucherEndpointsListProps) {
 	const groupedEndpoints = useMemo(() => {
 		const groups: Record<string, VoucherEndpoint[]> = Object.fromEntries(
 			CATEGORIES.map((cat) => [cat, []]),
@@ -76,7 +81,7 @@ export function VoucherEndpointsPage({ publicId }: VoucherEndpointsPageProps) {
 
 	return (
 		<div className="space-y-10">
-			<VoucherEndpointsHeading publicId={publicId} />
+			<VoucherEndpointsHeading publicId={publicId} isPublic={isPublic} />
 
 			{Object.entries(groupedEndpoints).map(([category, items]) => (
 				<section key={category} className="space-y-6">
@@ -102,4 +107,46 @@ export function VoucherEndpointsPage({ publicId }: VoucherEndpointsPageProps) {
 			))}
 		</div>
 	);
+}
+
+function AuthenticatedVoucherEndpoints({ publicId }: { publicId: string }) {
+	const { data: endpoints } = useSuspenseQuery(
+		voucherEndpointListOptions(publicId),
+	);
+	return (
+		<VoucherEndpointsList
+			endpoints={endpoints}
+			publicId={publicId}
+			isPublic={false}
+		/>
+	);
+}
+
+function PublicVoucherEndpoints({ publicId }: { publicId: string }) {
+	const { data: endpoints } = useSuspenseQuery(
+		publicVoucherEndpointListOptions(publicId),
+	);
+	return (
+		<VoucherEndpointsList
+			endpoints={endpoints}
+			publicId={publicId}
+			isPublic={true}
+		/>
+	);
+}
+
+interface VoucherEndpointsPageProps {
+	publicId: string;
+	isPublic?: boolean;
+}
+
+export function VoucherEndpointsPage({
+	publicId,
+	isPublic,
+}: VoucherEndpointsPageProps) {
+	if (isPublic) {
+		return <PublicVoucherEndpoints publicId={publicId} />;
+	}
+
+	return <AuthenticatedVoucherEndpoints publicId={publicId} />;
 }

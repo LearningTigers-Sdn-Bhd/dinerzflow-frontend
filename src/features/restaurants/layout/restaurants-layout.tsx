@@ -99,13 +99,8 @@ export function RestaurantsLayout({
 
 		if (permissions.canViewWebhooks) {
 			items.push({
-				title: "Inbound",
-				href: `/restaurants/${publicId}/endpoints`,
-				icon: Webhook,
-			});
-			items.push({
-				title: "Outbound",
-				href: `/restaurants/${publicId}/webhooks/outbounds`,
+				title: "Webhooks",
+				href: `/restaurants/${publicId}/webhooks`,
 				icon: Webhook,
 			});
 		}
