@@ -1,18 +1,23 @@
-import { BarChart3, LayoutDashboard, Smartphone, WifiOff } from "lucide-react";
+import {
+	BarChart3,
+	HeartHandshake,
+	LayoutDashboard,
+	MessageSquare,
+} from "lucide-react";
 
 export function WhyChooseUsSection() {
 	const features = [
 		{
-			title: "Real-Time Floor Map Sync",
+			title: "Intelligent Seating Engine",
 			description:
-				"Visualize your entire dining room instantly. Drag and drop tables, split parties, and see exact wait times automatically synced across all devices.",
+				"Our logic-driven reservation system doesn't just check capacity—it uses a best-fit algorithm to maximize your floor's efficiency. It even suggests adjacent tables for larger groups, all while keeping your floor map perfectly synced.",
 			icon: LayoutDashboard,
 		},
 		{
-			title: "Offline-First Architecture",
+			title: "WhatsApp-Native Guest Experience",
 			description:
-				"Internet goes down on a busy Friday night? DinerzFlow keeps running locally and syncs back up the moment connection is restored.",
-			icon: WifiOff,
+				"Our entire restaurant management suite is architected to power seamless WhatsApp interactions. Automate bookings, confirmations, and updates through the platform your guests already use and love.",
+			icon: MessageSquare,
 		},
 		{
 			title: "Robust Analytics & Reporting",
@@ -21,10 +26,10 @@ export function WhyChooseUsSection() {
 			icon: BarChart3,
 		},
 		{
-			title: "Intuitive UI Built for Speed",
+			title: "Seamless Loyalty Ecosystem",
 			description:
-				"Minimal taps required. High contrast, large touch targets, and a workflow designed for the chaos of a busy rush.",
-			icon: Smartphone,
+				"From birthdays to festive days, our system uses guest profiles to reward your best customers. It builds a dedicated following for your restaurant through automated, personalized vouchers that drive repeat visits.",
+			icon: HeartHandshake,
 		},
 	];
 

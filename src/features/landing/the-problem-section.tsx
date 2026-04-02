@@ -1,6 +1,6 @@
+import { Image } from "@unpic/react";
 import { AlertTriangle, ClockAlert, UsersRound } from "lucide-react";
 import { ProblemCard } from "./components/problem-card";
-import { ScratchingHead } from "./components/scratching-head";
 
 export function TheProblemSection() {
 	return (
@@ -17,21 +17,28 @@ export function TheProblemSection() {
 				<div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
 					{/* Left Column */}
 					<div className="max-w-xl">
-						<h2 className="text-base font-semibold leading-7 text-rose-600 uppercase tracking-wider">
+						<span className="text-base font-semibold leading-7 text-rose-600 uppercase tracking-wider">
 							Common Problems
-						</h2>
-						<p className="mt-2 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+						</span>
+						<h2 className="mt-2 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
 							Running a restaurant shouldn't feel like putting out fires.
-						</p>
+						</h2>
 						<p className="mt-6 text-lg leading-8 text-slate-600">
 							Lost tickets, comped meals from miscommunication, and angry guests
 							waiting at the door. You're losing money and burning out your
 							staff because your current systems don't talk to each other.
 						</p>
 
-						{/* Abstract/Scratching head SVG illustration */}
-						<div className="mt-12 relative w-full h-64 sm:h-80 flex items-center justify-center">
-							<ScratchingHead className="w-full h-full max-w-sm drop-shadow-xl" />
+						{/* Questioning illustration */}
+						<div className="mt-12 relative w-full h-auto flex items-center justify-center">
+							<Image
+								src="/assets/landing/questioning.png"
+								alt="Questioning Illustration"
+								layout="constrained"
+								width={400}
+								height={400}
+								className="w-full h-auto max-w-sm drop-shadow-xl rounded-2xl"
+							/>
 						</div>
 					</div>
 
@@ -39,8 +46,8 @@ export function TheProblemSection() {
 					<div className="flex flex-col gap-10 lg:gap-8 pb-4">
 						<ProblemCard
 							index={1}
-							title="Lost & Missed Orders"
-							description="Paper tickets fall, printers jam, and miscommunication between FOH and BOH leads to comped meals. Every lost ticket eats directly into your margin."
+							title="The Voucher Tracking Trap"
+							description="Manual spreadsheets and paper vouchers are a recipe for fraud and confusion. Without a centralized system, you're losing revenue to expired or untracked rewards."
 							icon={AlertTriangle}
 							iconClassName="text-rose-600"
 						/>
@@ -54,8 +61,8 @@ export function TheProblemSection() {
 						/>
 						<ProblemCard
 							index={3}
-							title="Overwhelmed Staff"
-							description="High turnover is crushing the industry. Poor systems create a stressful environment where your best people burn out and leave for easier jobs."
+							title="The Guest Connection Gap"
+							description="Your regulars are just faces in the crowd. Without integrated guest profiles, you miss every opportunity to personalize their experience and build true loyalty."
 							icon={UsersRound}
 							iconClassName="text-red-600"
 						/>

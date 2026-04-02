@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { AppIcon } from "@/components/app-icon";
 
 export function FooterSection() {
 	return (
@@ -8,12 +9,9 @@ export function FooterSection() {
 					<div className="md:col-span-2">
 						<Link
 							to="/"
-							className="group flex items-center gap-2 text-2xl font-black tracking-tighter text-slate-900 transition-colors hover:text-rose-600"
+							className="flex items-center gap-2 transition-colors hover:text-rose-600"
 						>
-							<span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-600 text-white transition-transform group-hover:rotate-12">
-								D
-							</span>
-							DinerzFlow
+							<AppIcon forceTheme="light" />
 						</Link>
 						<p className="mt-6 text-base leading-7 text-slate-600 max-w-sm font-medium">
 							The modern operations platform built exclusively for the food and

@@ -24,33 +24,136 @@ interface MyRouterContext {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
-	loader: async ({ context }) => {
+	loader: async ({ context, location }) => {
 		const initialSession =
 			await context.queryClient.ensureQueryData(sessionQueryOptions);
 		return {
 			initialSession,
+			location,
 		};
 	},
-	head: () => ({
-		meta: [
-			{
-				charSet: "utf-8",
-			},
-			{
-				name: "viewport",
-				content: "width=device-width, initial-scale=1",
-			},
-			{
-				title: "DinerzFlow",
-			},
-		],
-		links: [
-			{
-				rel: "icon",
-				href: "/favicon.ico",
-			},
-		],
-	}),
+	head: ({ loaderData }) => {
+		const title = "DinerzFlow";
+		const description =
+			"The all-in-one restaurant management operating system.";
+		const ogImageUrl = `/api/image/og?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`;
+		const location = loaderData?.location;
+		const canonicalUrl = `https://dinerzflow.com${location?.href === "/" ? "" : (location?.href ?? "")}`;
+
+		return {
+			meta: [
+				{
+					charSet: "utf-8",
+				},
+				{
+					name: "viewport",
+					content: "width=device-width, initial-scale=1",
+				},
+				{
+					title,
+				},
+				{
+					name: "description",
+					content: description,
+				},
+				{
+					property: "og:title",
+					content: title,
+				},
+				{
+					property: "og:description",
+					content: description,
+				},
+				{
+					property: "og:image",
+					content: ogImageUrl,
+				},
+				{
+					property: "og:url",
+					content: canonicalUrl,
+				},
+				{
+					property: "og:type",
+					content: "website",
+				},
+				{
+					name: "twitter:card",
+					content: "summary_large_image",
+				},
+				{
+					name: "twitter:url",
+					content: canonicalUrl,
+				},
+				{
+					name: "twitter:title",
+					content: title,
+				},
+				{
+					name: "twitter:description",
+					content: description,
+				},
+				{
+					name: "twitter:image",
+					content: ogImageUrl,
+				},
+			],
+			links: [
+				{
+					rel: "icon",
+					href: "/favicon.ico",
+				},
+				{
+					rel: "icon",
+					type: "image/svg+xml",
+					href: "/assets/white-bg-icon.svg",
+				},
+				{
+					rel: "canonical",
+					href: canonicalUrl,
+				},
+			],
+			scripts: [
+				{
+					type: "application/ld+json",
+					children: JSON.stringify({
+						"@context": "https://schema.org",
+						"@type": "Organization",
+						name: "DinerzFlow",
+						url: "https://dinerzflow.com",
+						logo: "https://dinerzflow.com/assets/white-bg-icon.svg",
+						address: {
+							"@type": "PostalAddress",
+							addressLocality: "Kota Kinabalu",
+							addressRegion: "Sabah",
+							addressCountry: "MY",
+						},
+						contactPoint: {
+							"@type": "ContactPoint",
+							telephone: "+60177268130",
+							contactType: "customer service",
+							availableLanguage: ["English", "Malay", "Chinese"],
+							hoursAvailable: "Mo-Fr 08:00-17:00",
+							email: "info@dinerzflow.com",
+						},
+					}),
+				},
+				{
+					type: "application/ld+json",
+					children: JSON.stringify({
+						"@context": "https://schema.org",
+						"@type": "WebSite",
+						name: "DinerzFlow",
+						url: "https://dinerzflow.com",
+						potentialAction: {
+							"@type": "SearchAction",
+							target: "https://dinerzflow.com/search?q={search_term_string}",
+							"query-input": "required name=search_term_string",
+						},
+					}),
+				},
+			],
+		};
+	},
 	component: RootComponent,
 	shellComponent: RootDocument,
 });

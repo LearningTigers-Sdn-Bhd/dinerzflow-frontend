@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Headset } from "lucide-react";
 
 export function FinalCtaSection() {
 	return (
@@ -31,7 +31,7 @@ export function FinalCtaSection() {
 							className="relative inline-flex items-center justify-center rounded-full bg-rose-600 px-10 py-5 text-lg font-bold text-white shadow-[0_20px_50px_rgba(225,29,72,0.3)] hover:bg-rose-500 transition-all duration-500 group hover:-translate-y-1 overflow-hidden"
 						>
 							<span className="relative z-10 flex items-center gap-2">
-								Start Your Free Trial
+								Get Started
 								<ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
 							</span>
 							<div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[shimmer_2s_infinite]" />
@@ -39,18 +39,12 @@ export function FinalCtaSection() {
 
 						<a
 							href="#demo"
-							className="text-lg font-bold text-white hover:text-rose-400 transition-colors py-5 px-10 border border-slate-700 rounded-full hover:border-rose-900/50 hover:bg-rose-950/20"
+							className="inline-flex items-center justify-center text-lg font-bold text-white hover:text-rose-400 transition-colors py-5 px-10 border border-slate-700 rounded-full hover:border-rose-900/50 hover:bg-rose-950/20 group"
 						>
-							Talk to Sales{" "}
-							<span className="ml-1 opacity-50 group-hover:opacity-100 transition-opacity">
-								→
-							</span>
+							<Headset className="mr-2 h-5 w-5 text-slate-400 group-hover:text-rose-400 transition-colors" />
+							Talk to Sales
 						</a>
 					</div>
-
-					<p className="mt-10 text-sm font-mono text-slate-500 tracking-widest uppercase">
-						No credit card required • 14-day free trial • Cancel anytime
-					</p>
 				</div>
 			</div>
 		</section>

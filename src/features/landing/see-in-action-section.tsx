@@ -31,44 +31,58 @@ export function SeeInActionSection() {
 						></iframe>
 					</div>
 
-					{/* 3-Step Process */}
-					<div className="mt-20 grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-3 shadow-xl border border-slate-100 overflow-hidden rounded-3xl">
-						<div className="bg-white p-10 flex flex-col items-center text-center group transition-colors hover:bg-rose-50/50">
+					{/* 4-Step Process */}
+					<div className="mt-20 grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-2 lg:grid-cols-4 shadow-xl border border-slate-100 overflow-hidden rounded-3xl">
+						<div className="bg-white p-8 flex flex-col items-center text-center group transition-colors hover:bg-rose-50/50">
 							<div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 font-black text-rose-600 text-2xl ring-1 ring-slate-900/5 group-hover:bg-white transition-colors">
 								1
 							</div>
 							<h3 className="text-xl font-black uppercase tracking-tighter text-slate-900 mb-4 leading-tight">
-								Seat the Guest
+								Reserve & Confirm
 							</h3>
 							<p className="text-slate-600 font-medium leading-relaxed">
-								Hostess instantly updates table status from "Empty" to "Seated"
-								on the iPad.
+								A guest starts a booking via WhatsApp. Our system handles the
+								flow instantly, confirming the table and updating your floor
+								map.
 							</p>
 						</div>
 
-						<div className="bg-white p-10 flex flex-col items-center text-center group transition-colors hover:bg-rose-50/50">
+						<div className="bg-white p-8 flex flex-col items-center text-center group transition-colors hover:bg-rose-50/50">
 							<div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 font-black text-rose-600 text-2xl ring-1 ring-slate-900/5 group-hover:bg-white transition-colors">
 								2
 							</div>
 							<h3 className="text-xl font-black uppercase tracking-tighter text-slate-900 mb-4 leading-tight">
-								Fire the Order
+								Seat & Menu
 							</h3>
 							<p className="text-slate-600 font-medium leading-relaxed">
-								Server takes the order via mobile. It beams directly to the
-								Kitchen Display System.
+								Upon arrival, guests scan a QR code to view today's menu catalog
+								on WhatsApp. You focus on the service.
 							</p>
 						</div>
 
-						<div className="bg-white p-10 flex flex-col items-center text-center group transition-colors hover:bg-rose-50/50">
+						<div className="bg-white p-8 flex flex-col items-center text-center group transition-colors hover:bg-rose-50/50">
 							<div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 font-black text-rose-600 text-2xl ring-1 ring-slate-900/5 group-hover:bg-white transition-colors">
 								3
 							</div>
 							<h3 className="text-xl font-black uppercase tracking-tighter text-slate-900 mb-4 leading-tight">
-								Turn & Repeat
+								Vouchers Reward
 							</h3>
 							<p className="text-slate-600 font-medium leading-relaxed">
-								Guest pays at the table via QR code. Table turns to "Bussing",
-								then "Ready" in seconds.
+								Reward your guests with digital voucher tickets delivered
+								directly to their WhatsApp chat for their next visit.
+							</p>
+						</div>
+
+						<div className="bg-white p-8 flex flex-col items-center text-center group transition-colors hover:bg-rose-50/50">
+							<div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 font-black text-rose-600 text-2xl ring-1 ring-slate-900/5 group-hover:bg-white transition-colors">
+								4
+							</div>
+							<h3 className="text-xl font-black uppercase tracking-tighter text-slate-900 mb-4 leading-tight">
+								Data Capture
+							</h3>
+							<p className="text-slate-600 font-medium leading-relaxed">
+								Build your guest list through a simple, one-time interaction
+								form directly within WhatsApp. No app downloads required.
 							</p>
 						</div>
 					</div>

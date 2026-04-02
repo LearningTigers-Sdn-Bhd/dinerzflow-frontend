@@ -1,6 +1,25 @@
 import ky from "ky";
 import { env } from "@/server/lib/env";
 
+async function readPublicAsset(relativePath: string) {
+	const [{ default: fs }, path] = await Promise.all([
+		import("node:fs"),
+		import("node:path"),
+	]);
+
+	const prodPath = path.resolve(process.cwd(), ".output/public", relativePath);
+	const devPath = path.resolve(process.cwd(), "public", relativePath);
+	const assetPath = fs.existsSync(prodPath) ? prodPath : devPath;
+
+	if (!fs.existsSync(assetPath)) {
+		throw new Error(
+			`Public asset not found at: ${assetPath} (Checked: ${prodPath} and ${devPath})`,
+		);
+	}
+
+	return fs.readFileSync(assetPath);
+}
+
 export const NOISE_SVG = `
 <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
   <filter id="noiseFilter">
@@ -39,4 +58,12 @@ export async function getImageFromService(imageToken: string) {
 		console.error("Failed to fetch image from service:", error);
 		throw error;
 	}
+}
+
+/**
+ * Loads a PNG from public assets and returns a Base64 Data URL.
+ */
+export async function getPublicPngDataUrl(relativePath: string) {
+	const buffer = await readPublicAsset(relativePath);
+	return `data:image/png;base64,${Buffer.from(buffer).toString("base64")}`;
 }
