@@ -236,6 +236,7 @@ export function ReservationsTimeline() {
 								{/* Single Current Time Marker */}
 								<CurrentTimeMarker
 									shiftStart={displayStart}
+									displayEnd={displayEnd}
 									slotWidth={SLOT_WIDTH}
 									timezone={restaurantTimezone}
 								/>

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
 	ChevronLeft,
 	ChevronRight,
@@ -7,8 +7,14 @@ import {
 	Map as MapIcon,
 	Plus,
 } from "lucide-react";
-import { memo } from "react";
+import { memo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@/components/ui/popover";
 import { addDaysInZone, formatToLocal, localToUtcIso } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import { useReservations } from "./context/reservations-context";
@@ -19,6 +25,8 @@ import { SectionDropdown } from "./section-dropdown";
 
 const DateSection = memo(() => {
 	const { search, restaurantTimezone } = useReservations();
+	const navigate = useNavigate();
+	const [isOpen, setIsOpen] = useState(false);
 
 	const prevDate = addDaysInZone(search.date, -1, restaurantTimezone);
 	const nextDate = addDaysInZone(search.date, 1, restaurantTimezone);
@@ -27,7 +35,18 @@ const DateSection = memo(() => {
 		`${search.date}T00:00:00Z`;
 
 	const btnClass =
-		"shrink-0 hover:bg-muted size-9 p-0 flex items-center justify-center rounded-md";
+		"shrink-0 hover:bg-muted size-9 p-0 flex items-center justify-center rounded-md transition-colors";
+
+	const handleDateSelect = (date: Date | undefined) => {
+		if (date) {
+			const dateStr = formatToLocal(date, restaurantTimezone, "yyyy-MM-dd");
+			navigate({
+				to: ".",
+				search: (prev) => ({ ...prev, date: dateStr }),
+			});
+			setIsOpen(false);
+		}
+	};
 
 	return (
 		<div className="flex flex-col items-center gap-4">
@@ -42,9 +61,24 @@ const DateSection = memo(() => {
 					<ChevronLeft className="size-6" />
 				</Link>
 
-				<div className="text-xl md:text-2xl font-bold tracking-tight text-center text-foreground min-w-max">
-					{formatToLocal(displayDate, restaurantTimezone, "dd MMM yyyy")}
-				</div>
+				<Popover open={isOpen} onOpenChange={setIsOpen}>
+					<PopoverTrigger>
+						<button
+							type="button"
+							className="text-xl md:text-2xl font-bold tracking-tight text-center text-foreground min-w-max hover:text-rose-600 transition-colors cursor-pointer outline-none"
+						>
+							{formatToLocal(displayDate, restaurantTimezone, "dd MMM yyyy")}
+						</button>
+					</PopoverTrigger>
+					<PopoverContent className="w-auto p-0" align="center">
+						<Calendar
+							mode="single"
+							selected={new Date(search.date)}
+							onSelect={handleDateSelect}
+							initialFocus
+						/>
+					</PopoverContent>
+				</Popover>
 
 				<Link
 					to="."
