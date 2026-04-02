@@ -1,7 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
+import { formatUtcToMyt } from "@/lib/datetime";
 import type { Customer } from "@/server/api/customers/schema";
 import { type CustomerActionHandlers, CustomerActionMenu } from "./action-menu";
 
@@ -124,7 +124,7 @@ export const getCustomerColumns = (
 				const date = row.getValue("created_at") as string;
 				return (
 					<span className="text-sm text-muted-foreground">
-						{format(new Date(date), "MMM d, yyyy")}
+						{formatUtcToMyt(date, "MMM dd, yyyy")}
 					</span>
 				);
 			},

@@ -1,4 +1,3 @@
-import { format, parseISO } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
 	Sheet,
@@ -7,6 +6,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
+import { formatToLocal, localToUtcIso } from "@/lib/datetime";
 import { ReservationCardVertical } from "./components/maps/reservation-card-vertical";
 import { useReservations } from "./context/reservations-context";
 
@@ -16,8 +16,16 @@ import { useReservations } from "./context/reservations-context";
  * Provides quick access to seating, clearing, and editing from a list view.
  */
 export function ReservationLogsSheet() {
-	const { reservations, isDrawerOpen, setIsDrawerOpen, search } =
-		useReservations();
+	const {
+		reservations,
+		isDrawerOpen,
+		setIsDrawerOpen,
+		search,
+		restaurantTimezone,
+	} = useReservations();
+	const displayDate =
+		localToUtcIso(`${search.date}T00:00:00`, restaurantTimezone) ??
+		`${search.date}T00:00:00Z`;
 
 	return (
 		<Sheet open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
@@ -35,7 +43,7 @@ export function ReservationLogsSheet() {
 						</span>
 					</div>
 					<SheetDescription className="text-xs uppercase tracking-wider font-semibold">
-						{format(parseISO(search.date), "EEEE, do MMMM yyyy")} •{" "}
+						{formatToLocal(displayDate, restaurantTimezone, "dd MMM yyyy")} •{" "}
 						{search.shift}
 					</SheetDescription>
 				</SheetHeader>

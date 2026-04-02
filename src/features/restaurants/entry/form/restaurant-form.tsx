@@ -4,6 +4,7 @@ import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import {
+	DEFAULT_RESTAURANT_TIMEZONE,
 	type Restaurant,
 	type RestaurantFormOutput,
 	type RestaurantFormValues,
@@ -37,6 +38,7 @@ export function RestaurantForm({
 			name: payload.initialData?.name ?? "",
 			slug: payload.initialData?.slug ?? "",
 			description: payload.initialData?.description ?? "",
+			timezone: payload.initialData?.timezone ?? DEFAULT_RESTAURANT_TIMEZONE,
 			active_status: payload.initialData?.active_status ?? true,
 			custom_labels_attributes:
 				payload.initialData?.custom_labels?.map((cl) => ({

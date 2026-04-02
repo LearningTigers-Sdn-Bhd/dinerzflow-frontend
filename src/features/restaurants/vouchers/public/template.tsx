@@ -1,3 +1,4 @@
+import { formatUtcToMyt } from "@/lib/datetime";
 import type { VoucherImageData } from "./types";
 
 interface VoucherImageTemplateProps {
@@ -287,11 +288,7 @@ export function VoucherImageTemplate({
 									marginLeft: "6px",
 								}}
 							>
-								{new Date(data.valid_until).toLocaleDateString("en-GB", {
-									day: "2-digit",
-									month: "short",
-									year: "numeric",
-								})}
+								{formatUtcToMyt(data.valid_until, "dd MMM yyyy")}
 							</span>
 						</div>
 					)}

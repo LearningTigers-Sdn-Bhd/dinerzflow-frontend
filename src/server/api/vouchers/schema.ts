@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { localToUtcIso, UI_TIME_ZONE } from "@/lib/datetime";
 
 export const voucherSearchDefaults = {
 	page: 1,
@@ -58,23 +59,37 @@ export const voucherFormSchema = z
 			.default(1),
 		is_public: z.boolean().default(false),
 		image_token: z.string().optional().nullable(),
+		timezone: z.string().optional(),
 	})
-	.transform((data) => ({
-		...data,
-		// Set value to null if free_items
-		value: data.voucher_type === "free_items" ? null : data.value,
-		// Set count_limit to null if not limited
-		count_limit: data.is_limited ? data.count_limit : null,
-		// Convert local datetime strings to ISO if present, else null
-		valid_from:
-			data.valid_from && data.valid_from !== ""
-				? new Date(data.valid_from).toISOString()
-				: null,
-		valid_until:
-			data.valid_until && data.valid_until !== ""
-				? new Date(data.valid_until).toISOString()
-				: null,
-	}));
+	.superRefine((data, ctx) => {
+		if (data.voucher_type !== "free_items" && data.value == null) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				path: ["value"],
+				message: "Value is required",
+			});
+		}
+
+		if (data.is_limited && data.count_limit == null) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				path: ["count_limit"],
+				message: "Total vouchers is required when limited",
+			});
+		}
+	})
+	.transform((data) => {
+		const { timezone, ...rest } = data;
+		return {
+			...rest,
+			// Set value to null if free_items
+			value: rest.voucher_type === "free_items" ? null : rest.value,
+			// Set count_limit to null if not limited
+			count_limit: rest.is_limited ? rest.count_limit : null,
+			valid_from: localToUtcIso(rest.valid_from, timezone || UI_TIME_ZONE),
+			valid_until: localToUtcIso(rest.valid_until, timezone || UI_TIME_ZONE),
+		};
+	});
 
 export type VoucherFormValues = z.input<typeof voucherFormSchema>;
 export type VoucherFormOutput = z.output<typeof voucherFormSchema>;

@@ -39,14 +39,21 @@ export function ReservationBar({
 		openExtendDurationModal,
 		updateReservationStatus,
 		handleCancelReservation,
+		restaurantTimezone,
 	} = useReservations();
 
 	const width = getReservationWidth(
 		reservation.start_time,
 		reservation.end_time,
 		slotWidth,
+		restaurantTimezone,
 	);
-	const offset = getTimeOffset(reservation.start_time, shiftStart, slotWidth);
+	const offset = getTimeOffset(
+		reservation.start_time,
+		shiftStart,
+		slotWidth,
+		restaurantTimezone,
+	);
 
 	const isSeated = reservation.status === "seated";
 	const isPending =

@@ -1,4 +1,4 @@
-import { format, parseISO } from "date-fns";
+import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
@@ -21,6 +21,11 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+	dateOnlyToDateInZone,
+	formatDateOnlyInZone,
+	getCurrentLocalDate,
+} from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import type { RedemptionTrend } from "@/server/api/analytics/schema";
 
@@ -36,6 +41,7 @@ interface RedemptionTrendsChartProps {
 	trends: RedemptionTrend[];
 	period: Period;
 	startDate: string;
+	timezone: string;
 	onPeriodChange: (period: Period) => void;
 	onDateChange: (date: string) => void;
 }
@@ -44,6 +50,7 @@ export function RedemptionTrendsChart({
 	trends,
 	period,
 	startDate,
+	timezone,
 	onPeriodChange,
 	onDateChange,
 }: RedemptionTrendsChartProps) {
@@ -63,27 +70,28 @@ export function RedemptionTrendsChart({
 
 	const chartData = useMemo(() => {
 		return trends.map((trend) => {
-			const date = parseISO(trend.date as string);
 			return {
-				date: format(date, "MMM d"),
+				date: formatDateOnlyInZone(trend.date as string, timezone, "MMM dd"),
 				count: trend.count,
 			};
 		});
-	}, [trends]);
+	}, [trends, timezone]);
 
 	const selectedDate = useMemo(() => {
 		try {
-			return parseISO(startDate);
+			return dateOnlyToDateInZone(startDate, timezone);
 		} catch {
-			return new Date();
+			return dateOnlyToDateInZone(getCurrentLocalDate(timezone), timezone);
 		}
-	}, [startDate]);
+	}, [startDate, timezone]);
 
 	function handleDateSelect(date: Date | undefined) {
 		if (!date) return;
 		onDateChange(format(date, "yyyy-MM-dd"));
 		setCalendarOpen(false);
 	}
+
+	const todayInTimezone = getCurrentLocalDate(timezone);
 
 	const periodLabel = `Daily voucher redemptions over the last ${period} days`;
 
@@ -136,7 +144,9 @@ export function RedemptionTrendsChart({
 									mode="single"
 									selected={selectedDate}
 									onSelect={handleDateSelect}
-									disabled={(date) => date > new Date()}
+									disabled={(date) =>
+										format(date, "yyyy-MM-dd") > todayInTimezone
+									}
 									initialFocus
 								/>
 							</PopoverContent>

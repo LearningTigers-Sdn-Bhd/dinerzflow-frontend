@@ -163,6 +163,7 @@ function VouchersPageComponent() {
 					description: "Add a new voucher for this restaurant.",
 					Content: VoucherFormModal,
 					payload: {
+						timezone: restaurant.timezone,
 						onSubmit: async (values: VoucherFormOutput) => {
 							await createVoucher(publicId, values);
 							toast.success("Voucher created successfully");
@@ -178,6 +179,7 @@ function VouchersPageComponent() {
 					Content: VoucherFormModal,
 					payload: {
 						initialData: voucher,
+						timezone: restaurant.timezone,
 						onSubmit: async (values: VoucherFormOutput) => {
 							await updateVoucher(publicId, { id: voucher.public_id, values });
 							toast.success("Voucher updated successfully");
@@ -391,7 +393,7 @@ function VouchersPageComponent() {
 				});
 			},
 		}),
-		[open, close, publicId],
+		[open, close, publicId, restaurant.timezone],
 	);
 
 	const breadcrumbs = useMemo(
