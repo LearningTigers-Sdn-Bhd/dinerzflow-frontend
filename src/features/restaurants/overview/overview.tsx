@@ -31,11 +31,11 @@ export function OverviewDetails({ restaurant }: { restaurant: Restaurant }) {
 			<NavigationActions restaurant={restaurant} />
 
 			{/* Row 2: Activity & Metrics (col-span 2), Status & Meta */}
-			<Card className="md:col-span-2 lg:col-span-2">
+			<Card className="md:col-span-2 lg:col-span-2 border-rose-100/50 shadow-sm">
 				<CardHeader className="pb-3">
 					<div className="flex items-center justify-between">
 						<CardTitle className="text-sm font-medium flex items-center gap-2">
-							<History className="h-4 w-4 text-muted-foreground" />
+							<History className="h-4 w-4 text-rose-500" />
 							Activity & Metrics
 						</CardTitle>
 					</div>

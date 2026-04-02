@@ -11,7 +11,7 @@ export const Route = createFileRoute(
 	component: WebhookRouteComponent,
 });
 
-export function WebhookRouteComponent() {
+function WebhookRouteComponent() {
 	const { publicId } = Route.useParams();
 
 	return <WebhookLayout publicId={publicId} />;
