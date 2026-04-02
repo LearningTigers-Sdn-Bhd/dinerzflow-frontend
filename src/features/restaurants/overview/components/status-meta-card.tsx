@@ -29,10 +29,10 @@ export function StatusMetaCard({ restaurant }: StatusMetaCardProps) {
 	} = useOverviewContext();
 
 	return (
-		<Card>
+		<Card className="border-rose-100/50 shadow-sm">
 			<CardHeader className="pb-3">
 				<CardTitle className="text-sm font-medium flex items-center gap-2">
-					<Settings className="h-4 w-4 text-muted-foreground" />
+					<Settings className="h-4 w-4 text-rose-500" />
 					Status & Meta
 				</CardTitle>
 				<CardDescription className="text-xs">
