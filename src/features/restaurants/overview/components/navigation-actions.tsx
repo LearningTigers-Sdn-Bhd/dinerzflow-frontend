@@ -20,10 +20,10 @@ export function NavigationActions({ restaurant }: NavigationActionsProps) {
 	} = useOverviewContext();
 
 	return (
-		<Card className="flex flex-col">
+		<Card className="flex flex-col border-rose-100/50 shadow-sm">
 			<CardHeader className="pb-3">
 				<CardTitle className="text-sm font-medium flex items-center gap-2">
-					<ExternalLink className="h-4 w-4 text-muted-foreground" />
+					<ExternalLink className="h-4 w-4 text-rose-500" />
 					Navigation
 				</CardTitle>
 				<CardDescription className="text-xs">
