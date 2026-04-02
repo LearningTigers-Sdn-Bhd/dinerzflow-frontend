@@ -3,12 +3,14 @@ import { extractTime, getTimeOffset } from "../../lib/time-utils";
 
 interface CurrentTimeMarkerProps {
 	shiftStart: string;
+	displayEnd: string;
 	slotWidth: number;
 	timezone: string;
 }
 
 export function CurrentTimeMarker({
 	shiftStart,
+	displayEnd,
 	slotWidth,
 	timezone,
 }: CurrentTimeMarkerProps) {
@@ -23,10 +25,16 @@ export function CurrentTimeMarker({
 	}, [timezone]);
 
 	const offset = getTimeOffset(now, shiftStart, slotWidth, timezone);
+	const maxOffset = getTimeOffset(displayEnd, shiftStart, slotWidth, timezone);
+
+	// Hide marker if it's outside the current visible timeline range
+	if (offset < 0 || offset > maxOffset) {
+		return null;
+	}
 
 	return (
 		<div
-			className="absolute top-0 bottom-0 pointer-events-none transition-all duration-1000 ease-linear"
+			className="absolute top-0 bottom-0 pointer-events-none"
 			style={{ left: `${offset}px`, zIndex: 60 }}
 		>
 			{/* The Line */}
