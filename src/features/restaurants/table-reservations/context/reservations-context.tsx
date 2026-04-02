@@ -13,7 +13,7 @@ import {
 import { toast } from "sonner";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { useModal } from "@/hooks/use-modal";
-import { addDaysMyt } from "@/lib/datetime";
+import { addDaysInZone, UI_TIME_ZONE } from "@/lib/datetime";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import {
 	sectionsQueryOptions,
@@ -49,6 +49,7 @@ interface ReservationsDataContextValue {
 	reservationsByTable: Record<number, Reservation[]>;
 	shiftHours: { start: string; end: string };
 	featureConfig: ReservationFeatureConfig | undefined;
+	restaurantTimezone: string;
 	shouldShowEmptyState: boolean;
 	isLoading: boolean;
 
@@ -137,6 +138,7 @@ export function ReservationsProvider({
 	const { open } = useModal();
 
 	const activeSectionId = search.section_id;
+	const restaurantTimezone = restaurant.timezone || UI_TIME_ZONE;
 
 	const { data: sectionsData } = useSuspenseQuery(
 		sectionsQueryOptions(publicId),
@@ -238,10 +240,10 @@ export function ReservationsProvider({
 
 	const handleDateChange = useCallback(
 		(days: number) => {
-			const nextDate = addDaysMyt(search.date, days);
+			const nextDate = addDaysInZone(search.date, days, restaurantTimezone);
 			onSearchChange({ date: nextDate });
 		},
-		[search.date, onSearchChange],
+		[search.date, onSearchChange, restaurantTimezone],
 	);
 
 	const refreshTableStatuses = useCallback(async () => {
@@ -307,6 +309,7 @@ export function ReservationsProvider({
 					restaurantId: publicId,
 					sectionId: activeSectionId,
 					date: search.date,
+					timezone: restaurantTimezone,
 					shift: search.shift,
 					featureConfig,
 					time: opts.time,
@@ -315,7 +318,15 @@ export function ReservationsProvider({
 				},
 			});
 		},
-		[activeSectionId, featureConfig, open, publicId, search.date, search.shift],
+		[
+			activeSectionId,
+			featureConfig,
+			open,
+			publicId,
+			search.date,
+			search.shift,
+			restaurantTimezone,
+		],
 	);
 
 	const onReserve = useCallback(
@@ -350,12 +361,13 @@ export function ReservationsProvider({
 				payload: {
 					restaurantId: publicId,
 					sectionId: activeSectionId,
+					timezone: restaurantTimezone,
 					shift: search.shift,
 					reservation,
 				},
 			});
 		},
-		[activeSectionId, open, publicId, search.shift],
+		[activeSectionId, open, publicId, restaurantTimezone, search.shift],
 	);
 
 	const openExtendDurationModal = useCallback(
@@ -389,6 +401,7 @@ export function ReservationsProvider({
 			reservationsByTable,
 			shiftHours,
 			featureConfig,
+			restaurantTimezone,
 			shouldShowEmptyState,
 			isLoading,
 			refreshTableStatuses,
@@ -411,6 +424,7 @@ export function ReservationsProvider({
 			reservationsByTable,
 			shiftHours,
 			featureConfig,
+			restaurantTimezone,
 			shouldShowEmptyState,
 			isLoading,
 			refreshTableStatuses,

@@ -18,8 +18,13 @@ const HEADER_HEIGHT = 48; // px
 const SIDEBAR_WIDTH = 80; // px
 
 export function ReservationsTimeline() {
-	const { tables, reservationsByTable, openReservationModal, shiftHours } =
-		useReservations();
+	const {
+		tables,
+		reservationsByTable,
+		openReservationModal,
+		shiftHours,
+		restaurantTimezone,
+	} = useReservations();
 
 	// Extend the timeline range by 60 mins before/after the actual shift
 	const displayStart = useMemo(
@@ -41,12 +46,24 @@ export function ReservationsTimeline() {
 
 	// Calculate offset for the shift boundaries (start/end)
 	const shiftStartOffset = useMemo(
-		() => getTimeOffset(shiftHours.start, displayStart, SLOT_WIDTH),
-		[shiftHours.start, displayStart],
+		() =>
+			getTimeOffset(
+				shiftHours.start,
+				displayStart,
+				SLOT_WIDTH,
+				restaurantTimezone,
+			),
+		[shiftHours.start, displayStart, restaurantTimezone],
 	);
 	const shiftEndOffset = useMemo(
-		() => getTimeOffset(shiftHours.end, displayStart, SLOT_WIDTH),
-		[shiftHours.end, displayStart],
+		() =>
+			getTimeOffset(
+				shiftHours.end,
+				displayStart,
+				SLOT_WIDTH,
+				restaurantTimezone,
+			),
+		[shiftHours.end, displayStart, restaurantTimezone],
 	);
 
 	const handleSlotClick = (table: Table, time: string) => {
@@ -176,13 +193,10 @@ export function ReservationsTimeline() {
 											boxShadow: "0 0 15px rgba(225, 29, 72, 0.5)",
 										}}
 									/>
-									
+
 									{/* The Label (Unified Rotated Flag) */}
-									<div
-										className="sticky"
-										style={{ top: HEADER_HEIGHT + 10 }}
-									>
-										<div 
+									<div className="sticky" style={{ top: HEADER_HEIGHT + 10 }}>
+										<div
 											className="bg-rose-600 text-white text-[8px] font-black px-2.5 py-1.5 rounded-r-md shadow-xl whitespace-nowrap origin-top-left rotate-90 flex items-center gap-2 w-fit"
 											style={{ marginLeft: "3px" }}
 										>
@@ -206,13 +220,10 @@ export function ReservationsTimeline() {
 											boxShadow: "0 0 15px rgba(225, 29, 72, 0.5)",
 										}}
 									/>
-									
+
 									{/* The Label (Unified Rotated Flag) */}
-									<div
-										className="sticky"
-										style={{ top: HEADER_HEIGHT + 10 }}
-									>
-										<div 
+									<div className="sticky" style={{ top: HEADER_HEIGHT + 10 }}>
+										<div
 											className="bg-rose-700 text-white text-[8px] font-black px-2.5 py-1.5 rounded-r-md shadow-xl whitespace-nowrap origin-top-left rotate-90 flex items-center gap-2 w-fit"
 											style={{ marginLeft: "3px" }}
 										>
@@ -226,6 +237,7 @@ export function ReservationsTimeline() {
 								<CurrentTimeMarker
 									shiftStart={displayStart}
 									slotWidth={SLOT_WIDTH}
+									timezone={restaurantTimezone}
 								/>
 							</div>
 						</div>

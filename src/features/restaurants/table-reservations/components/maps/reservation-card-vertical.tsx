@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatUtcToMyt } from "@/lib/datetime";
+import { formatToLocal } from "@/lib/datetime";
 import type { Reservation } from "@/server/api/table-reservations/schema";
 import { useReservations } from "../../context/reservations-context";
 
@@ -57,6 +57,7 @@ export function ReservationCardVertical({
 		handleCancelReservation,
 		openEditReservationModal,
 		openExtendDurationModal,
+		restaurantTimezone,
 	} = useReservations();
 
 	const [isPending, setIsPending] = useState(false);
@@ -86,8 +87,8 @@ export function ReservationCardVertical({
 
 			<div className="flex items-center justify-between text-xs text-muted-foreground">
 				<div className="font-medium">
-					{formatUtcToMyt(reservation.start_time, "HH:mm")} -{" "}
-					{formatUtcToMyt(reservation.end_time, "HH:mm")}
+					{formatToLocal(reservation.start_time, restaurantTimezone, "HH:mm")} -{" "}
+					{formatToLocal(reservation.end_time, restaurantTimezone, "HH:mm")}
 				</div>
 				<div className="flex items-center gap-1.5">
 					<span className="font-semibold text-foreground bg-muted px-1.5 py-0.5 rounded text-[10px]">

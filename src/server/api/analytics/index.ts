@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { toMytDateOnly } from "@/lib/datetime";
+import { getCurrentLocalDate, UI_TIME_ZONE } from "@/lib/datetime";
 import { getVoucherAnalyticsFn } from "./functions";
 
 export const analyticsKeys = {
@@ -17,13 +17,22 @@ export const analyticsKeys = {
 export const voucherAnalyticsQueryOptions = (
 	restaurantPublicId: string,
 	period = 7,
-	startDate = toMytDateOnly(),
+	startDate?: string,
+	timezone = UI_TIME_ZONE,
 ) =>
 	queryOptions({
-		queryKey: analyticsKeys.vouchers(restaurantPublicId, period, startDate),
+		queryKey: analyticsKeys.vouchers(
+			restaurantPublicId,
+			period,
+			startDate ?? getCurrentLocalDate(timezone),
+		),
 		queryFn: async () => {
 			const result = await getVoucherAnalyticsFn({
-				data: { restaurantPublicId, period, startDate },
+				data: {
+					restaurantPublicId,
+					period,
+					startDate: startDate ?? getCurrentLocalDate(timezone),
+				},
 			});
 			return (
 				result.data ?? {

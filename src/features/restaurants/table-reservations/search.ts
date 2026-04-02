@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { toMytDateOnly } from "@/lib/datetime";
+import { getCurrentLocalDate, UI_TIME_ZONE } from "@/lib/datetime";
 
 export const reservationSearchDefaults = {
-	date: toMytDateOnly(),
+	date: getCurrentLocalDate(UI_TIME_ZONE),
 	shift: "lunch" as const,
 	view: "timeline" as const,
 };

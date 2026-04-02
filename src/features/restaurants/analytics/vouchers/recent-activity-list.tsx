@@ -12,11 +12,12 @@ import {
 	HoverCardContent,
 	HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import { formatUtcToMyt } from "@/lib/datetime";
+import { formatToLocal } from "@/lib/datetime";
 import type { RecentActivity } from "@/server/api/analytics/schema";
 
 interface RecentActivityListProps {
 	activities: RecentActivity[];
+	timezone: string;
 }
 
 function VoucherHoverCard({ activity }: { activity: RecentActivity }) {
@@ -43,7 +44,10 @@ function VoucherHoverCard({ activity }: { activity: RecentActivity }) {
 	);
 }
 
-export function RecentActivityList({ activities }: RecentActivityListProps) {
+export function RecentActivityList({
+	activities,
+	timezone,
+}: RecentActivityListProps) {
 	return (
 		<Card>
 			<CardHeader>
@@ -69,7 +73,7 @@ export function RecentActivityList({ activities }: RecentActivityListProps) {
 								</div>
 								<p className="flex-1 text-sm">
 									<span className="font-mono italic text-muted-foreground">
-										{formatUtcToMyt(activity.timestamp, "HH:mm")}
+										{formatToLocal(activity.timestamp, timezone, "HH:mm")}
 									</span>
 									{"  "}
 									{activity.customer_name} {activity.action}{" "}

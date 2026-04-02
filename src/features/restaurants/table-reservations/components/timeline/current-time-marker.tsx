@@ -4,20 +4,25 @@ import { extractTime, getTimeOffset } from "../../lib/time-utils";
 interface CurrentTimeMarkerProps {
 	shiftStart: string;
 	slotWidth: number;
+	timezone: string;
 }
 
 export function CurrentTimeMarker({
 	shiftStart,
 	slotWidth,
+	timezone,
 }: CurrentTimeMarkerProps) {
-	const [now, setNow] = useState(() => extractTime(new Date()));
+	const [now, setNow] = useState(() => extractTime(new Date(), timezone));
 
 	useEffect(() => {
-		const interval = setInterval(() => setNow(extractTime(new Date())), 60000);
+		const interval = setInterval(
+			() => setNow(extractTime(new Date(), timezone)),
+			60000,
+		);
 		return () => clearInterval(interval);
-	}, []);
+	}, [timezone]);
 
-	const offset = getTimeOffset(now, shiftStart, slotWidth);
+	const offset = getTimeOffset(now, shiftStart, slotWidth, timezone);
 
 	return (
 		<div
@@ -26,9 +31,9 @@ export function CurrentTimeMarker({
 		>
 			{/* The Line */}
 			<div className="absolute inset-y-0 w-px bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.5)]" />
-			
+
 			{/* The Label */}
-			<div 
+			<div
 				className="absolute -translate-x-1/2 px-1 py-0.5 bg-indigo-500 text-white text-[7px] font-black rounded uppercase tracking-tighter shadow-md flex items-center gap-1"
 				style={{ top: "8px" }}
 			>

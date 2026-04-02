@@ -9,11 +9,7 @@ import {
 } from "lucide-react";
 import { memo } from "react";
 import { Button } from "@/components/ui/button";
-import {
-	addDaysMyt,
-	formatUtcToMyt,
-	mytDateTimeLocalToUtcIso,
-} from "@/lib/datetime";
+import { addDaysInZone, formatToLocal, localToUtcIso } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import { useReservations } from "./context/reservations-context";
 import { ReservationConfigurationSheet } from "./reservation-configuration-sheet";
@@ -22,12 +18,12 @@ import { SectionDropdown } from "./section-dropdown";
 // ── Components ────────────────────────────────────────────────────────────────
 
 const DateSection = memo(() => {
-	const { search } = useReservations();
+	const { search, restaurantTimezone } = useReservations();
 
-	const prevDate = addDaysMyt(search.date, -1);
-	const nextDate = addDaysMyt(search.date, 1);
+	const prevDate = addDaysInZone(search.date, -1, restaurantTimezone);
+	const nextDate = addDaysInZone(search.date, 1, restaurantTimezone);
 	const displayDate =
-		mytDateTimeLocalToUtcIso(`${search.date}T00:00:00`) ??
+		localToUtcIso(`${search.date}T00:00:00`, restaurantTimezone) ??
 		`${search.date}T00:00:00Z`;
 
 	const btnClass =
@@ -47,7 +43,7 @@ const DateSection = memo(() => {
 				</Link>
 
 				<div className="text-xl md:text-2xl font-bold tracking-tight text-center text-foreground min-w-max">
-					{formatUtcToMyt(displayDate, "dd MMM yyyy")}
+					{formatToLocal(displayDate, restaurantTimezone, "dd MMM yyyy")}
 				</div>
 
 				<Link

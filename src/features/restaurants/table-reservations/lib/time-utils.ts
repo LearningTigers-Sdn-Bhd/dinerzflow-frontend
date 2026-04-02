@@ -10,9 +10,10 @@ import {
 	parseISO,
 } from "date-fns";
 import {
-	formatUtcToMyt,
-	mytDateTimeLocalToUtcIso,
-	toMytDateOnly,
+	formatToLocal,
+	getCurrentLocalDate,
+	localToUtcIso,
+	UI_TIME_ZONE,
 } from "@/lib/datetime";
 import type { ReservationFeatureConfig } from "@/server/api/table-reservations/schema";
 
@@ -40,11 +41,14 @@ export function generateTimeSlots(startStr: string, endStr: string) {
 }
 
 /**
- * Extracts MYT HH:mm from an ISO datetime string or Date object.
+ * Extracts HH:mm from an ISO datetime string or Date object in a timezone.
  */
-export function extractTime(time: string | Date): string {
+export function extractTime(
+	time: string | Date,
+	timezone = UI_TIME_ZONE,
+): string {
 	try {
-		const formatted = formatUtcToMyt(time, "HH:mm");
+		const formatted = formatToLocal(time, timezone, "HH:mm");
 		return formatted || "00:00";
 	} catch {
 		return "00:00";
@@ -52,23 +56,28 @@ export function extractTime(time: string | Date): string {
 }
 
 /**
- * Extracts YYYY-MM-DD (MYT date) from an ISO datetime string.
+ * Extracts YYYY-MM-DD from an ISO datetime string in a timezone.
  */
-export function extractDate(isoString: string): string {
+export function extractDate(
+	isoString: string,
+	timezone = UI_TIME_ZONE,
+): string {
 	try {
-		return toMytDateOnly(isoString);
+		return formatToLocal(isoString, timezone, "yyyy-MM-dd");
 	} catch {
 		return "";
 	}
 }
 
 /**
- * Combine a MYT YYYY-MM-DD date with HH:MM and convert to UTC ISO datetime.
+ * Combine a YYYY-MM-DD date with HH:MM and convert to UTC ISO datetime.
  */
-export function combineDateTime(date: string, time: string): string {
-	return (
-		mytDateTimeLocalToUtcIso(`${date}T${time}:00`) ?? `${date}T${time}:00Z`
-	);
+export function combineDateTime(
+	date: string,
+	time: string,
+	timezone = UI_TIME_ZONE,
+): string {
+	return localToUtcIso(`${date}T${time}:00`, timezone) ?? `${date}T${time}:00Z`;
 }
 
 /**
@@ -80,10 +89,11 @@ export function getReservationWidth(
 	startTime: string | Date,
 	endTime: string | Date,
 	slotWidth: number,
+	timezone = UI_TIME_ZONE,
 ) {
 	const base = new Date();
-	const start = parse(extractTime(startTime), "HH:mm", base);
-	let end = parse(extractTime(endTime), "HH:mm", base);
+	const start = parse(extractTime(startTime, timezone), "HH:mm", base);
+	let end = parse(extractTime(endTime, timezone), "HH:mm", base);
 
 	if (isBefore(end, start)) {
 		end = addDays(end, 1);
@@ -101,6 +111,7 @@ export function getTimeOffset(
 	startTime: string | Date,
 	displayStart: string,
 	slotWidth: number,
+	timezone = UI_TIME_ZONE,
 ) {
 	const base = new Date();
 
@@ -109,14 +120,14 @@ export function getTimeOffset(
 	if (typeof startTime === "string") {
 		if (startTime.includes("T")) {
 			// It's an ISO string, extract time part
-			timeStr = extractTime(startTime);
+			timeStr = extractTime(startTime, timezone);
 		} else {
 			// It's already an HH:mm string
 			timeStr = startTime;
 		}
 	} else {
 		// It's a Date object
-		timeStr = extractTime(startTime);
+		timeStr = extractTime(startTime, timezone);
 	}
 
 	const start = parse(timeStr, "HH:mm", base);
@@ -228,4 +239,8 @@ export function defaultStartTimeForShift(
 	return (
 		boundaries?.dinner_start_hour ?? DEFAULT_SHIFT_BOUNDARIES.dinner_start_hour
 	);
+}
+
+export function defaultReservationDate(timezone = UI_TIME_ZONE) {
+	return getCurrentLocalDate(timezone);
 }

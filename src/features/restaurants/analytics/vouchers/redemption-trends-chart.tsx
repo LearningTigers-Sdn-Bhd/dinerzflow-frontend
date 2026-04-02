@@ -22,9 +22,9 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import {
-	formatUtcToMyt,
-	mytDateOnlyToDate,
-	toMytDateOnly,
+	dateOnlyToDateInZone,
+	formatDateOnlyInZone,
+	getCurrentLocalDate,
 } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import type { RedemptionTrend } from "@/server/api/analytics/schema";
@@ -41,6 +41,7 @@ interface RedemptionTrendsChartProps {
 	trends: RedemptionTrend[];
 	period: Period;
 	startDate: string;
+	timezone: string;
 	onPeriodChange: (period: Period) => void;
 	onDateChange: (date: string) => void;
 }
@@ -49,6 +50,7 @@ export function RedemptionTrendsChart({
 	trends,
 	period,
 	startDate,
+	timezone,
 	onPeriodChange,
 	onDateChange,
 }: RedemptionTrendsChartProps) {
@@ -69,27 +71,27 @@ export function RedemptionTrendsChart({
 	const chartData = useMemo(() => {
 		return trends.map((trend) => {
 			return {
-				date: formatUtcToMyt(trend.date as string, "MMM dd"),
+				date: formatDateOnlyInZone(trend.date as string, timezone, "MMM dd"),
 				count: trend.count,
 			};
 		});
-	}, [trends]);
+	}, [trends, timezone]);
 
 	const selectedDate = useMemo(() => {
 		try {
-			return mytDateOnlyToDate(startDate);
+			return dateOnlyToDateInZone(startDate, timezone);
 		} catch {
-			return mytDateOnlyToDate(toMytDateOnly());
+			return dateOnlyToDateInZone(getCurrentLocalDate(timezone), timezone);
 		}
-	}, [startDate]);
+	}, [startDate, timezone]);
 
 	function handleDateSelect(date: Date | undefined) {
 		if (!date) return;
-		onDateChange(toMytDateOnly(date));
+		onDateChange(format(date, "yyyy-MM-dd"));
 		setCalendarOpen(false);
 	}
 
-	const todayMyt = toMytDateOnly();
+	const todayInTimezone = getCurrentLocalDate(timezone);
 
 	const periodLabel = `Daily voucher redemptions over the last ${period} days`;
 
@@ -142,7 +144,9 @@ export function RedemptionTrendsChart({
 									mode="single"
 									selected={selectedDate}
 									onSelect={handleDateSelect}
-									disabled={(date) => toMytDateOnly(date) > todayMyt}
+									disabled={(date) =>
+										format(date, "yyyy-MM-dd") > todayInTimezone
+									}
 									initialFocus
 								/>
 							</PopoverContent>

@@ -4,11 +4,9 @@ import { useMemo } from "react";
 import { z } from "zod";
 import { VouchersAnalyticsPage } from "@/features/restaurants/analytics/vouchers/vouchers-analytics-page";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
-import { toMytDateOnly } from "@/lib/datetime";
+import { getCurrentLocalDate, UI_TIME_ZONE } from "@/lib/datetime";
 import { voucherAnalyticsQueryOptions } from "@/server/api/analytics";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
-
-const todayIso = () => toMytDateOnly();
 
 type Period = 7 | 14 | 21;
 
@@ -20,26 +18,32 @@ export const Route = createFileRoute(
 			.union([z.literal(7), z.literal(14), z.literal(21)])
 			.catch(7 as Period)
 			.default(7 as Period),
-		startDate: z.string().catch(todayIso).default(todayIso()),
+		startDate: z.string().optional().catch(undefined),
 	}),
 	loaderDeps: ({ search }) => ({
 		period: search.period,
 		startDate: search.startDate,
 	}),
 	loader: async ({ context: { queryClient }, params, deps }) => {
-		const [_, restaurantData] = await Promise.all([
-			queryClient.ensureQueryData(
-				voucherAnalyticsQueryOptions(
-					params.publicId,
-					deps.period,
-					deps.startDate,
-				),
+		const restaurantData = await queryClient.ensureQueryData(
+			restaurantQueryOptions(params.publicId),
+		);
+		const restaurantTimezone = restaurantData.data.timezone || UI_TIME_ZONE;
+		const effectiveStartDate =
+			deps.startDate || getCurrentLocalDate(restaurantTimezone);
+
+		await queryClient.ensureQueryData(
+			voucherAnalyticsQueryOptions(
+				params.publicId,
+				deps.period,
+				effectiveStartDate,
+				restaurantTimezone,
 			),
-			queryClient.ensureQueryData(restaurantQueryOptions(params.publicId)),
-		]);
+		);
 
 		return {
 			restaurant: restaurantData.data,
+			startDate: effectiveStartDate,
 		};
 	},
 	head: ({ loaderData }) => ({
@@ -57,14 +61,22 @@ function VouchersAnalyticsRouteComponent() {
 	const { period, startDate } = Route.useSearch();
 	const navigate = Route.useNavigate();
 
-	const { data } = useSuspenseQuery(
-		voucherAnalyticsQueryOptions(publicId, period, startDate),
-	);
-
 	const { data: restaurantData } = useSuspenseQuery(
 		restaurantQueryOptions(publicId),
 	);
 	const restaurant = restaurantData.data;
+	const restaurantTimezone = restaurant.timezone || UI_TIME_ZONE;
+	const effectiveStartDate =
+		startDate || getCurrentLocalDate(restaurantTimezone);
+
+	const { data } = useSuspenseQuery(
+		voucherAnalyticsQueryOptions(
+			publicId,
+			period,
+			effectiveStartDate,
+			restaurantTimezone,
+		),
+	);
 
 	const breadcrumbs = useMemo(
 		() => [
@@ -94,8 +106,9 @@ function VouchersAnalyticsRouteComponent() {
 		<VouchersAnalyticsPage
 			data={data}
 			restaurantPublicId={publicId}
+			restaurantTimezone={restaurantTimezone}
 			period={period}
-			startDate={startDate}
+			startDate={effectiveStartDate}
 			onPeriodChange={handlePeriodChange}
 			onDateChange={handleDateChange}
 		/>

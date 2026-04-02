@@ -15,6 +15,7 @@ export interface CreateReservationModalPayload {
 	restaurantId: string;
 	sectionId: string;
 	date: string;
+	timezone: string;
 	shift: "breakfast" | "lunch" | "dinner";
 	featureConfig?: ReservationFeatureConfig;
 	time?: string;
@@ -63,7 +64,11 @@ export function CreateReservationModal({
 			try {
 				const fullValues = {
 					...value,
-					start_time: combineDateTime(payload.date, value.start_time),
+					start_time: combineDateTime(
+						payload.date,
+						value.start_time,
+						payload.timezone,
+					),
 				};
 				await createReservation.mutateAsync(fullValues);
 				toast.success("Reservation created");

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const DEFAULT_RESTAURANT_TIMEZONE = "Asia/Kuala_Lumpur";
+
 export const restaurantSearchDefaults = {
 	page: 1,
 	per_page: 10,
@@ -25,6 +27,7 @@ export const restaurantSchema = z.object({
 	slug: z.string(),
 	name: z.string(),
 	description: z.string().nullable(),
+	timezone: z.string().default(DEFAULT_RESTAURANT_TIMEZONE),
 	active_status: z.boolean(),
 	payment_status: z.boolean(),
 	deleted_at: z.string().nullable(),
@@ -87,6 +90,7 @@ export const restaurantFormSchema = z
 		name: z.string().min(1, "Name is required"),
 		slug: z.string().optional().nullable(),
 		description: z.string().optional().nullable(),
+		timezone: z.string().trim().min(1).default(DEFAULT_RESTAURANT_TIMEZONE),
 		active_status: z.boolean().default(true),
 		custom_labels_attributes: z
 			.array(
@@ -114,6 +118,7 @@ export const restaurantFormSchema = z
 
 		return {
 			...data,
+			timezone: data.timezone || DEFAULT_RESTAURANT_TIMEZONE,
 			slug: data.slug?.trim().toLowerCase(),
 		};
 	});

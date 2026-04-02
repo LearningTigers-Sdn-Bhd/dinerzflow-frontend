@@ -1,114 +1,124 @@
-const MYT_OFFSET_HOURS = 8;
-const MYT_OFFSET_MILLISECONDS = MYT_OFFSET_HOURS * 60 * 60 * 1000;
+import { DateTime } from "luxon";
 
 export const UI_TIME_ZONE = "Asia/Kuala_Lumpur";
 
 type DateInput = string | number | Date;
 
-const partsFormatter = new Intl.DateTimeFormat("en-GB", {
-	timeZone: UI_TIME_ZONE,
-	year: "numeric",
-	month: "2-digit",
-	day: "2-digit",
-	hour: "2-digit",
-	minute: "2-digit",
-	second: "2-digit",
-	hour12: false,
-});
-
-const monthShortFormatter = new Intl.DateTimeFormat("en-GB", {
-	timeZone: UI_TIME_ZONE,
-	month: "short",
-});
-
-function toDate(value: DateInput): Date | null {
-	const parsed = value instanceof Date ? value : new Date(value);
-	if (Number.isNaN(parsed.getTime())) return null;
-	return parsed;
-}
-
-function mytParts(value: DateInput) {
-	const parsed = toDate(value);
-	if (!parsed) return null;
-
-	const values: Record<string, string> = {};
-	for (const part of partsFormatter.formatToParts(parsed)) {
-		if (part.type !== "literal") values[part.type] = part.value;
+function toDateTime(value: DateInput): DateTime | null {
+	if (value instanceof Date) {
+		const dt = DateTime.fromJSDate(value);
+		return dt.isValid ? dt : null;
 	}
 
-	return {
-		year: values.year,
-		month: values.month,
-		day: values.day,
-		hour: values.hour,
-		minute: values.minute,
-		second: values.second,
-		monthShort: monthShortFormatter.format(parsed),
-	};
+	if (typeof value === "number") {
+		const dt = DateTime.fromMillis(value);
+		return dt.isValid ? dt : null;
+	}
+
+	const iso = DateTime.fromISO(value, { zone: "utc" });
+	if (iso.isValid) return iso;
+
+	const rfc = DateTime.fromRFC2822(value, { zone: "utc" });
+	if (rfc.isValid) return rfc;
+
+	const sql = DateTime.fromSQL(value, { zone: "utc" });
+	return sql.isValid ? sql : null;
+}
+
+export function formatToLocal(
+	utc: DateInput,
+	zone: string,
+	format = "yyyy-MM-dd HH:mm",
+): string {
+	const dt = toDateTime(utc);
+	if (!dt) return "";
+
+	return dt.setZone(zone).toFormat(format);
+}
+
+export function localToUtcIso(
+	localDateTime?: string | null,
+	zone = UI_TIME_ZONE,
+): string | null {
+	if (!localDateTime) return null;
+
+	const local = DateTime.fromFormat(localDateTime, "yyyy-MM-dd'T'HH:mm:ss", {
+		zone,
+	});
+	if (local.isValid) return local.toUTC().toISO();
+
+	const localNoSeconds = DateTime.fromFormat(
+		localDateTime,
+		"yyyy-MM-dd'T'HH:mm",
+		{
+			zone,
+		},
+	);
+	if (!localNoSeconds.isValid) return null;
+
+	return localNoSeconds.toUTC().toISO();
+}
+
+export function getCurrentLocalDate(zone = UI_TIME_ZONE): string {
+	return DateTime.now().setZone(zone).toFormat("yyyy-MM-dd");
+}
+
+export function addDaysInZone(date: string, days: number, zone = UI_TIME_ZONE) {
+	const local = DateTime.fromFormat(date, "yyyy-MM-dd", { zone });
+	if (!local.isValid) return date;
+
+	return local.plus({ days }).toFormat("yyyy-MM-dd");
+}
+
+export function dateOnlyToDateInZone(date: string, zone = UI_TIME_ZONE): Date {
+	const local = DateTime.fromFormat(date, "yyyy-MM-dd", { zone });
+	if (!local.isValid) return new Date();
+
+	return local.startOf("day").toUTC().toJSDate();
+}
+
+export function formatDateOnlyInZone(
+	date: string,
+	zone = UI_TIME_ZONE,
+	format = "yyyy-MM-dd",
+) {
+	const local = DateTime.fromFormat(date, "yyyy-MM-dd", { zone });
+	if (!local.isValid) return "";
+
+	return local.toFormat(format);
+}
+
+export function utcIsoToLocalDateTime(
+	value?: string | null,
+	zone = UI_TIME_ZONE,
+): string {
+	if (!value) return "";
+	return formatToLocal(value, zone, "yyyy-MM-dd'T'HH:mm");
 }
 
 export function toMytDateOnly(now: DateInput = new Date()): string {
-	const parts = mytParts(now);
-	if (!parts) return "";
-	return `${parts.year}-${parts.month}-${parts.day}`;
+	return formatToLocal(now, UI_TIME_ZONE, "yyyy-MM-dd");
 }
 
 export function addDaysMyt(date: string, days: number): string {
-	const anchor = mytDateTimeLocalToUtcIso(`${date}T12:00:00`);
-	if (!anchor) return date;
-	return toMytDateOnly(
-		new Date(new Date(anchor).getTime() + days * 86_400_000),
-	);
+	return addDaysInZone(date, days, UI_TIME_ZONE);
 }
 
 export function mytDateOnlyToDate(date: string): Date {
-	const midnightUtc = mytDateTimeLocalToUtcIso(`${date}T00:00:00`);
-	if (!midnightUtc) return new Date();
-	return new Date(midnightUtc);
+	return dateOnlyToDateInZone(date, UI_TIME_ZONE);
 }
 
 export function formatUtcToMyt(
 	value: DateInput,
 	pattern = "yyyy-MM-dd HH:mm",
 ): string {
-	const parts = mytParts(value);
-	if (!parts) return "";
-
-	return pattern
-		.replaceAll("yyyy", parts.year)
-		.replaceAll("MMM", parts.monthShort)
-		.replaceAll("MM", parts.month)
-		.replaceAll("dd", parts.day)
-		.replaceAll("HH", parts.hour)
-		.replaceAll("mm", parts.minute)
-		.replaceAll("ss", parts.second);
+	return formatToLocal(value, UI_TIME_ZONE, pattern);
 }
 
 export function mytDateTimeLocalToUtcIso(value?: string | null): string | null {
-	if (!value) return null;
-
-	const match = value.match(
-		/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/,
-	);
-	if (!match) return null;
-
-	const [, year, month, day, hour, minute, second = "00"] = match;
-	const utcMillis =
-		Date.UTC(
-			Number(year),
-			Number(month) - 1,
-			Number(day),
-			Number(hour),
-			Number(minute),
-			Number(second),
-		) - MYT_OFFSET_MILLISECONDS;
-
-	return new Date(utcMillis).toISOString();
+	return localToUtcIso(value, UI_TIME_ZONE);
 }
 
 export function utcIsoToMytDateTimeLocal(value?: string | null): string {
-	if (!value) return "";
-	const parts = mytParts(value);
-	if (!parts) return "";
-	return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+	return utcIsoToLocalDateTime(value, UI_TIME_ZONE);
 }

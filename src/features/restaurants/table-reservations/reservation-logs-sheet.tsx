@@ -6,7 +6,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
-import { formatUtcToMyt, mytDateTimeLocalToUtcIso } from "@/lib/datetime";
+import { formatToLocal, localToUtcIso } from "@/lib/datetime";
 import { ReservationCardVertical } from "./components/maps/reservation-card-vertical";
 import { useReservations } from "./context/reservations-context";
 
@@ -16,10 +16,15 @@ import { useReservations } from "./context/reservations-context";
  * Provides quick access to seating, clearing, and editing from a list view.
  */
 export function ReservationLogsSheet() {
-	const { reservations, isDrawerOpen, setIsDrawerOpen, search } =
-		useReservations();
+	const {
+		reservations,
+		isDrawerOpen,
+		setIsDrawerOpen,
+		search,
+		restaurantTimezone,
+	} = useReservations();
 	const displayDate =
-		mytDateTimeLocalToUtcIso(`${search.date}T00:00:00`) ??
+		localToUtcIso(`${search.date}T00:00:00`, restaurantTimezone) ??
 		`${search.date}T00:00:00Z`;
 
 	return (
@@ -38,7 +43,8 @@ export function ReservationLogsSheet() {
 						</span>
 					</div>
 					<SheetDescription className="text-xs uppercase tracking-wider font-semibold">
-						{formatUtcToMyt(displayDate, "dd MMM yyyy")} • {search.shift}
+						{formatToLocal(displayDate, restaurantTimezone, "dd MMM yyyy")} •{" "}
+						{search.shift}
 					</SheetDescription>
 				</SheetHeader>
 

@@ -10,10 +10,11 @@ import {
 	getJsonHeaders,
 } from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
-import type {
-	Restaurant,
-	RestaurantFormOutput,
-	RestaurantSearch,
+import {
+	type Restaurant,
+	type RestaurantFormOutput,
+	type RestaurantSearch,
+	restaurantSchema,
 } from "./schema";
 
 type RestaurantsIndexRawResponse = {
@@ -60,7 +61,9 @@ export const getRestaurantsFn = createServerFn({ method: "GET" })
 			const raw = await response.json<RestaurantsIndexRawResponse>();
 
 			return {
-				data: raw.data ?? [],
+				data: (raw.data ?? []).map((restaurant) =>
+					restaurantSchema.parse(restaurant),
+				),
 				meta: normalizePaginationMeta(raw.meta),
 			};
 		},
@@ -69,11 +72,15 @@ export const getRestaurantsFn = createServerFn({ method: "GET" })
 export const getRestaurantFn = createServerFn({ method: "GET" })
 	.inputValidator((id: string) => id)
 	.handler(async ({ data: id }): Promise<{ data: Restaurant }> => {
-		return ky
+		const response = await ky
 			.get(`${getApiBaseUrl()}/api/v1/restaurants/${id}`, {
 				headers: getAuthJsonHeaders(),
 			})
-			.json();
+			.json<{ data: Restaurant }>();
+
+		return {
+			data: restaurantSchema.parse(response.data),
+		};
 	});
 
 export const getPublicRestaurantFn = createServerFn({ method: "GET" })
