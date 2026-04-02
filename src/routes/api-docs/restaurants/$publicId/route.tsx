@@ -1,10 +1,10 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { restaurantQueryOptions } from "@/server/api/restaurants";
+import { publicRestaurantQueryOptions } from "@/server/api/restaurants";
 
 export const Route = createFileRoute("/api-docs/restaurants/$publicId")({
 	beforeLoad: async ({ context: { queryClient }, params: { publicId } }) => {
 		const response = await queryClient.ensureQueryData(
-			restaurantQueryOptions(publicId),
+			publicRestaurantQueryOptions(publicId),
 		);
 
 		const features = response?.data?.features || [];
