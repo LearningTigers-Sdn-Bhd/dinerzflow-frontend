@@ -20,25 +20,26 @@ export function HeroSection() {
 					<div className="lg:col-span-6 text-center lg:text-left">
 						<div className="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold text-rose-600 bg-rose-50 ring-1 ring-inset ring-rose-600/20 mb-6">
 							<span className="flex h-2 w-2 rounded-full bg-rose-600 mr-2 animate-pulse" />
-							New: Kitchen Display System 2.0
+							Unified Guest & Table Management
 						</div>
 						<h1 className="text-5xl font-extrabold tracking-tight text-slate-900 sm:text-7xl lg:text-6xl xl:text-7xl">
 							Master Your Diner's Flow with{" "}
 							<span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-600 to-orange-500">
-								Effortless Precision
+								Automated Precision
 							</span>
 						</h1>
 						<p className="mt-6 text-lg leading-8 text-slate-600 max-w-2xl mx-auto lg:mx-0">
-							The all-in-one management system built exclusively for F&B.
-							Streamline orders, manage tables, and delight your customers—all
-							in real-time, zero headaches.
+							The all-in-one management system that turns WhatsApp into your
+							most powerful host. Automate reservations, track vouchers, and
+							build guest loyalty—all through a single, well-structured
+							platform.
 						</p>
 						<div className="mt-10 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
 							<Link
 								to="/dashboard"
 								className="inline-flex w-full sm:w-auto items-center justify-center rounded-full bg-rose-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-rose-600/20 hover:bg-rose-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 transition-all group hover:-translate-y-0.5"
 							>
-								Start Your Free Trial
+								Get Started
 								<ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
 							</Link>
 							<a
@@ -54,17 +55,17 @@ export function HeroSection() {
 								<img
 									className="inline-block h-8 w-8 rounded-full ring-2 ring-white"
 									src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?fit=facearea&facepad=2&w=256&h=256&q=80"
-									alt=""
+									alt="Restaurant Owner"
 								/>
 								<img
 									className="inline-block h-8 w-8 rounded-full ring-2 ring-white"
 									src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?fit=facearea&facepad=2&w=256&h=256&q=80"
-									alt=""
+									alt="F&B Manager"
 								/>
 								<img
 									className="inline-block h-8 w-8 rounded-full ring-2 ring-white"
 									src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?fit=facearea&facepad=2&w=256&h=256&q=80"
-									alt=""
+									alt="Cafe Owner"
 								/>
 							</div>
 							<p>Trusted by 2,000+ restaurants</p>

@@ -20,9 +20,15 @@ const config = defineConfig({
 		devtools(),
 		nitro({
 			traceDeps: ["@resvg/resvg-js"],
+			compressPublicAssets: true,
 		}),
 		tailwindcss(),
-		tanstackStart(),
+		tanstackStart({
+			sitemap: {
+				enabled: true,
+				host: "https://dinerzflow.com",
+			},
+		}),
 		viteReact(),
 	],
 });

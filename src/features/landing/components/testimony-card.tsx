@@ -70,7 +70,9 @@ export function TestimonyCard({
 				<div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-full ring-2 ring-rose-50 transition-transform duration-500 group-hover:scale-110">
 					<Image
 						src={author.imageUrl}
-						layout="fullWidth"
+						layout="constrained"
+						width={48}
+						height={48}
 						alt={author.name}
 						className="object-cover h-full w-full"
 					/>

@@ -7,7 +7,7 @@ const testimonials = [
 			name: "Sarah Jenkins",
 			handle: "Owner, The Rustic Spoon",
 			imageUrl:
-				"https://images.unsplash.com/photo-1494790108377-be9c29b29330?fit=facearea&facepad=2&w=256&h=256&q=80",
+				"https://images.unsplash.com/photo-1494790108377-be9c29b29330?fit=facearea&facepad=4&w=256&h=256&q=80",
 		},
 	},
 	{
@@ -16,7 +16,7 @@ const testimonials = [
 			name: "Marcus Chen",
 			handle: "Executive Chef, Neon Bistro",
 			imageUrl:
-				"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?fit=facearea&facepad=2&w=256&h=256&q=80",
+				"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?fit=facearea&facepad=4&w=256&h=256&q=80",
 		},
 	},
 	{
@@ -25,7 +25,7 @@ const testimonials = [
 			name: "Elena Rodriguez",
 			handle: "GM, Coastal Cafe",
 			imageUrl:
-				"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?fit=facearea&facepad=2&w=256&h=256&q=80",
+				"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?fit=facearea&facepad=4&w=256&h=256&q=80",
 		},
 	},
 	{
@@ -34,7 +34,7 @@ const testimonials = [
 			name: "James Wilson",
 			handle: "Head Chef, Blue Anchor",
 			imageUrl:
-				"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?fit=facearea&facepad=2&w=256&h=256&q=80",
+				"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?fit=facearea&facepad=4&w=256&h=256&q=80",
 		},
 	},
 	{
@@ -43,7 +43,7 @@ const testimonials = [
 			name: "Linda Thompson",
 			handle: "Managing Director, Urban Greens",
 			imageUrl:
-				"https://images.unsplash.com/photo-1517841905240-472988babdf9?fit=facearea&facepad=2&w=256&h=256&q=80",
+				"https://images.unsplash.com/photo-1517841905240-472988babdf9?fit=facearea&facepad=4&w=256&h=256&q=80",
 		},
 	},
 	{
@@ -52,7 +52,7 @@ const testimonials = [
 			name: "David Park",
 			handle: "Owner, Soba House",
 			imageUrl:
-				"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?fit=facearea&facepad=2&w=256&h=256&q=80",
+				"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?fit=facearea&facepad=4&w=256&h=256&q=80",
 		},
 	},
 ];

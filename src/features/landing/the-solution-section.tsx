@@ -63,8 +63,8 @@ export function TheSolutionSection() {
 						variant="white"
 						className="md:col-span-2"
 						icon={Zap}
-						title="Stop Leaving Money on the Table"
-						description="The best restaurants don't just have great food; they have flawless execution. Connect the front and back of house seamlessly."
+						title="Turn One-Time Diners into Lifelong Fans"
+						description="DinerzFlow captures guest data automatically and distributes vouchers that actually get used. Drive repeat visits with a loyalty system that runs itself."
 						actionLabel="See how it works"
 						image="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=800&h=600"
 					/>

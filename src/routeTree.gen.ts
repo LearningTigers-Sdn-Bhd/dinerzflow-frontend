@@ -24,6 +24,7 @@ import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authen
 import { Route as AuthenticatedRestaurantsRouteRouteImport } from './routes/_authenticated/restaurants/route'
 import { Route as ApiDocsRestaurantsIndexRouteImport } from './routes/api-docs/restaurants/index'
 import { Route as AuthenticatedRestaurantsIndexRouteImport } from './routes/_authenticated/restaurants/index'
+import { Route as ApiImageOgRouteImport } from './routes/api/image/og'
 import { Route as AuthenticatedSettingsUserSessionsRouteImport } from './routes/_authenticated/settings/user-sessions'
 import { Route as AuthenticatedSettingsProfileRouteImport } from './routes/_authenticated/settings/profile'
 import { Route as AuthenticatedSettingsPreferencesRouteImport } from './routes/_authenticated/settings/preferences'
@@ -127,6 +128,11 @@ const AuthenticatedRestaurantsIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedRestaurantsRouteRoute,
   } as any)
+const ApiImageOgRoute = ApiImageOgRouteImport.update({
+  id: '/image/og',
+  path: '/image/og',
+  getParentRoute: () => ApiRouteRoute,
+} as any)
 const AuthenticatedSettingsUserSessionsRoute =
   AuthenticatedSettingsUserSessionsRouteImport.update({
     id: '/user-sessions',
@@ -306,6 +312,7 @@ export interface FileRoutesByFullPath {
   '/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
+  '/api/image/og': typeof ApiImageOgRoute
   '/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
   '/api-docs/restaurants/': typeof ApiDocsRestaurantsIndexRoute
   '/restaurants/$publicId/analytics': typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren
@@ -341,6 +348,7 @@ export interface FileRoutesByTo {
   '/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
+  '/api/image/og': typeof ApiImageOgRoute
   '/restaurants': typeof AuthenticatedRestaurantsIndexRoute
   '/api-docs/restaurants': typeof ApiDocsRestaurantsIndexRoute
   '/restaurants/$publicId/customers': typeof AuthenticatedRestaurantsPublicIdCustomersRoute
@@ -382,6 +390,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
   '/_authenticated/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/_authenticated/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
+  '/api/image/og': typeof ApiImageOgRoute
   '/_authenticated/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
   '/api-docs/restaurants/': typeof ApiDocsRestaurantsIndexRoute
   '/_authenticated/restaurants/$publicId/analytics': typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren
@@ -425,6 +434,7 @@ export interface FileRouteTypes {
     | '/settings/preferences'
     | '/settings/profile'
     | '/settings/user-sessions'
+    | '/api/image/og'
     | '/restaurants/'
     | '/api-docs/restaurants/'
     | '/restaurants/$publicId/analytics'
@@ -460,6 +470,7 @@ export interface FileRouteTypes {
     | '/settings/preferences'
     | '/settings/profile'
     | '/settings/user-sessions'
+    | '/api/image/og'
     | '/restaurants'
     | '/api-docs/restaurants'
     | '/restaurants/$publicId/customers'
@@ -500,6 +511,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/preferences'
     | '/_authenticated/settings/profile'
     | '/_authenticated/settings/user-sessions'
+    | '/api/image/og'
     | '/_authenticated/restaurants/'
     | '/api-docs/restaurants/'
     | '/_authenticated/restaurants/$publicId/analytics'
@@ -638,6 +650,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/restaurants/'
       preLoaderRoute: typeof AuthenticatedRestaurantsIndexRouteImport
       parentRoute: typeof AuthenticatedRestaurantsRouteRoute
+    }
+    '/api/image/og': {
+      id: '/api/image/og'
+      path: '/image/og'
+      fullPath: '/api/image/og'
+      preLoaderRoute: typeof ApiImageOgRouteImport
+      parentRoute: typeof ApiRouteRoute
     }
     '/_authenticated/settings/user-sessions': {
       id: '/_authenticated/settings/user-sessions'
@@ -991,12 +1010,14 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface ApiRouteRouteChildren {
   ApiIndexRoute: typeof ApiIndexRoute
+  ApiImageOgRoute: typeof ApiImageOgRoute
   ApiImageVouchersPublicIdRoute: typeof ApiImageVouchersPublicIdRoute
   ApiImageVouchersPreviewPublicIdRoute: typeof ApiImageVouchersPreviewPublicIdRoute
 }
 
 const ApiRouteRouteChildren: ApiRouteRouteChildren = {
   ApiIndexRoute: ApiIndexRoute,
+  ApiImageOgRoute: ApiImageOgRoute,
   ApiImageVouchersPublicIdRoute: ApiImageVouchersPublicIdRoute,
   ApiImageVouchersPreviewPublicIdRoute: ApiImageVouchersPreviewPublicIdRoute,
 }

@@ -13,6 +13,14 @@ export const Route = createFileRoute("/_authenticated")({
 			});
 		}
 	},
+	head: () => ({
+		meta: [
+			{
+				name: "robots",
+				content: "noindex, nofollow",
+			},
+		],
+	}),
 	pendingComponent: AuthLayoutSkeleton,
 	pendingMs: 0,
 	component: RouteComponent,
