@@ -2,6 +2,14 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { Main } from "@/components/layout/main";
 
 export const Route = createFileRoute("/api-docs")({
+	head: () => ({
+		meta: [
+			{
+				name: "robots",
+				content: "noindex, nofollow",
+			},
+		],
+	}),
 	component: RouteComponent,
 });
 

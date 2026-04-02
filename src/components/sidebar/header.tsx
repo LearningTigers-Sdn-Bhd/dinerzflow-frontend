@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Utensils } from "lucide-react";
+import { AppIcon } from "@/components/app-icon";
 
 import {
 	SidebarMenu,
@@ -14,15 +14,9 @@ export function Header() {
 				<SidebarMenuButton
 					render={<Link to="/" />}
 					size="lg"
-					className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+					className="h-auto flex items-center justify-center py-0 hover:bg-transparent data-[state=open]:bg-transparent"
 				>
-					<div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-						<Utensils className="size-4" />
-					</div>
-					<div className="grid flex-1 text-left text-sm leading-tight">
-						<span className="truncate font-medium">Dinerzflow</span>
-						<span className="truncate text-xs">Back to landing page</span>
-					</div>
+					<AppIcon className="h-[88px] w-[88px]" />
 				</SidebarMenuButton>
 			</SidebarMenuItem>
 		</SidebarMenu>

@@ -3,19 +3,24 @@ import { FaqItem } from "./components/faq-item";
 
 const faqs = [
 	{
-		question: "How difficult is it to migrate my menu?",
+		question: "How does the WhatsApp integration work for guests?",
 		answer:
-			"Not difficult at all. You can bulk-import from CSV, or our onboarding team will handle the menu migration for you completely free of charge during your first month.",
+			"It's completely seamless. Guests can book tables, view your today's menu catalog, and receive digital vouchers directly within WhatsApp. There are no apps to download—it's a well-structured experience within the chat platform they already use every day.",
 	},
 	{
-		question: "Do you offer hardware?",
+		question: "How do you handle vouchers and prevent fraud?",
 		answer:
-			"We are hardware-agnostic! DinerzFlow runs on iOS, Android, Windows, and Mac. Use your existing iPads, generic Android tablets, or standard touchscreen monitors.",
+			"DinerzFlow uses a centralized, logic-driven voucher engine. Every digital ticket is unique and tracked in real-time, preventing double-use and fraud while ensuring your rewards reach the right customers.",
 	},
 	{
-		question: "What happens if our internet goes down?",
+		question: "Can the system handle complex table assignments?",
 		answer:
-			"DinerzFlow uses an offline-first architecture. As long as your local network (router) is running, your Kitchen Display and Point of Sale terminals will keep communicating. Once the internet returns, all data syncs securely to the cloud.",
+			"Yes. Our intelligent seating engine uses a best-fit algorithm to maximize your floor's capacity. It even uses spatial logic to suggest combining adjacent tables for larger groups, all while keeping your floor map perfectly synced.",
+	},
+	{
+		question: "How do I build a guest list with DinerzFlow?",
+		answer:
+			"Guest data is captured through a simple, one-time interaction during their first WhatsApp booking or QR scan. This builds a dedicated guest profile you can use to send personalized rewards for birthdays or festive days without any manual data entry.",
 	},
 	{
 		question: "Is there a long-term contract?",
@@ -23,14 +28,9 @@ const faqs = [
 			"No. All of our plans are month-to-month. We want to earn your business every 30 days. You can cancel anytime without penalty.",
 	},
 	{
-		question: "Does DinerzFlow integrate with third-party delivery apps?",
-		answer:
-			"Yes, we integrate with UberEats, DoorDash, and Grubhub. All online orders flow directly into your Kitchen Display System, eliminating 'tablet hell'.",
-	},
-	{
 		question: "Can I manage multiple locations?",
 		answer:
-			"Absolutely. DinerzFlow supports multi-site management with centralized menu control, unified inventory tracking, and aggregated reporting across all your venues.",
+			"Absolutely. DinerzFlow supports multi-site management with centralized control, unified guest profiles, and aggregated reporting across all your venues from a single dashboard.",
 	},
 ];
 
