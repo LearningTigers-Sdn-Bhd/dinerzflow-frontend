@@ -1,4 +1,3 @@
-import { format, parseISO } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
 	Sheet,
@@ -7,6 +6,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
+import { formatUtcToMyt, mytDateTimeLocalToUtcIso } from "@/lib/datetime";
 import { ReservationCardVertical } from "./components/maps/reservation-card-vertical";
 import { useReservations } from "./context/reservations-context";
 
@@ -18,6 +18,9 @@ import { useReservations } from "./context/reservations-context";
 export function ReservationLogsSheet() {
 	const { reservations, isDrawerOpen, setIsDrawerOpen, search } =
 		useReservations();
+	const displayDate =
+		mytDateTimeLocalToUtcIso(`${search.date}T00:00:00`) ??
+		`${search.date}T00:00:00Z`;
 
 	return (
 		<Sheet open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
@@ -35,8 +38,7 @@ export function ReservationLogsSheet() {
 						</span>
 					</div>
 					<SheetDescription className="text-xs uppercase tracking-wider font-semibold">
-						{format(parseISO(search.date), "EEEE, do MMMM yyyy")} •{" "}
-						{search.shift}
+						{formatUtcToMyt(displayDate, "dd MMM yyyy")} • {search.shift}
 					</SheetDescription>
 				</SheetHeader>
 

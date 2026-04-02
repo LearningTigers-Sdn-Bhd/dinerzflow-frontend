@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mytDateTimeLocalToUtcIso } from "@/lib/datetime";
 
 export const voucherSearchDefaults = {
 	page: 1,
@@ -65,15 +66,8 @@ export const voucherFormSchema = z
 		value: data.voucher_type === "free_items" ? null : data.value,
 		// Set count_limit to null if not limited
 		count_limit: data.is_limited ? data.count_limit : null,
-		// Convert local datetime strings to ISO if present, else null
-		valid_from:
-			data.valid_from && data.valid_from !== ""
-				? new Date(data.valid_from).toISOString()
-				: null,
-		valid_until:
-			data.valid_until && data.valid_until !== ""
-				? new Date(data.valid_until).toISOString()
-				: null,
+		valid_from: mytDateTimeLocalToUtcIso(data.valid_from),
+		valid_until: mytDateTimeLocalToUtcIso(data.valid_until),
 	}));
 
 export type VoucherFormValues = z.input<typeof voucherFormSchema>;

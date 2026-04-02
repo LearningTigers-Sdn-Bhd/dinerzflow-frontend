@@ -1,8 +1,8 @@
-import { format } from "date-fns";
 import { z } from "zod";
+import { toMytDateOnly } from "@/lib/datetime";
 
 export const reservationSearchDefaults = {
-	date: format(new Date(), "yyyy-MM-dd"),
+	date: toMytDateOnly(),
 	shift: "lunch" as const,
 	view: "timeline" as const,
 };

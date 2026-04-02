@@ -1,7 +1,7 @@
-import { format } from "date-fns";
 import type React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatUtcToMyt } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import {
@@ -30,7 +30,7 @@ export function RestaurantCard({
 						{restaurant.name}
 					</CardTitle>
 					<p className="text-xs text-muted-foreground">
-						Created {format(new Date(restaurant.created_at), "MMM d, yyyy")}
+						Created {formatUtcToMyt(restaurant.created_at, "MMM dd, yyyy")}
 					</p>
 				</div>
 				<RestaurantActionMenu restaurant={restaurant} actions={actions} />

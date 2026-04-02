@@ -1,10 +1,10 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { format, isValid } from "date-fns";
 import { Eye } from "lucide-react";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { formatUtcToMyt } from "@/lib/datetime";
 import type { Voucher } from "@/server/api/vouchers/schema";
 import { type VoucherActionHandlers, VoucherActionMenu } from "./action-menu";
 
@@ -21,14 +21,14 @@ const renderDateValue = (date: string | null, emptyLabel: string) => {
 		);
 	}
 
-	const parsed = new Date(date);
-	if (!isValid(parsed)) {
+	const formatted = formatUtcToMyt(date, "MMM dd, yyyy HH:mm");
+	if (!formatted) {
 		return (
 			<span className="text-muted-foreground italic text-xs">Invalid date</span>
 		);
 	}
 
-	return format(parsed, "MMM d, yyyy HH:mm");
+	return formatted;
 };
 
 export const getVoucherColumns = (

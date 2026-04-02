@@ -4,10 +4,11 @@ import { useMemo } from "react";
 import { z } from "zod";
 import { VouchersAnalyticsPage } from "@/features/restaurants/analytics/vouchers/vouchers-analytics-page";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
+import { toMytDateOnly } from "@/lib/datetime";
 import { voucherAnalyticsQueryOptions } from "@/server/api/analytics";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const todayIso = () => toMytDateOnly();
 
 type Period = 7 | 14 | 21;
 

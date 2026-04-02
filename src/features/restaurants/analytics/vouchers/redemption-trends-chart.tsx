@@ -1,4 +1,4 @@
-import { format, parseISO } from "date-fns";
+import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
@@ -21,6 +21,11 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+	formatUtcToMyt,
+	mytDateOnlyToDate,
+	toMytDateOnly,
+} from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import type { RedemptionTrend } from "@/server/api/analytics/schema";
 
@@ -63,9 +68,8 @@ export function RedemptionTrendsChart({
 
 	const chartData = useMemo(() => {
 		return trends.map((trend) => {
-			const date = parseISO(trend.date as string);
 			return {
-				date: format(date, "MMM d"),
+				date: formatUtcToMyt(trend.date as string, "MMM dd"),
 				count: trend.count,
 			};
 		});
@@ -73,17 +77,19 @@ export function RedemptionTrendsChart({
 
 	const selectedDate = useMemo(() => {
 		try {
-			return parseISO(startDate);
+			return mytDateOnlyToDate(startDate);
 		} catch {
-			return new Date();
+			return mytDateOnlyToDate(toMytDateOnly());
 		}
 	}, [startDate]);
 
 	function handleDateSelect(date: Date | undefined) {
 		if (!date) return;
-		onDateChange(format(date, "yyyy-MM-dd"));
+		onDateChange(toMytDateOnly(date));
 		setCalendarOpen(false);
 	}
+
+	const todayMyt = toMytDateOnly();
 
 	const periodLabel = `Daily voucher redemptions over the last ${period} days`;
 
@@ -136,7 +142,7 @@ export function RedemptionTrendsChart({
 									mode="single"
 									selected={selectedDate}
 									onSelect={handleDateSelect}
-									disabled={(date) => date > new Date()}
+									disabled={(date) => toMytDateOnly(date) > todayMyt}
 									initialFocus
 								/>
 							</PopoverContent>

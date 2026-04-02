@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { toMytDateOnly } from "@/lib/datetime";
 import { getVoucherAnalyticsFn } from "./functions";
 
 export const analyticsKeys = {
@@ -16,7 +17,7 @@ export const analyticsKeys = {
 export const voucherAnalyticsQueryOptions = (
 	restaurantPublicId: string,
 	period = 7,
-	startDate = new Date().toISOString().slice(0, 10),
+	startDate = toMytDateOnly(),
 ) =>
 	queryOptions({
 		queryKey: analyticsKeys.vouchers(restaurantPublicId, period, startDate),

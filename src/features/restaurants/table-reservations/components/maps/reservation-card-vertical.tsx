@@ -1,7 +1,7 @@
-import { format } from "date-fns";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatUtcToMyt } from "@/lib/datetime";
 import type { Reservation } from "@/server/api/table-reservations/schema";
 import { useReservations } from "../../context/reservations-context";
 
@@ -86,8 +86,8 @@ export function ReservationCardVertical({
 
 			<div className="flex items-center justify-between text-xs text-muted-foreground">
 				<div className="font-medium">
-					{format(new Date(reservation.start_time), "HH:mm")} -{" "}
-					{format(new Date(reservation.end_time), "HH:mm")}
+					{formatUtcToMyt(reservation.start_time, "HH:mm")} -{" "}
+					{formatUtcToMyt(reservation.end_time, "HH:mm")}
 				</div>
 				<div className="flex items-center gap-1.5">
 					<span className="font-semibold text-foreground bg-muted px-1.5 py-0.5 rounded text-[10px]">

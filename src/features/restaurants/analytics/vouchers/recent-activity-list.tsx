@@ -1,4 +1,4 @@
-import { format, formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 import { TicketCheck } from "lucide-react";
 import {
 	Card,
@@ -12,6 +12,7 @@ import {
 	HoverCardContent,
 	HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { formatUtcToMyt } from "@/lib/datetime";
 import type { RecentActivity } from "@/server/api/analytics/schema";
 
 interface RecentActivityListProps {
@@ -68,7 +69,7 @@ export function RecentActivityList({ activities }: RecentActivityListProps) {
 								</div>
 								<p className="flex-1 text-sm">
 									<span className="font-mono italic text-muted-foreground">
-										{format(new Date(activity.timestamp), "HH:mm")}
+										{formatUtcToMyt(activity.timestamp, "HH:mm")}
 									</span>
 									{"  "}
 									{activity.customer_name} {activity.action}{" "}

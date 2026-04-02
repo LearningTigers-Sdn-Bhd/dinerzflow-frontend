@@ -3,7 +3,6 @@ import {
 	useQueryClient,
 	useSuspenseQuery,
 } from "@tanstack/react-query";
-import { addDays, format, parseISO } from "date-fns";
 import {
 	createContext,
 	useCallback,
@@ -14,6 +13,7 @@ import {
 import { toast } from "sonner";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { useModal } from "@/hooks/use-modal";
+import { addDaysMyt } from "@/lib/datetime";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import {
 	sectionsQueryOptions,
@@ -238,10 +238,7 @@ export function ReservationsProvider({
 
 	const handleDateChange = useCallback(
 		(days: number) => {
-			const nextDate = format(
-				addDays(parseISO(search.date), days),
-				"yyyy-MM-dd",
-			);
+			const nextDate = addDaysMyt(search.date, days);
 			onSearchChange({ date: nextDate });
 		},
 		[search.date, onSearchChange],

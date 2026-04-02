@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { addDays, format, parseISO } from "date-fns";
 import {
 	ChevronLeft,
 	ChevronRight,
@@ -10,6 +9,11 @@ import {
 } from "lucide-react";
 import { memo } from "react";
 import { Button } from "@/components/ui/button";
+import {
+	addDaysMyt,
+	formatUtcToMyt,
+	mytDateTimeLocalToUtcIso,
+} from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import { useReservations } from "./context/reservations-context";
 import { ReservationConfigurationSheet } from "./reservation-configuration-sheet";
@@ -20,18 +24,18 @@ import { SectionDropdown } from "./section-dropdown";
 const DateSection = memo(() => {
 	const { search } = useReservations();
 
-	const prevDate = format(addDays(parseISO(search.date), -1), "yyyy-MM-dd");
-	const nextDate = format(addDays(parseISO(search.date), 1), "yyyy-MM-dd");
+	const prevDate = addDaysMyt(search.date, -1);
+	const nextDate = addDaysMyt(search.date, 1);
+	const displayDate =
+		mytDateTimeLocalToUtcIso(`${search.date}T00:00:00`) ??
+		`${search.date}T00:00:00Z`;
 
 	const btnClass =
 		"shrink-0 hover:bg-muted size-9 p-0 flex items-center justify-center rounded-md";
 
 	return (
-		<div className="flex flex-col items-center gap-3">
-			<div className="text-xl md:text-2xl font-bold tracking-tight text-center text-foreground">
-				{format(parseISO(search.date), "EEEE, do MMMM yyyy")}
-			</div>
-			<div className="flex items-center gap-2 md:gap-4 w-full max-w-md">
+		<div className="flex flex-col items-center gap-4">
+			<div className="flex items-center gap-4 md:gap-8 w-full justify-center">
 				<Link
 					to="."
 					search={(prev) => ({ ...prev, date: prevDate })}
@@ -39,11 +43,11 @@ const DateSection = memo(() => {
 					preload="intent"
 					aria-label="Previous day"
 				>
-					<ChevronLeft className="size-5" />
+					<ChevronLeft className="size-6" />
 				</Link>
 
-				<div className="flex-1 min-w-0">
-					<SectionDropdown />
+				<div className="text-xl md:text-2xl font-bold tracking-tight text-center text-foreground min-w-max">
+					{formatUtcToMyt(displayDate, "dd MMM yyyy")}
 				</div>
 
 				<Link
@@ -53,8 +57,12 @@ const DateSection = memo(() => {
 					preload="intent"
 					aria-label="Next day"
 				>
-					<ChevronRight className="size-5" />
+					<ChevronRight className="size-6" />
 				</Link>
+			</div>
+
+			<div className="w-full max-w-sm">
+				<SectionDropdown />
 			</div>
 		</div>
 	);
