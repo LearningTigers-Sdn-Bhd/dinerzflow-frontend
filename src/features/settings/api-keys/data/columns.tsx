@@ -1,5 +1,4 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
 import { Key, MoreHorizontal, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +10,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { formatUtcToMyt } from "@/lib/datetime";
 import type { ApiKey } from "@/server/api/api-keys/schema";
 import type { ApiKeyPermissions } from "../api-key-actions-context";
 import type { ApiKeyActionHandlers } from "./action-menu";
@@ -46,13 +46,13 @@ export const getApiKeyColumns = (
 			if (!date) {
 				return <span className="text-muted-foreground italic">Never</span>;
 			}
-			return format(new Date(date), "MMM d, yyyy");
+			return formatUtcToMyt(date, "MMM dd, yyyy");
 		},
 	},
 	{
 		accessorKey: "created_at",
 		header: "Created At",
-		cell: ({ row }) => format(new Date(row.original.created_at), "MMM d, yyyy"),
+		cell: ({ row }) => formatUtcToMyt(row.original.created_at, "MMM dd, yyyy"),
 	},
 	{
 		id: "actions",

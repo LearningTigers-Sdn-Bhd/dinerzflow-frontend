@@ -5,6 +5,7 @@ import {
 	DataTableProvider,
 	useDataTableContext,
 } from "@/components/data-table";
+import { formatUtcToMyt } from "@/lib/datetime";
 import type { ApiKey, ApiKeySearch } from "@/server/api/api-keys/schema";
 import { useApiKeyActions } from "./api-key-actions-context";
 import type { ApiKeyActionHandlers } from "./data/action-menu";
@@ -100,7 +101,7 @@ function ApiKeyMobileList() {
 						</code>
 					</div>
 					<div className="text-xs text-muted-foreground">
-						Created: {new Date(row.original.created_at).toLocaleDateString()}
+						Created: {formatUtcToMyt(row.original.created_at, "dd MMM yyyy")}
 					</div>
 				</div>
 			))}

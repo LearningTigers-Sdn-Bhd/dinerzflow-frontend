@@ -1,7 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
+import { formatUtcToMyt } from "@/lib/datetime";
 import type { RestaurantMember } from "@/server/api/restaurant-team/schema";
 import {
 	type RestaurantMemberActionHandlers,
@@ -56,7 +56,7 @@ export const getRestaurantTeamColumns = (
 			<DataTableColumnHeader column={column} title="Joined" />
 		),
 		cell: ({ row }) =>
-			format(new Date(row.getValue("created_at")), "MMM d, yyyy"),
+			formatUtcToMyt(row.getValue("created_at"), "MMM dd, yyyy"),
 	},
 	{
 		id: "actions",

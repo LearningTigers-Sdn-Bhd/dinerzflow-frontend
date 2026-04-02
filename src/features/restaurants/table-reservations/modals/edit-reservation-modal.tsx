@@ -14,6 +14,7 @@ import { combineDateTime, extractDate, extractTime } from "../lib/time-utils";
 export interface EditReservationModalPayload {
 	restaurantId: string;
 	sectionId: string;
+	timezone: string;
 	shift: "breakfast" | "lunch" | "dinner";
 	reservation: Reservation;
 }
@@ -22,10 +23,10 @@ export function EditReservationModal({
 	payload,
 	close,
 }: ModalContentProps<EditReservationModalPayload>) {
-	const { reservation, restaurantId, sectionId, shift } = payload;
+	const { reservation, restaurantId, sectionId, shift, timezone } = payload;
 
-	const reservationDate = extractDate(reservation.start_time);
-	const initialStartTime = extractTime(reservation.start_time);
+	const reservationDate = extractDate(reservation.start_time, timezone);
+	const initialStartTime = extractTime(reservation.start_time, timezone);
 	const initialTableIds = reservation.tables.map((t) => t.id);
 
 	const [selectedCustomerName, setSelectedCustomerName] = useState(
@@ -51,7 +52,11 @@ export function EditReservationModal({
 			try {
 				const fullValues = {
 					...value,
-					start_time: combineDateTime(reservationDate, value.start_time),
+					start_time: combineDateTime(
+						reservationDate,
+						value.start_time,
+						timezone,
+					),
 				};
 				await updateReservation.mutateAsync({
 					id: reservation.id,

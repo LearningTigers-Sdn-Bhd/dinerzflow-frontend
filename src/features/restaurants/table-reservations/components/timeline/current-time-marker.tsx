@@ -1,28 +1,45 @@
 import { useEffect, useState } from "react";
-import { getTimeOffset } from "../../lib/time-utils";
+import { extractTime, getTimeOffset } from "../../lib/time-utils";
 
 interface CurrentTimeMarkerProps {
 	shiftStart: string;
 	slotWidth: number;
+	timezone: string;
 }
 
 export function CurrentTimeMarker({
 	shiftStart,
 	slotWidth,
+	timezone,
 }: CurrentTimeMarkerProps) {
-	const [now, setNow] = useState(() => new Date());
+	const [now, setNow] = useState(() => extractTime(new Date(), timezone));
 
 	useEffect(() => {
-		const interval = setInterval(() => setNow(new Date()), 60000);
+		const interval = setInterval(
+			() => setNow(extractTime(new Date(), timezone)),
+			60000,
+		);
 		return () => clearInterval(interval);
-	}, []);
+	}, [timezone]);
 
-	const offset = getTimeOffset(now, shiftStart, slotWidth);
+	const offset = getTimeOffset(now, shiftStart, slotWidth, timezone);
 
 	return (
 		<div
-			className="absolute top-0 bottom-0 z-10 w-px bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)] pointer-events-none transition-all duration-1000 ease-linear"
-			style={{ left: `${offset}px` }}
-		/>
+			className="absolute top-0 bottom-0 pointer-events-none transition-all duration-1000 ease-linear"
+			style={{ left: `${offset}px`, zIndex: 60 }}
+		>
+			{/* The Line */}
+			<div className="absolute inset-y-0 w-px bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.5)]" />
+
+			{/* The Label */}
+			<div
+				className="absolute -translate-x-1/2 px-1 py-0.5 bg-indigo-500 text-white text-[7px] font-black rounded uppercase tracking-tighter shadow-md flex items-center gap-1"
+				style={{ top: "8px" }}
+			>
+				<div className="size-1 bg-white rounded-full animate-pulse" />
+				NOW ({now})
+			</div>
+		</div>
 	);
 }

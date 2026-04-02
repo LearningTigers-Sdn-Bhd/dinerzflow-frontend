@@ -6,7 +6,11 @@ import { CurrentTimeMarker } from "./components/timeline/current-time-marker";
 import { ReservationBar } from "./components/timeline/reservation-bar";
 import { TimeGridLines } from "./components/timeline/time-grid-lines";
 import { useReservations } from "./context/reservations-context";
-import { generateTimeSlots } from "./lib/time-utils";
+import {
+	addMinutesToTime,
+	generateTimeSlots,
+	getTimeOffset,
+} from "./lib/time-utils";
 
 const SLOT_WIDTH = 60; // px per 15 mins
 const ROW_HEIGHT = 64; // px
@@ -14,16 +18,53 @@ const HEADER_HEIGHT = 48; // px
 const SIDEBAR_WIDTH = 80; // px
 
 export function ReservationsTimeline() {
-	const { tables, reservationsByTable, openReservationModal, shiftHours } =
-		useReservations();
+	const {
+		tables,
+		reservationsByTable,
+		openReservationModal,
+		shiftHours,
+		restaurantTimezone,
+	} = useReservations();
+
+	// Extend the timeline range by 60 mins before/after the actual shift
+	const displayStart = useMemo(
+		() => addMinutesToTime(shiftHours.start, -60),
+		[shiftHours.start],
+	);
+	const displayEnd = useMemo(
+		() => addMinutesToTime(shiftHours.end, 60),
+		[shiftHours.end],
+	);
 
 	// Generate 15-minute intervals for the time axis
 	const timeSlots = useMemo(
-		() => generateTimeSlots(shiftHours.start, shiftHours.end),
-		[shiftHours],
+		() => generateTimeSlots(displayStart, displayEnd),
+		[displayStart, displayEnd],
 	);
 
 	const timelineWidth = timeSlots.length * SLOT_WIDTH;
+
+	// Calculate offset for the shift boundaries (start/end)
+	const shiftStartOffset = useMemo(
+		() =>
+			getTimeOffset(
+				shiftHours.start,
+				displayStart,
+				SLOT_WIDTH,
+				restaurantTimezone,
+			),
+		[shiftHours.start, displayStart, restaurantTimezone],
+	);
+	const shiftEndOffset = useMemo(
+		() =>
+			getTimeOffset(
+				shiftHours.end,
+				displayStart,
+				SLOT_WIDTH,
+				restaurantTimezone,
+			),
+		[shiftHours.end, displayStart, restaurantTimezone],
+	);
 
 	const handleSlotClick = (table: Table, time: string) => {
 		openReservationModal({
@@ -66,7 +107,7 @@ export function ReservationsTimeline() {
 						</div>
 
 						{/* Grid Body */}
-						<div className="flex flex-col">
+						<div className="relative flex flex-col">
 							{tables.map((table) => {
 								const tableReservations = reservationsByTable[table.id] ?? [];
 								const isMaintenance = table.maintenance_status;
@@ -120,20 +161,85 @@ export function ReservationsTimeline() {
 												<ReservationBar
 													key={res.id}
 													reservation={res}
-													shiftStart={shiftHours.start}
+													shiftStart={displayStart}
 													slotWidth={SLOT_WIDTH}
 												/>
 											))}
-
-											{/* Current Time Marker */}
-											<CurrentTimeMarker
-												shiftStart={shiftHours.start}
-												slotWidth={SLOT_WIDTH}
-											/>
 										</div>
 									</div>
 								);
 							})}
+
+							{/* Continuous Vertical Markers Overlay (Rendered LAST to be on top) */}
+							<div
+								className="absolute inset-y-0 pointer-events-none"
+								style={{
+									left: SIDEBAR_WIDTH,
+									width: timelineWidth,
+									zIndex: 50,
+								}}
+							>
+								{/* Shift Start Divider */}
+								<div
+									className="absolute top-0 bottom-0"
+									style={{ left: `${shiftStartOffset}px` }}
+								>
+									{/* The Line */}
+									<div
+										className="absolute inset-y-0"
+										style={{
+											width: "3px",
+											backgroundColor: "#e11d48",
+											boxShadow: "0 0 15px rgba(225, 29, 72, 0.5)",
+										}}
+									/>
+
+									{/* The Label (Unified Rotated Flag) */}
+									<div className="sticky" style={{ top: HEADER_HEIGHT + 10 }}>
+										<div
+											className="bg-rose-600 text-white text-[8px] font-black px-2.5 py-1.5 rounded-r-md shadow-xl whitespace-nowrap origin-top-left rotate-90 flex items-center gap-2 w-fit"
+											style={{ marginLeft: "3px" }}
+										>
+											<div className="size-1.5 bg-white rounded-full animate-pulse shrink-0" />
+											<span>SHIFT START • {shiftHours.start}</span>
+										</div>
+									</div>
+								</div>
+
+								{/* Shift End Divider */}
+								<div
+									className="absolute top-0 bottom-0"
+									style={{ left: `${shiftEndOffset}px` }}
+								>
+									{/* The Line */}
+									<div
+										className="absolute inset-y-0"
+										style={{
+											width: "3px",
+											backgroundColor: "#e11d48",
+											boxShadow: "0 0 15px rgba(225, 29, 72, 0.5)",
+										}}
+									/>
+
+									{/* The Label (Unified Rotated Flag) */}
+									<div className="sticky" style={{ top: HEADER_HEIGHT + 10 }}>
+										<div
+											className="bg-rose-700 text-white text-[8px] font-black px-2.5 py-1.5 rounded-r-md shadow-xl whitespace-nowrap origin-top-left rotate-90 flex items-center gap-2 w-fit"
+											style={{ marginLeft: "3px" }}
+										>
+											<div className="size-1.5 bg-white/60 rounded-full shrink-0" />
+											<span>SHIFT END • {shiftHours.end}</span>
+										</div>
+									</div>
+								</div>
+
+								{/* Single Current Time Marker */}
+								<CurrentTimeMarker
+									shiftStart={displayStart}
+									slotWidth={SLOT_WIDTH}
+									timezone={restaurantTimezone}
+								/>
+							</div>
 						</div>
 					</ScrollArea.Content>
 				</ScrollArea.Viewport>

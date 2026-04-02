@@ -9,6 +9,7 @@ type Period = 7 | 14 | 21;
 interface VouchersAnalyticsPageProps {
 	data: VoucherAnalyticsResponse;
 	restaurantPublicId: string;
+	restaurantTimezone: string;
 	period: Period;
 	startDate: string;
 	onPeriodChange: (period: Period) => void;
@@ -19,6 +20,7 @@ export function VouchersAnalyticsPage({
 	data,
 	period,
 	startDate,
+	restaurantTimezone,
 	onPeriodChange,
 	onDateChange,
 }: VouchersAnalyticsPageProps) {
@@ -32,6 +34,7 @@ export function VouchersAnalyticsPage({
 				trends={data.redemption_trends}
 				period={period}
 				startDate={startDate}
+				timezone={restaurantTimezone}
 				onPeriodChange={onPeriodChange}
 				onDateChange={onDateChange}
 			/>
@@ -39,7 +42,10 @@ export function VouchersAnalyticsPage({
 			{/* Row 3: 3-col grid — recent redemptions (2/3) + top vouchers (1/3) */}
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 				<div className="lg:col-span-2">
-					<RecentActivityList activities={data.recent_activity} />
+					<RecentActivityList
+						activities={data.recent_activity}
+						timezone={restaurantTimezone}
+					/>
 				</div>
 				<div className="lg:col-span-1">
 					<TopVouchersTable vouchers={data.top_vouchers} />

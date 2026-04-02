@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { UI_TIME_ZONE, utcIsoToLocalDateTime } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import {
 	type Voucher,
@@ -26,18 +27,9 @@ import {
 
 interface VoucherFormPayload {
 	initialData?: Voucher;
+	timezone?: string;
 	onSubmit: (values: VoucherFormOutput) => void | Promise<void>;
 }
-
-const toLocalDateTimeInputValue = (value?: string | null) => {
-	if (!value) return "";
-	const parsed = new Date(value);
-	if (Number.isNaN(parsed.getTime())) return "";
-	const local = new Date(
-		parsed.getTime() - parsed.getTimezoneOffset() * 60_000,
-	);
-	return local.toISOString().slice(0, 16);
-};
 
 const voucherTypeLabels: Record<VoucherFormValues["voucher_type"], string> = {
 	percentage: "Percentage (%)",
@@ -49,6 +41,7 @@ export function VoucherForm({
 	payload,
 	close,
 }: ModalContentProps<VoucherFormPayload>) {
+	const timezone = payload.timezone || UI_TIME_ZONE;
 	const { upload } = useImageUpload();
 	const form = useForm({
 		defaultValues: {
@@ -60,13 +53,20 @@ export function VoucherForm({
 				? Number(payload.initialData.value)
 				: undefined,
 			active_status: payload.initialData?.active_status ?? true,
-			valid_from: toLocalDateTimeInputValue(payload.initialData?.valid_from),
-			valid_until: toLocalDateTimeInputValue(payload.initialData?.valid_until),
+			valid_from: utcIsoToLocalDateTime(
+				payload.initialData?.valid_from,
+				timezone,
+			),
+			valid_until: utcIsoToLocalDateTime(
+				payload.initialData?.valid_until,
+				timezone,
+			),
 			is_limited: payload.initialData?.is_limited ?? false,
 			count_limit: payload.initialData?.count_limit ?? undefined,
 			max_redemption: payload.initialData?.max_redemption ?? 1,
 			is_public: payload.initialData?.is_public ?? false,
 			image: payload.initialData?.image_url ?? "",
+			timezone,
 		} as VoucherFormValues & { image: string | File | null },
 		onSubmit: async ({ value }) => {
 			try {
