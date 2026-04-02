@@ -1,10 +1,15 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { Main } from "@/components/layout/main";
 import { useAuth } from "@/components/provider/auth-provider";
-import { Button } from "@/components/ui/button";
+import { DashboardProvider } from "@/features/dashboard/dashboard-context";
+import { DashboardPage } from "@/features/dashboard/dashboard-page";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
-import { useLogout } from "@/hooks/use-logout";
+import { dashboardOverviewQueryOptions } from "@/server/api/dashboard";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+	loader: ({ context: { queryClient } }) =>
+		queryClient.ensureQueryData(dashboardOverviewQueryOptions()),
 	head: () => ({
 		meta: [
 			{
@@ -16,22 +21,27 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function DashboardComponent() {
-	const { session: user } = useAuth();
-	const { logout, isPending } = useLogout();
+	const navigate = Route.useNavigate();
+	const { isAuthenticated } = useAuth();
+	const { data: overview } = useSuspenseQuery(dashboardOverviewQueryOptions());
 
 	useBreadcrumbs([{ label: "Dashboard", link: null }]);
 
 	return (
-		<div className="p-8 space-y-4">
-			<div className="flex items-center justify-between">
-				<h1 className="text-2xl font-bold">Welcome, {user?.name}!</h1>
-				<Button variant="outline" onClick={logout} disabled={isPending}>
-					{isPending ? "Logging out..." : "Logout"}
-				</Button>
-			</div>
-			<p className="text-muted-foreground">
-				You are logged in as {user?.email} with the role {user?.role}.
-			</p>
-		</div>
+		<Main className="flex flex-col gap-6">
+			<DashboardProvider
+				value={{
+					permissions: {
+						canViewApiKeys: isAuthenticated,
+					},
+					openProfile: () => navigate({ to: "/settings/profile" }),
+					openApiKeys: () => navigate({ to: "/settings/api-keys" }),
+					openRestaurant: (publicId: string) =>
+						navigate({ to: "/restaurants/$publicId", params: { publicId } }),
+				}}
+			>
+				<DashboardPage overview={overview} />
+			</DashboardProvider>
+		</Main>
 	);
 }
