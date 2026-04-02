@@ -96,6 +96,7 @@ function PublicVoucherEndpointDetailModalContent({
 		<VoucherEndpointDetailModalContent
 			endpoint={endpoint}
 			restaurantId={restaurantId}
+			isPublic={true}
 			close={close}
 		/>
 	);
@@ -118,6 +119,7 @@ function AuthenticatedVoucherEndpointDetailModalContent({
 		<VoucherEndpointDetailModalContent
 			endpoint={endpoint}
 			restaurantId={restaurantId}
+			isPublic={false}
 			close={close}
 		/>
 	);
@@ -126,10 +128,12 @@ function AuthenticatedVoucherEndpointDetailModalContent({
 function VoucherEndpointDetailModalContent({
 	endpoint,
 	restaurantId,
+	isPublic,
 	close,
 }: {
 	endpoint: VoucherEndpoint;
 	restaurantId: string;
+	isPublic: boolean;
 	close: () => void;
 }) {
 	const [activeOptionalFields, setActiveOptionalFields] = useState<string[]>(
@@ -269,7 +273,7 @@ function VoucherEndpointDetailModalContent({
 							</h3>
 							<div className="h-px flex-1 bg-border/60" />
 						</div>
-						<AuthorizationField />
+						<AuthorizationField showApiKeyInfo={!isPublic} />
 					</div>
 
 					{/* Request Playground */}
