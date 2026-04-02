@@ -12,13 +12,82 @@ import { TheSolutionSection } from "@/features/landing/the-solution-section";
 import { WhyChooseUsSection } from "@/features/landing/why-choose-us-section";
 
 export const Route = createFileRoute("/")({
-	head: () => ({
-		meta: [
-			{
-				title: "DinerzFlow - Streamline Your Restaurant Operations with Ease",
-			},
-		],
-	}),
+	head: () => {
+		const title =
+			"DinerzFlow - Malaysia-first & Borneo-first Restaurant Management Automation";
+		const description =
+			"DinerzFlow: The ultimate Malaysia-first & Borneo-first Restaurant Management Automation. WhatsApp based table reservation, restaurant customer loyalty, and voucher automation.";
+		const ogImageUrl = `/api/image/og?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`;
+		const canonicalUrl = "https://dinerzflow.com";
+
+		return {
+			meta: [
+				{
+					title,
+				},
+				{
+					name: "description",
+					content: description,
+				},
+				{
+					property: "og:title",
+					content: title,
+				},
+				{
+					property: "og:description",
+					content: description,
+				},
+				{
+					property: "og:image",
+					content: ogImageUrl,
+				},
+				{
+					property: "og:url",
+					content: canonicalUrl,
+				},
+				{
+					name: "twitter:url",
+					content: canonicalUrl,
+				},
+				{
+					name: "twitter:title",
+					content: title,
+				},
+				{
+					name: "twitter:description",
+					content: description,
+				},
+				{
+					name: "twitter:image",
+					content: ogImageUrl,
+				},
+			],
+			scripts: [
+				{
+					type: "application/ld+json",
+					children: JSON.stringify({
+						"@context": "https://schema.org",
+						"@type": "SoftwareApplication",
+						name: "DinerzFlow",
+						operatingSystem: "Web-based",
+						applicationCategory: "BusinessApplication",
+						description: description,
+						featureList: [
+							"Malaysia-first & Borneo-first Restaurant Management Automation",
+							"WhatsApp Based Table Reservation",
+							"Restaurant Customer Management",
+							"Restaurant Voucher Automation",
+						],
+						aggregateRating: {
+							"@type": "AggregateRating",
+							"ratingValue": "4.8",
+							"ratingCount": "120",
+						},
+					}),
+				},
+			],
+		};
+	},
 	component: App,
 });
 

@@ -1,3 +1,11 @@
-# https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+
+# Private Routes
+Disallow: /dashboard
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /api-docs
+
+# Sitemaps
+Sitemap: https://dinerzflow.com/sitemap.xml

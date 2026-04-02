@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Menu } from "lucide-react";
+import { AppIcon } from "@/components/app-icon";
 
 export function NavbarSection() {
 	return (
@@ -8,12 +9,9 @@ export function NavbarSection() {
 				<div className="flex items-center gap-12">
 					<Link
 						to="/"
-						className="group flex items-center gap-2 text-2xl font-black tracking-tighter text-slate-900 transition-colors hover:text-rose-600"
+						className="flex items-center gap-2 transition-colors hover:text-rose-600"
 					>
-						<span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-600 text-white transition-transform group-hover:rotate-12">
-							D
-						</span>
-						DinerzFlow
+						<AppIcon forceTheme="light" />
 					</Link>
 
 					<nav className="hidden lg:flex items-center gap-8">
