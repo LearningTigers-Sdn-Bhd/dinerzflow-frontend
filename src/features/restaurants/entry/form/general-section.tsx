@@ -4,6 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { RestaurantFormValues } from "@/server/api/restaurants/schema";
 import { withForm } from "./form-context";
+import { TimezoneSelector } from "./timezone-selector";
 
 export const GeneralSection = withForm({
 	defaultValues: {} as RestaurantFormValues,
@@ -70,6 +71,16 @@ export const GeneralSection = withForm({
 								</p>
 							) : null}
 						</div>
+					)}
+				</form.Field>
+
+				<form.Field name="timezone">
+					{(field) => (
+						<TimezoneSelector
+							value={field.state.value ?? ""}
+							onChange={field.handleChange}
+							error={field.state.meta.errors?.[0]}
+						/>
 					)}
 				</form.Field>
 

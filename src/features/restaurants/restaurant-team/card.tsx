@@ -1,6 +1,6 @@
-import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatUtcToMyt } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import type { RestaurantMember } from "@/server/api/restaurant-team/schema";
 import {
@@ -56,7 +56,7 @@ export function RestaurantMemberCard({
 						{role}
 					</Badge>
 					<p className="text-xs text-muted-foreground">
-						Joined {format(new Date(member.created_at), "MMM d, yyyy")}
+						Joined {formatUtcToMyt(member.created_at, "MMM dd, yyyy")}
 					</p>
 				</div>
 			</CardContent>

@@ -80,8 +80,8 @@ export const Route = createFileRoute("/")({
 						],
 						aggregateRating: {
 							"@type": "AggregateRating",
-							"ratingValue": "4.8",
-							"ratingCount": "120",
+							ratingValue: "4.8",
+							ratingCount: "120",
 						},
 					}),
 				},

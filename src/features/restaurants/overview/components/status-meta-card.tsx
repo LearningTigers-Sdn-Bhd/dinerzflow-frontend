@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import { Archive, RotateCcw, Settings, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { formatUtcToMyt } from "@/lib/datetime";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import { useOverviewContext } from "../overview-context";
 import { QuickButton } from "./quick-button";
@@ -57,7 +57,7 @@ export function StatusMetaCard({ restaurant }: StatusMetaCardProps) {
 						System Created
 					</Label>
 					<p className="text-xs font-mono">
-						{format(new Date(restaurant.created_at), "PPPP")}
+						{formatUtcToMyt(restaurant.created_at, "dd MMM yyyy HH:mm")}
 					</p>
 				</div>
 
