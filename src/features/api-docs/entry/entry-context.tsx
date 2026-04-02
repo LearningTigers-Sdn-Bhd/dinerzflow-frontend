@@ -1,6 +1,6 @@
 import { Ticket } from "lucide-react";
 import { useMemo } from "react";
-import { useRestaurantFeatures } from "@/features/restaurants/hooks/use-restaurant-features";
+import { usePublicRestaurantFeatures } from "@/features/restaurants/hooks/use-restaurant-features";
 
 export interface ApiDocsDomain {
 	id: string;
@@ -43,7 +43,7 @@ export const API_DOCS_DOMAINS: ApiDocsDomain[] = [
 ];
 
 export function useApiDocsDomains(publicId: string) {
-	const { features } = useRestaurantFeatures(publicId);
+	const { features } = usePublicRestaurantFeatures(publicId);
 
 	return useMemo(() => {
 		return API_DOCS_DOMAINS.filter((domain) => {

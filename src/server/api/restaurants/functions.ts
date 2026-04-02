@@ -4,7 +4,11 @@ import type {
 	ReservationFeatureConfig,
 } from "@/server/api/table-reservations/schema";
 import ky from "@/server/lib/ky";
-import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
+import {
+	getApiBaseUrl,
+	getAuthJsonHeaders,
+	getJsonHeaders,
+} from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
 import type {
 	Restaurant,
@@ -68,6 +72,16 @@ export const getRestaurantFn = createServerFn({ method: "GET" })
 		return ky
 			.get(`${getApiBaseUrl()}/api/v1/restaurants/${id}`, {
 				headers: getAuthJsonHeaders(),
+			})
+			.json();
+	});
+
+export const getPublicRestaurantFn = createServerFn({ method: "GET" })
+	.inputValidator((id: string) => id)
+	.handler(async ({ data: id }): Promise<{ data: Restaurant }> => {
+		return ky
+			.get(`${getApiBaseUrl()}/api/v1/apidocs/restaurants/${id}`, {
+				headers: getJsonHeaders(),
 			})
 			.json();
 	});

@@ -13,6 +13,7 @@ import {
 	bulkRestoreRestaurantsFn,
 	createRestaurantFn,
 	forceDeleteRestaurantFn,
+	getPublicRestaurantFn,
 	getRestaurantFn,
 	getRestaurantsFn,
 	restoreRestaurantFn,
@@ -44,6 +45,13 @@ export const restaurantQueryOptions = (id: string) =>
 	queryOptions({
 		queryKey: restaurantsKeys.detail(id),
 		queryFn: () => getRestaurantFn({ data: id }),
+		staleTime: 60_000,
+	});
+
+export const publicRestaurantQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: ["restaurants", "public-detail", id],
+		queryFn: () => getPublicRestaurantFn({ data: id }),
 		staleTime: 60_000,
 	});
 
