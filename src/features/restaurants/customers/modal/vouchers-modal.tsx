@@ -107,9 +107,20 @@ export function VouchersModal({
 							<ItemContent>
 								<ItemTitle className="flex items-center gap-2">
 									{cv.voucher.name}
-									<Badge variant="secondary" className="font-mono text-[10px]">
-										{cv.voucher.code}
-									</Badge>
+									<div className="flex items-center gap-1">
+										<Badge
+											variant="default"
+											className="font-mono text-[10px] bg-primary/10 text-primary hover:bg-primary/10 border-none"
+										>
+											{cv.code.slice(0, 4)}-{cv.code.slice(4)}
+										</Badge>
+										<Badge
+											variant="secondary"
+											className="font-mono text-[10px]"
+										>
+											{cv.voucher.code}
+										</Badge>
+									</div>
 								</ItemTitle>
 								<ItemDescription className="flex flex-col gap-1">
 									<span className="font-medium text-foreground">
