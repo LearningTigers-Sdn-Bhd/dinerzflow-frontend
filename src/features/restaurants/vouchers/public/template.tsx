@@ -141,17 +141,17 @@ export function VoucherImageTemplate({
 			<div
 				style={{
 					position: "absolute",
-					bottom: "120px",
+					bottom: "100px",
 					left: "40px",
 					right: "40px",
 					display: "flex",
 					flexDirection: "column",
 				}}
 			>
-				<div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+				<div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
 					<h1
 						style={{
-							fontSize: "28px",
+							fontSize: "24px",
 							fontWeight: 800,
 							color: "#ffffff",
 							margin: "0px",
@@ -166,12 +166,12 @@ export function VoucherImageTemplate({
 						style={{
 							display: "flex",
 							alignItems: "baseline",
-							marginBottom: "4px",
+							marginBottom: "2px",
 						}}
 					>
 						<span
 							style={{
-								fontSize: "64px",
+								fontSize: "56px",
 								fontWeight: 900,
 								color: "#e11d48",
 								lineHeight: 1,
@@ -187,7 +187,7 @@ export function VoucherImageTemplate({
 						{data.voucher_type !== "free_items" && (
 							<span
 								style={{
-									fontSize: "24px",
+									fontSize: "20px",
 									fontWeight: 900,
 									color: "#e11d48",
 									marginLeft: "8px",
@@ -201,7 +201,7 @@ export function VoucherImageTemplate({
 
 					<span
 						style={{
-							fontSize: "16px",
+							fontSize: "14px",
 							color: "rgba(255,255,255,0.9)",
 							fontWeight: 700,
 							textTransform: "uppercase",
@@ -221,13 +221,38 @@ export function VoucherImageTemplate({
 							boxShadow: "0 2px 4px rgba(225, 29, 72, 0.3)",
 						}}
 					/>
+
+					{/* 8-Digit Code: Option 2 implementation */}
+					{data.code && (
+						<div
+							style={{
+								display: "flex",
+								justifyContent: "center",
+								marginTop: "12px",
+							}}
+						>
+							<span
+								style={{
+									fontSize: "50px", // ~90% of the 56px value font
+									fontWeight: 800,
+									color: "#ffffff",
+									letterSpacing: "2px",
+									textShadow: "0 4px 12px rgba(0,0,0,0.9)",
+								}}
+							>
+								{data.code.length === 8
+									? `${data.code.slice(0, 4)}-${data.code.slice(4)}`
+									: data.code}
+							</span>
+						</div>
+					)}
 				</div>
 
 				<div
 					style={{
 						display: "flex",
 						justifyContent: "center",
-						marginTop: "32px",
+						marginTop: "24px",
 					}}
 				>
 					<div
