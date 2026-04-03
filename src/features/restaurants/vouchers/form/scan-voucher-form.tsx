@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
 	AlertTriangle,
 	Check,
+	Keyboard,
 	Loader2,
 	QrCode,
 	RefreshCw,
@@ -17,6 +18,12 @@ import { UniversalScanner } from "@/components/scanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+	InputOTP,
+	InputOTPGroup,
+	InputOTPSeparator,
+	InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { NumberInput } from "@/components/ui/number-input";
 import { cn } from "@/lib/utils";
@@ -26,12 +33,13 @@ interface ScanVoucherFormPayload {
 	restaurantId: string;
 }
 
-type Step = "scan" | "details" | "confirm";
+type Step = "selection" | "scan" | "manual" | "details" | "confirm";
 
 type ScanError = "limit_reached" | "generic" | null;
 
 type VoucherInfo = {
 	public_id: string;
+	code: string;
 	customer: { name: string; email: string; phone: string };
 	voucher: {
 		name: string;
@@ -63,7 +71,7 @@ export function ScanVoucherForm({
 	close,
 }: ModalContentProps<ScanVoucherFormPayload>) {
 	const queryClient = useQueryClient();
-	const [step, setStep] = useState<Step>("scan");
+	const [step, setStep] = useState<Step>("selection");
 	const [isVerifying, setIsVerifying] = useState(false);
 	const [voucherInfo, setVoucherInfo] = useState<VoucherInfo | null>(null);
 	const [scanError, setScanError] = useState<ScanError>(null);
@@ -108,30 +116,27 @@ export function ScanVoucherForm({
 		},
 	});
 
-	const handleScanResult = useCallback(
-		async (text: string) => {
-			if (isVerifying || step !== "scan") return;
+	const handleVerification = useCallback(
+		async (identifier: string) => {
+			if (isVerifying) return;
 
 			setIsVerifying(true);
 
 			try {
-				const publicId = extractPublicIdFromScan(text);
-				if (!publicId) throw new Error("Invalid QR Code");
-
 				const result = await verifyVoucherFn({
-					data: { restaurantId: payload.restaurantId, publicId },
+					data: { restaurantId: payload.restaurantId, publicId: identifier },
 				});
 
 				if (result.success && result.data) {
-					setVoucherInfo(result.data);
+					setVoucherInfo(result.data as unknown as VoucherInfo);
 					form.setFieldValue("publicId", result.data.public_id);
 					setScanError(null);
 					setStep("details");
 				} else {
 					const msg = result.message ?? "";
 					if (msg.toLowerCase().includes("maximum redemptions reached")) {
-						// Distinct "reached limit" state — show error screen, do NOT restart scanner
 						setScanError("limit_reached");
+						setStep("scan"); // Fallback to scan step to show error overlay if scanning
 					} else {
 						setScanError("generic");
 						toast.error(
@@ -142,6 +147,10 @@ export function ScanVoucherForm({
 									? "Voucher not found. Please try again."
 									: "Invalid voucher. Please try again.",
 						);
+						// If manual entry failed, clear it
+						if (step === "manual") {
+							setIsVerifying(false);
+						}
 					}
 				}
 			} catch (error) {
@@ -152,14 +161,27 @@ export function ScanVoucherForm({
 				setIsVerifying(false);
 			}
 		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[isVerifying, step, payload.restaurantId, form.setFieldValue],
+		[isVerifying, payload.restaurantId, form.setFieldValue, step],
+	);
+
+	const handleScanResult = useCallback(
+		async (text: string) => {
+			if (step !== "scan") return;
+			const publicId = extractPublicIdFromScan(text);
+			if (!publicId) {
+				toast.error("Invalid QR Code");
+				return;
+			}
+			await handleVerification(publicId);
+		},
+		[step, handleVerification],
 	);
 
 	const handleScanAnother = () => {
 		setScanError(null);
 		setIsVerifying(false);
 		setScanKey((k) => k + 1);
+		setStep("scan");
 	};
 
 	const calculateAmounts = (ota: number) => {
@@ -188,15 +210,15 @@ export function ScanVoucherForm({
 			{/* Steps Progress */}
 			<div className="flex items-center justify-between px-4">
 				{[
-					{ id: "scan", icon: QrCode, label: "Scan" },
-					{ id: "details", icon: Ticket, label: "Amount" },
-					{ id: "confirm", icon: Check, label: "Redeem" },
+					{ id: ["selection", "scan", "manual"], icon: QrCode, label: "Scan" },
+					{ id: ["details"], icon: Ticket, label: "Amount" },
+					{ id: ["confirm"], icon: Check, label: "Redeem" },
 				].map((s, i) => (
-					<div key={s.id} className="flex items-center">
+					<div key={s.label} className="flex items-center">
 						<div
 							className={cn(
 								"flex h-8 w-8 items-center justify-center rounded-md border-2 text-xs font-bold transition-colors",
-								step === s.id
+								s.id.includes(step)
 									? "border-primary bg-primary text-primary-foreground"
 									: "border-muted text-muted-foreground",
 							)}
@@ -207,6 +229,36 @@ export function ScanVoucherForm({
 					</div>
 				))}
 			</div>
+
+			{step === "selection" && (
+				<div className="grid grid-cols-1 gap-4 px-2">
+					<div className="text-center space-y-2 mb-2">
+						<h3 className="text-lg font-bold">Voucher Redemption</h3>
+						<p className="text-sm text-muted-foreground">
+							Choose how you want to verify the customer's voucher.
+						</p>
+					</div>
+					<Button
+						variant="outline"
+						className="h-24 flex flex-col gap-2 border-2 hover:border-primary hover:bg-primary/5 transition-all"
+						onClick={() => setStep("scan")}
+					>
+						<QrCode className="h-8 w-8 text-primary" />
+						<span className="font-bold">Scan QR Code</span>
+					</Button>
+					<Button
+						variant="outline"
+						className="h-24 flex flex-col gap-2 border-2 hover:border-primary hover:bg-primary/5 transition-all"
+						onClick={() => setStep("manual")}
+					>
+						<Keyboard className="h-8 w-8 text-primary" />
+						<span className="font-bold">Enter Voucher Code</span>
+					</Button>
+					<Button variant="ghost" className="mt-2" onClick={close}>
+						Cancel
+					</Button>
+				</div>
+			)}
 
 			{step === "scan" && (
 				<UniversalScanner
@@ -254,16 +306,77 @@ export function ScanVoucherForm({
 					}
 					footer={
 						<Button
-							variant="destructive"
+							variant="outline"
 							size="sm"
 							className="w-full"
-							onClick={close}
+							onClick={() => setStep("selection")}
 						>
-							<X className="mr-2 h-4 w-4" />
-							Cancel Scan
+							Back to Options
 						</Button>
 					}
 				/>
+			)}
+
+			{step === "manual" && (
+				<div className="space-y-8 flex flex-col items-center py-4">
+					<div className="text-center space-y-2">
+						<Label className="text-base font-bold">Enter 8-Digit Code</Label>
+						<p className="text-xs text-muted-foreground">
+							The code can be found on the customer's device.
+						</p>
+					</div>
+
+					<div className="flex flex-col items-center gap-6">
+						<InputOTP
+							maxLength={8}
+							autoFocus
+							disabled={isVerifying}
+							onComplete={(val) => handleVerification(val)}
+						>
+							<div className="flex items-center gap-2">
+								<InputOTPGroup>
+									<InputOTPSlot index={0} />
+									<InputOTPSlot index={1} />
+									<InputOTPSlot index={2} />
+									<InputOTPSlot index={3} />
+								</InputOTPGroup>
+								<InputOTPSeparator />
+								<InputOTPGroup>
+									<InputOTPSlot index={4} />
+									<InputOTPSlot index={5} />
+									<InputOTPSlot index={6} />
+									<InputOTPSlot index={7} />
+								</InputOTPGroup>
+							</div>
+						</InputOTP>
+
+						{isVerifying && (
+							<div className="flex items-center gap-2 text-primary animate-pulse">
+								<Loader2 className="h-4 w-4 animate-spin" />
+								<span className="text-sm font-medium">Verifying code...</span>
+							</div>
+						)}
+					</div>
+
+					<div className="flex w-full gap-2 pt-4">
+						<Button
+							variant="outline"
+							className="flex-1"
+							onClick={() => setStep("selection")}
+							disabled={isVerifying}
+						>
+							Back
+						</Button>
+						<Button
+							variant="ghost"
+							className="flex-1"
+							onClick={close}
+							disabled={isVerifying}
+						>
+							Cancel
+						</Button>
+					</div>
+				</div>
 			)}
 
 			{step === "details" && voucherInfo && (
@@ -289,9 +402,14 @@ export function ScanVoucherForm({
 									{voucherInfo.voucher.name}
 								</span>
 							</div>
-							<Badge variant="secondary" className="font-mono">
-								{voucherInfo.voucher.code}
-							</Badge>
+							<div className="flex flex-col items-end gap-1">
+								<Badge variant="secondary" className="font-mono">
+									{voucherInfo.voucher.code}
+								</Badge>
+								<span className="text-[10px] font-mono text-muted-foreground uppercase">
+									ID: {voucherInfo.code.slice(0, 4)}-{voucherInfo.code.slice(4)}
+								</span>
+							</div>
 						</div>
 					</Card>
 
@@ -359,9 +477,9 @@ export function ScanVoucherForm({
 						<Button
 							variant="outline"
 							className="flex-1"
-							onClick={() => setStep("scan")}
+							onClick={() => setStep("selection")}
 						>
-							Rescan
+							Reset
 						</Button>
 						<form.Subscribe selector={(state) => state.values.originalPrice}>
 							{(ota) => (
@@ -405,6 +523,12 @@ export function ScanVoucherForm({
 							<div className="flex justify-between text-sm">
 								<span className="text-muted-foreground">Customer</span>
 								<span className="font-medium">{voucherInfo.customer.name}</span>
+							</div>
+							<div className="flex justify-between text-sm">
+								<span className="text-muted-foreground">Voucher Code</span>
+								<span className="font-mono font-bold text-primary">
+									{voucherInfo.code.slice(0, 4)}-{voucherInfo.code.slice(4)}
+								</span>
 							</div>
 							<div className="flex justify-between text-sm">
 								<span className="text-muted-foreground">Subtotal</span>

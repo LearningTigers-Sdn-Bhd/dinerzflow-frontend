@@ -3,9 +3,11 @@ import { createServerFn } from "@tanstack/react-start";
 import ky from "@/server/lib/ky";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 
-export type CustomerVoucherResponse = {
+export interface CustomerVoucherResponse {
 	public_id: string;
+	code: string;
 	distributed_at: string;
+
 	voucher: {
 		name: string;
 		code: string;
@@ -15,7 +17,7 @@ export type CustomerVoucherResponse = {
 		valid_until: string | null;
 	};
 	available_redemptions: number;
-};
+}
 
 export const getCustomerVouchersFn = createServerFn({ method: "GET" })
 	.inputValidator(
