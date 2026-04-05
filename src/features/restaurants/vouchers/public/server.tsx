@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { getFontData } from "@/lib/font-utils";
 import { getImageFromService, getNoiseDataUrl } from "@/lib/image-utils";
 import { generateQRCode } from "@/lib/qr-code-utils";
+import { saveImageToStorage } from "@/lib/storage-utils";
 import { VoucherImageTemplate } from "./template";
 import type { voucherImageDataSchema } from "./types";
 
@@ -89,6 +90,17 @@ export const generateVoucherImageFn = createServerFn({ method: "POST" })
 			const pngBuffer = pngData.asPng();
 
 			console.log("[generateVoucherImageFn] Generation successful");
+
+			// Persist to storage (both production and preview)
+			const updatedAt = data.updated_at || Date.now();
+			const storageId = isPreview
+				? `PREVIEW-${data.public_id}`
+				: data.public_id;
+
+			// Fire and forget (don't block the response)
+			saveImageToStorage(storageId, updatedAt, pngBuffer).catch((err) => {
+				console.error("[generateVoucherImageFn] Async save failed:", err);
+			});
 
 			// Return the raw buffer and let the caller decide how to wrap it
 			return {
