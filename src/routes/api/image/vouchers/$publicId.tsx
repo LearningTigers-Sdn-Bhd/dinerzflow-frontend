@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/image/vouchers/$publicId")({
 						console.log(
 							`[api/image/vouchers] Cache HIT: ${params.publicId} (v${updatedAt})`,
 						);
-						return new Response(storedImage, {
+						return new Response(new Uint8Array(storedImage), {
 							headers: {
 								"Content-Type": "image/png",
 								"Cache-Control": "public, max-age=31536000, immutable",

@@ -22,14 +22,20 @@ function ensureStorageDir() {
 /**
  * Returns the local file path for a voucher image.
  */
-export function getVoucherImagePath(publicId: string, updatedAt: number | string) {
+export function getVoucherImagePath(
+	publicId: string,
+	updatedAt: number | string,
+) {
 	return path.join(STORAGE_DIR, `${publicId}-${updatedAt}.png`);
 }
 
 /**
  * Checks if a voucher image with a specific version exists in storage.
  */
-export function checkImageExists(publicId: string, updatedAt: number | string): boolean {
+export function checkImageExists(
+	publicId: string,
+	updatedAt: number | string,
+): boolean {
 	const filePath = getVoucherImagePath(publicId, updatedAt);
 	return fs.existsSync(filePath);
 }

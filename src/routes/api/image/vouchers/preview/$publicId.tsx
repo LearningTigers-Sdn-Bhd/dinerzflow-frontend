@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/image/vouchers/preview/$publicId")({
 						console.log(
 							`[api/image/vouchers/preview] Cache HIT: ${storageId} (v${updatedAt})`,
 						);
-						return new Response(storedImage, {
+						return new Response(new Uint8Array(storedImage), {
 							headers: {
 								"Content-Type": "image/png",
 								"Cache-Control": "no-cache", // Previews should always re-validate but will hit the disk HIT
