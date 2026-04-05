@@ -35,8 +35,10 @@ export const NOISE_SVG = `
 /**
  * Returns the Noise SVG as a Base64 Data URL.
  */
+const NOISE_DATA_URL = `data:image/svg+xml;base64,${Buffer.from(NOISE_SVG).toString("base64")}`;
+
 export function getNoiseDataUrl() {
-	return `data:image/svg+xml;base64,${Buffer.from(NOISE_SVG).toString("base64")}`;
+	return NOISE_DATA_URL;
 }
 
 /**
