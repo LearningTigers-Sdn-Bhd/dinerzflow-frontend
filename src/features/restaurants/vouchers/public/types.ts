@@ -10,6 +10,7 @@ export const voucherImageDataSchema = z.object({
 	customer_name: z.string().optional(),
 	valid_until: z.string().nullish(),
 	image_token: z.string().nullish(),
+	updated_at: z.number().or(z.string()).optional(),
 });
 
 export type VoucherImageData = z.infer<typeof voucherImageDataSchema>;

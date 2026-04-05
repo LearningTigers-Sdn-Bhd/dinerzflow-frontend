@@ -1,10 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// Global cache for font data
+let cachedFontData: ArrayBuffer | null = null;
+
 /**
  * Loads the Geist-SemiBold font for SVG rendering with Satori.
+ * Uses in-memory caching to avoid redundant disk reads.
  */
 export async function getFontData() {
+	if (cachedFontData) {
+		return cachedFontData;
+	}
+
 	// In production (Nitro), the public folder is moved to .output/public
 	// In development, it's in the root public folder
 	const relativePath = "fonts/Geist/static/Geist-SemiBold.ttf";
@@ -20,8 +28,10 @@ export async function getFontData() {
 	}
 
 	const rawFont = fs.readFileSync(fontPath);
-	return rawFont.buffer.slice(
+	cachedFontData = rawFont.buffer.slice(
 		rawFont.byteOffset,
 		rawFont.byteOffset + rawFont.byteLength,
 	);
+
+	return cachedFontData;
 }
