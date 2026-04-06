@@ -14,7 +14,7 @@ import { useCustomerTableState } from "./context-provider";
 const customerTableConfig: DataTableConfig<Customer> = {
 	search: {
 		columnId: "email",
-		placeholder: "Search by name or email...",
+		placeholder: "Search by name, email, or phone...",
 		debounceMs: 400,
 	},
 	filters: [
