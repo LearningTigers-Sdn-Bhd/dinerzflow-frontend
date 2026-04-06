@@ -233,11 +233,12 @@ export function VoucherImageTemplate({
 						>
 							<span
 								style={{
-									fontSize: "47px", // ~90% of the 56px value font
+									fontSize: "36px",
 									fontWeight: 800,
 									color: "#ffffff",
 									letterSpacing: "2px",
 									textShadow: "0 4px 12px rgba(0,0,0,0.9)",
+									whiteSpace: "nowrap",
 								}}
 							>
 								{data.code.length === 8
