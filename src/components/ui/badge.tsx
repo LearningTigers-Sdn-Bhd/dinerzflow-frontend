@@ -14,6 +14,17 @@ const badgeVariants = cva(
 					"bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
 				destructive:
 					"bg-destructive/10 [a]:hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 text-destructive dark:bg-destructive/20",
+				info: "border-info/30 bg-info/15 text-info [a]:hover:bg-info/25 [a]:hover:text-info",
+				warning:
+					"border-warning/40 bg-warning/20 text-warning [a]:hover:bg-warning/30 [a]:hover:text-warning",
+				success:
+					"border-success/35 bg-success/20 text-success [a]:hover:bg-success/30 [a]:hover:text-success",
+				genderMale:
+					"border-gender-male/35 bg-gender-male/15 text-gender-male [a]:hover:bg-gender-male/25 [a]:hover:text-gender-male",
+				genderFemale:
+					"border-gender-female/35 bg-gender-female/15 text-gender-female [a]:hover:bg-gender-female/25 [a]:hover:text-gender-female",
+				genderOther:
+					"border-gender-other/35 bg-gender-other/15 text-gender-other [a]:hover:bg-gender-other/25 [a]:hover:text-gender-other",
 				outline:
 					"border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
 				ghost:
@@ -49,4 +60,7 @@ function Badge({
 	});
 }
 
+type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
+
+export type { BadgeVariant };
 export { Badge, badgeVariants };

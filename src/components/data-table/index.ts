@@ -7,6 +7,7 @@ export { DataTablePagination } from "./pagination";
 export { DataTableProvider } from "./provider";
 export { DataTableSkeleton } from "./skeleton";
 export { DataTableBody, DataTableHeader } from "./table-parts";
+export { DataTableTimestampCell } from "./timestamp-cell";
 export { DataTableToolbar } from "./toolbar";
 export { DataTableToolbarFilter } from "./toolbar-filter";
 export { DataTableToolbarSort } from "./toolbar-sort";
