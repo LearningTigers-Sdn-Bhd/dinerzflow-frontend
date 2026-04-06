@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Code2, Plus, Send, Share2, Ticket } from "lucide-react";
+import { Code2, Plus, Send, Ticket } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { cn } from "@/lib/utils";
@@ -8,7 +8,6 @@ import { useVouchersActions } from "./vouchers-actions-context";
 export function VouchersHeader({ publicId }: { publicId: string }) {
 	const {
 		openCreateModal,
-		openDistributeAllToAllConfirm,
 		openDistributeModal,
 		permissions: {
 			canCreateVouchers,
@@ -40,21 +39,11 @@ export function VouchersHeader({ publicId }: { publicId: string }) {
 				{canEditVouchers && (
 					<Button
 						variant="outline"
-						onClick={openDistributeAllToAllConfirm}
+						onClick={() => openDistributeModal()}
 						className="w-full md:w-auto"
 					>
 						<Send className="mr-2 h-4 w-4" />
-						Send All Vouchers
-					</Button>
-				)}
-				{canEditVouchers && (
-					<Button
-						variant="outline"
-						onClick={openDistributeModal}
-						className="w-full md:w-auto"
-					>
-						<Share2 className="mr-2 h-4 w-4" />
-						Distribute Vouchers
+						Send Vouchers
 					</Button>
 				)}
 				{canCreateVouchers && (
