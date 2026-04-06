@@ -8,6 +8,7 @@ type BulkConfirmHandler = (ids: string[], onSuccess?: () => void) => void;
 
 type UseVouchersTableConfigParams = {
 	openCreateModal: () => void;
+	openDistributeModal: (vouchers?: Voucher[]) => void;
 	openBulkArchiveConfirm: BulkConfirmHandler;
 	openBulkRestoreConfirm: BulkConfirmHandler;
 	openBulkForceDeleteConfirm: BulkConfirmHandler;
@@ -26,6 +27,7 @@ type UseVouchersTableConfigParams = {
 
 export function useVouchersTableConfig({
 	openCreateModal,
+	openDistributeModal,
 	openBulkArchiveConfirm,
 	openBulkRestoreConfirm,
 	openBulkForceDeleteConfirm,
@@ -50,6 +52,28 @@ export function useVouchersTableConfig({
 					: undefined,
 			},
 			bulkActions: [
+				{
+					id: "distribute",
+					label: "Send Selected",
+					variant: "default",
+					when: ({ selectedRows }) =>
+						canEditVouchers &&
+						selectedRows.some(
+							(row) =>
+								(row.original.deleted_at ?? null) === null &&
+								row.original.active_status,
+						),
+					onClick: ({ table, selectedRows }) => {
+						const vouchers = selectedRows
+							.map((row) => row.original)
+							.filter((v) => v.deleted_at === null && v.active_status);
+
+						if (vouchers.length > 0) {
+							openDistributeModal(vouchers);
+							table.resetRowSelection();
+						}
+					},
+				},
 				{
 					id: "set-public",
 					label: "Show to Public",
@@ -164,6 +188,7 @@ export function useVouchersTableConfig({
 			openBulkRestoreConfirm,
 			openBulkTogglePublicConfirm,
 			openCreateModal,
+			openDistributeModal,
 			canCreateVouchers,
 			canArchiveVouchers,
 			canEditVouchers,
