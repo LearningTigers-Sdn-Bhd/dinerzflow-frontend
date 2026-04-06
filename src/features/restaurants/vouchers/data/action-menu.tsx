@@ -6,7 +6,6 @@ import {
 	Lock,
 	MoreHorizontal,
 	RotateCcw,
-	Send,
 	Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +26,6 @@ export type VoucherActionHandlers = {
 	onRestore: (voucher: Voucher) => void;
 	onForceDelete: (voucher: Voucher) => void;
 	onPreview: (voucher: Voucher) => void;
-	onDistributeToAll: (voucher: Voucher) => void;
 	onTogglePublic: (voucher: Voucher) => void;
 };
 
@@ -63,16 +61,6 @@ export function VoucherActionMenu({
 						<Eye className="mr-2 h-4 w-4" />
 						Preview Ticket
 					</DropdownMenuItem>
-					{!isArchived &&
-						voucher.active_status &&
-						permissions.canEditVouchers && (
-							<DropdownMenuItem
-								onClick={() => actions.onDistributeToAll(voucher)}
-							>
-								<Send className="mr-2 h-4 w-4" />
-								Send Voucher
-							</DropdownMenuItem>
-						)}
 					{permissions.canEditVouchers && (
 						<DropdownMenuItem onClick={() => actions.onTogglePublic(voucher)}>
 							{voucher.is_public ? (
