@@ -7,6 +7,11 @@ import {
 	type CustomerActionHandlers,
 	CustomerActionMenu,
 } from "./data/action-menu";
+import {
+	getCustomerArchivedBadgeMeta,
+	getCustomerGenderBadgeMeta,
+	getCustomerReviewBadgeMeta,
+} from "./lib/customer-badges";
 
 type CustomerCardProps = React.ComponentPropsWithoutRef<typeof Card> & {
 	customer: Customer;
@@ -18,18 +23,6 @@ type CustomerCardProps = React.ComponentPropsWithoutRef<typeof Card> & {
 	actions: CustomerActionHandlers;
 };
 
-const genderLabels: Record<string, string> = {
-	male: "Male",
-	female: "Female",
-	other: "Other",
-};
-
-const genderVariants: Record<string, "default" | "secondary" | "outline"> = {
-	male: "default",
-	female: "secondary",
-	other: "outline",
-};
-
 export function CustomerCard({
 	customer,
 	permissions,
@@ -38,6 +31,9 @@ export function CustomerCard({
 	...props
 }: CustomerCardProps) {
 	const isArchived = customer.deleted_at !== null;
+	const reviewBadge = getCustomerReviewBadgeMeta(customer.is_completed_review);
+	const genderBadge = getCustomerGenderBadgeMeta(customer.gender);
+	const statusBadge = getCustomerArchivedBadgeMeta(isArchived);
 
 	return (
 		<Card className={cn("overflow-hidden bg-card", className)} {...props}>
@@ -67,15 +63,14 @@ export function CustomerCard({
 			</CardHeader>
 			<CardContent className="p-4 pt-0">
 				<div className="flex flex-wrap items-center gap-2">
-					{customer.gender && (
-						<Badge variant={genderVariants[customer.gender] ?? "outline"}>
-							{genderLabels[customer.gender]}
-						</Badge>
-					)}
+					<Badge variant={reviewBadge.variant}>{reviewBadge.label}</Badge>
+					<Badge variant={genderBadge.variant}>{genderBadge.label}</Badge>
 					{customer.age !== null && customer.age !== undefined && (
 						<Badge variant="outline">Age {customer.age}</Badge>
 					)}
-					{isArchived && <Badge variant="outline">Archived</Badge>}
+					{isArchived && (
+						<Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
+					)}
 				</div>
 			</CardContent>
 		</Card>
