@@ -33,11 +33,11 @@ export function VouchersTable({
 		openForceDeleteConfirm,
 		openTogglePublicConfirm,
 		openPreviewModal,
-		openDistributeToAllConfirm,
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,
 		openBulkTogglePublicConfirm,
+		openDistributeModal,
 		permissions,
 	} = useVouchersActions();
 	const actions = useMemo<VoucherActionHandlers>(
@@ -47,7 +47,6 @@ export function VouchersTable({
 			onRestore: openRestoreConfirm,
 			onForceDelete: openForceDeleteConfirm,
 			onPreview: openPreviewModal,
-			onDistributeToAll: openDistributeToAllConfirm,
 			onTogglePublic: openTogglePublicConfirm,
 		}),
 		[
@@ -56,7 +55,6 @@ export function VouchersTable({
 			openRestoreConfirm,
 			openForceDeleteConfirm,
 			openPreviewModal,
-			openDistributeToAllConfirm,
 			openTogglePublicConfirm,
 		],
 	);
@@ -69,6 +67,7 @@ export function VouchersTable({
 
 	const configWithActions = useVouchersTableConfig({
 		openCreateModal,
+		openDistributeModal,
 		openBulkArchiveConfirm,
 		openBulkRestoreConfirm,
 		openBulkForceDeleteConfirm,

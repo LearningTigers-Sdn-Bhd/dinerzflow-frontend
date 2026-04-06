@@ -12,8 +12,6 @@ import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { Button } from "@/components/ui/button";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { ScanVoucherForm } from "@/features/restaurants/vouchers/form/scan-voucher-form";
-import { DistributeAllVouchersModal } from "@/features/restaurants/vouchers/modal/distribute-all-vouchers-modal";
-import { DistributeVoucherModal } from "@/features/restaurants/vouchers/modal/distribute-voucher-modal";
 import { VouchersActionsProvider } from "@/features/restaurants/vouchers/vouchers-actions-context";
 import { VouchersHeader } from "@/features/restaurants/vouchers/vouchers-header";
 import { VoucherPreviewModal } from "@/features/restaurants/vouchers/vouchers-preview-modal";
@@ -272,26 +270,7 @@ function VouchersPageComponent() {
 					},
 				});
 			},
-			openDistributeToAllConfirm: (voucher: Voucher) => {
-				open({
-					title: "Distribute Voucher to All?",
-					description: `This will assign "${voucher.name}" to EVERY customer in your restaurant database. Proceed?`,
-					size: "sm",
-					Content: DistributeVoucherModal,
-					payload: { restaurantId: publicId, voucher },
-				});
-			},
-			openDistributeAllToAllConfirm: () => {
-				open({
-					title: "Distribute ALL Active Vouchers to All Customers?",
-					description:
-						"This will assign EVERY active (non-archived) voucher to EVERY customer. This action might send multiple notifications to customers. Proceed?",
-					size: "sm",
-					Content: DistributeAllVouchersModal,
-					payload: { restaurantId: publicId },
-				});
-			},
-			openDistributeModal: () => {
+			openDistributeModal: (vouchers?: Voucher[]) => {
 				open({
 					title: "Distribute Vouchers",
 					description: "Select vouchers and customers to distribute to.",
@@ -300,6 +279,7 @@ function VouchersPageComponent() {
 					Content: DistributeVoucherFormModal,
 					payload: {
 						restaurantId: publicId,
+						initialVouchers: vouchers,
 					},
 				});
 			},

@@ -20,6 +20,7 @@ import { VoucherPickerTable } from "./voucher-table";
 
 interface DistributeVoucherFormPayload {
 	restaurantId: string;
+	initialVouchers?: Voucher[];
 }
 
 type Step = 1 | 2 | 3;
@@ -28,13 +29,15 @@ export function DistributeVoucherForm({
 	payload,
 	close,
 }: ModalContentProps<DistributeVoucherFormPayload>) {
-	const { restaurantId } = payload;
+	const { restaurantId, initialVouchers } = payload;
 	const queryClient = useQueryClient();
 
-	const [step, setStep] = useState<Step>(1);
+	const [step, setStep] = useState<Step>(
+		initialVouchers && initialVouchers.length > 0 ? 2 : 1,
+	);
 	const [selectedVouchers, setSelectedVouchers] = useState<
 		Map<string, Voucher>
-	>(new Map());
+	>(new Map(initialVouchers?.map((v) => [v.public_id, v]) ?? []));
 	const [selectedCustomers, setSelectedCustomers] = useState<
 		Map<string, Customer>
 	>(new Map());
