@@ -1,12 +1,13 @@
+import { DataTableTimestampCell } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatUtcToMyt } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import type { RestaurantMember } from "@/server/api/restaurant-team/schema";
 import {
 	type RestaurantMemberActionHandlers,
 	RestaurantMemberActionMenu,
 } from "./data/action-menu";
+import { getTeamRoleBadgeMeta } from "./lib/team-badges";
 
 interface RestaurantMemberCardProps
 	extends React.ComponentPropsWithoutRef<typeof Card> {
@@ -22,7 +23,7 @@ export function RestaurantMemberCard({
 	className,
 	...props
 }: RestaurantMemberCardProps) {
-	const role = member.role;
+	const roleBadge = getTeamRoleBadgeMeta(member.role);
 
 	return (
 		<Card className={cn("overflow-hidden bg-card", className)} {...props}>
@@ -43,21 +44,11 @@ export function RestaurantMemberCard({
 			</CardHeader>
 			<CardContent className="p-4 pt-0">
 				<div className="flex items-center justify-between">
-					<Badge
-						variant={
-							role === "owner"
-								? "default"
-								: role === "admin"
-									? "secondary"
-									: "outline"
-						}
-						className="capitalize"
-					>
-						{role}
-					</Badge>
-					<p className="text-xs text-muted-foreground">
-						Joined {formatUtcToMyt(member.created_at, "MMM dd, yyyy")}
-					</p>
+					<Badge variant={roleBadge.variant}>{roleBadge.label}</Badge>
+					<DataTableTimestampCell
+						value={member.created_at}
+						className="items-end text-right"
+					/>
 				</div>
 			</CardContent>
 		</Card>

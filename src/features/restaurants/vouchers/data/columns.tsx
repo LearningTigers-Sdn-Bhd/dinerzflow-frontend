@@ -1,34 +1,27 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Eye } from "lucide-react";
-import { DataTableColumnHeader } from "@/components/data-table";
+import {
+	DataTableColumnHeader,
+	DataTableTimestampCell,
+} from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { formatUtcToMyt } from "@/lib/datetime";
 import type { Voucher } from "@/server/api/vouchers/schema";
+import {
+	getVoucherActiveStatusBadgeMeta,
+	getVoucherNoStocksBadgeMeta,
+	getVoucherRemainingBadgeMeta,
+	getVoucherTotalBadgeMeta,
+	getVoucherUnlimitedBadgeMeta,
+	getVoucherVisibilityBadgeMeta,
+} from "../lib/voucher-badges";
 import { type VoucherActionHandlers, VoucherActionMenu } from "./action-menu";
 
 const voucherTypeLabels: Record<Voucher["voucher_type"], string> = {
 	percentage: "Percentage (%)",
 	fixed: "Fixed Amount",
 	free_items: "Free Items",
-};
-
-const renderDateValue = (date: string | null, emptyLabel: string) => {
-	if (!date) {
-		return (
-			<span className="text-muted-foreground italic text-xs">{emptyLabel}</span>
-		);
-	}
-
-	const formatted = formatUtcToMyt(date, "MMM dd, yyyy HH:mm");
-	if (!formatted) {
-		return (
-			<span className="text-muted-foreground italic text-xs">Invalid date</span>
-		);
-	}
-
-	return formatted;
 };
 
 export const getVoucherColumns = (
@@ -124,9 +117,10 @@ export const getVoucherColumns = (
 			),
 			cell: ({ row }) => {
 				const isArchived = row.original.deleted_at !== null;
+				const visibilityBadge = getVoucherVisibilityBadgeMeta(isArchived);
 				return (
-					<Badge variant={isArchived ? "outline" : "default"}>
-						{isArchived ? "Archived" : "Visible"}
+					<Badge variant={visibilityBadge.variant}>
+						{visibilityBadge.label}
 					</Badge>
 				);
 			},
@@ -141,9 +135,10 @@ export const getVoucherColumns = (
 			),
 			cell: ({ row }) => {
 				const isActive = row.getValue("active_status") as boolean;
+				const activeStatusBadge = getVoucherActiveStatusBadgeMeta(isActive);
 				return (
-					<Badge variant={isActive ? "default" : "secondary"}>
-						{isActive ? "Running" : "Closed"}
+					<Badge variant={activeStatusBadge.variant}>
+						{activeStatusBadge.label}
 					</Badge>
 				);
 			},
@@ -156,43 +151,39 @@ export const getVoucherColumns = (
 			cell: ({ row }) => {
 				const isLimited = row.original.is_limited;
 				const limit = row.original.count_limit;
-				return (
-					<span className="text-sm">{isLimited ? limit : "Unlimited"}</span>
-				);
+				const totalBadge = getVoucherTotalBadgeMeta(isLimited, limit);
+				return <Badge variant={totalBadge.variant}>{totalBadge.label}</Badge>;
 			},
 		},
 		{
-			id: "remaining",
+			accessorKey: "available_count",
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Remaining" />
 			),
 			cell: ({ row }) => {
 				const isLimited = row.original.is_limited;
 				const available = row.original.available_count;
+				const countLimit = row.original.count_limit;
 				if (!isLimited) {
+					const unlimitedBadge = getVoucherUnlimitedBadgeMeta();
 					return (
-						<span className="text-muted-foreground italic text-xs">
-							Unlimited
-						</span>
+						<Badge variant={unlimitedBadge.variant}>
+							{unlimitedBadge.label}
+						</Badge>
 					);
 				}
-				if (available === null || available === undefined) {
+				if (available === null || available === undefined || available <= 0) {
+					const noStocksBadge = getVoucherNoStocksBadgeMeta();
 					return (
-						<span className="text-muted-foreground italic text-xs">—</span>
+						<Badge variant={noStocksBadge.variant}>{noStocksBadge.label}</Badge>
 					);
 				}
+				const remainingBadge = getVoucherRemainingBadgeMeta(
+					available,
+					countLimit,
+				);
 				return (
-					<Badge
-						variant={
-							available === 0
-								? "destructive"
-								: available <= 5
-									? "secondary"
-									: "outline"
-						}
-					>
-						{available === 0 ? "Full" : available}
-					</Badge>
+					<Badge variant={remainingBadge.variant}>{remainingBadge.label}</Badge>
 				);
 			},
 		},
@@ -202,8 +193,11 @@ export const getVoucherColumns = (
 				<DataTableColumnHeader column={column} title="Start From" />
 			),
 			cell: ({ row }) => {
-				const date = row.getValue("valid_from") as string | null;
-				return renderDateValue(date, "Immediate");
+				const validFrom = row.getValue("valid_from") as string | null;
+				const fallbackCreatedAt = row.original.created_at;
+				return (
+					<DataTableTimestampCell value={validFrom ?? fallbackCreatedAt} />
+				);
 			},
 		},
 		{
@@ -213,7 +207,10 @@ export const getVoucherColumns = (
 			),
 			cell: ({ row }) => {
 				const date = row.getValue("valid_until") as string | null;
-				return renderDateValue(date, "Never");
+				if (!date) {
+					return <Badge variant="info">Forever</Badge>;
+				}
+				return <DataTableTimestampCell value={date} />;
 			},
 		},
 		{

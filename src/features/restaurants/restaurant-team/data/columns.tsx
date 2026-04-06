@@ -1,8 +1,11 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { DataTableColumnHeader } from "@/components/data-table";
+import {
+	DataTableColumnHeader,
+	DataTableTimestampCell,
+} from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
-import { formatUtcToMyt } from "@/lib/datetime";
 import type { RestaurantMember } from "@/server/api/restaurant-team/schema";
+import { getTeamRoleBadgeMeta } from "../lib/team-badges";
 import {
 	type RestaurantMemberActionHandlers,
 	RestaurantMemberActionMenu,
@@ -34,18 +37,12 @@ export const getRestaurantTeamColumns = (
 		),
 		cell: ({ row }) => {
 			const role = row.getValue("role") as string;
+			const roleBadge = getTeamRoleBadgeMeta(
+				row.original.role as RestaurantMember["role"],
+			);
 			return (
-				<Badge
-					variant={
-						role === "owner"
-							? "default"
-							: role === "admin"
-								? "secondary"
-								: "outline"
-					}
-					className="capitalize"
-				>
-					{role === "member" ? "Member" : role}
+				<Badge variant={roleBadge.variant} className="capitalize">
+					{roleBadge.label || role}
 				</Badge>
 			);
 		},
@@ -55,8 +52,9 @@ export const getRestaurantTeamColumns = (
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="Joined" />
 		),
-		cell: ({ row }) =>
-			formatUtcToMyt(row.getValue("created_at"), "MMM dd, yyyy"),
+		cell: ({ row }) => (
+			<DataTableTimestampCell value={row.getValue("created_at") as string} />
+		),
 	},
 	{
 		id: "actions",
