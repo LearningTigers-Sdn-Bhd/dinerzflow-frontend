@@ -2,6 +2,13 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import type { Voucher } from "@/server/api/vouchers/schema";
+import {
+	getVoucherActiveStatusBadgeMeta,
+	getVoucherNoStocksBadgeMeta,
+	getVoucherRemainingBadgeMeta,
+	getVoucherTotalBadgeMeta,
+	getVoucherUnlimitedBadgeMeta,
+} from "../../../lib/voucher-badges";
 
 const voucherTypeLabels: Record<Voucher["voucher_type"], string> = {
 	percentage: "Percentage (%)",
@@ -55,39 +62,42 @@ export const voucherColumns: ColumnDef<Voucher>[] = [
 			<DataTableColumnHeader column={column} title="Total" />
 		),
 		cell: ({ row }) => {
-			const { is_limited, count_limit, distributed_count } = row.original;
-			if (!is_limited || count_limit === null)
-				return (
-					<span className="text-muted-foreground italic text-xs">
-						Unlimited
-					</span>
-				);
-			return (
-				<span className="text-sm font-mono">
-					{distributed_count}/{count_limit}
-				</span>
-			);
+			const { is_limited, count_limit } = row.original;
+			const totalBadge = getVoucherTotalBadgeMeta(is_limited, count_limit);
+			return <Badge variant={totalBadge.variant}>{totalBadge.label}</Badge>;
 		},
 	},
 	{
-		id: "available_count",
+		accessorKey: "available_count",
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="Remaining" />
 		),
 		cell: ({ row }) => {
-			const { is_limited, available_count } = row.original;
-			if (!is_limited || available_count === null)
+			const { is_limited, available_count, count_limit } = row.original;
+			if (!is_limited) {
+				const unlimitedBadge = getVoucherUnlimitedBadgeMeta();
 				return (
-					<span className="text-muted-foreground italic text-xs">
-						Unlimited
-					</span>
+					<Badge variant={unlimitedBadge.variant}>{unlimitedBadge.label}</Badge>
 				);
-			if (available_count === 0)
-				return <Badge variant="destructive">Full</Badge>;
+			}
+
+			if (
+				available_count === null ||
+				available_count === undefined ||
+				available_count <= 0
+			) {
+				const noStocksBadge = getVoucherNoStocksBadgeMeta();
+				return (
+					<Badge variant={noStocksBadge.variant}>{noStocksBadge.label}</Badge>
+				);
+			}
+
+			const remainingBadge = getVoucherRemainingBadgeMeta(
+				available_count,
+				count_limit,
+			);
 			return (
-				<Badge variant="secondary" className="font-mono">
-					{available_count} left
-				</Badge>
+				<Badge variant={remainingBadge.variant}>{remainingBadge.label}</Badge>
 			);
 		},
 	},
@@ -98,11 +108,8 @@ export const voucherColumns: ColumnDef<Voucher>[] = [
 		),
 		cell: ({ row }) => {
 			const isActive = row.original.active_status;
-			return (
-				<Badge variant={isActive ? "default" : "secondary"}>
-					{isActive ? "Running" : "Closed"}
-				</Badge>
-			);
+			const statusBadge = getVoucherActiveStatusBadgeMeta(isActive);
+			return <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>;
 		},
 	},
 ];

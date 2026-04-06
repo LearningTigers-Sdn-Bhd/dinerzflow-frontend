@@ -4,15 +4,19 @@ import { cn } from "@/lib/utils";
 type TimestampCellProps = {
 	value: string | number | Date | null | undefined;
 	className?: string;
+	emptyLabel?: string;
+	invalidLabel?: string;
 };
 
 export function DataTableTimestampCell({
 	value,
 	className,
+	emptyLabel = "Not Set",
+	invalidLabel = "Not Set",
 }: TimestampCellProps) {
 	if (!value) {
 		return (
-			<span className="text-muted-foreground italic text-xs">Not Set</span>
+			<span className="text-muted-foreground italic text-xs">{emptyLabel}</span>
 		);
 	}
 
@@ -21,7 +25,9 @@ export function DataTableTimestampCell({
 
 	if (!time || !date) {
 		return (
-			<span className="text-muted-foreground italic text-xs">Not Set</span>
+			<span className="text-muted-foreground italic text-xs">
+				{invalidLabel}
+			</span>
 		);
 	}
 
