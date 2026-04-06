@@ -24,6 +24,7 @@ export const customerSchema = z.object({
 	phone: z.string().nullable(),
 	gender: z.enum(["male", "female", "other"]).nullable(),
 	age: z.number().nullable(),
+	is_completed_review: z.boolean(),
 	deleted_at: z.string().nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
