@@ -1,15 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FaqsSection } from "@/features/landing/faqs-section";
-import { FbIndustriesSection } from "@/features/landing/fb-industries-section";
+import { BusinessImpactSection } from "@/features/landing/business-impact-section";
+import { GradientPulseBall } from "@/features/landing/components/gradient-pulse-ball";
+import { EarlyTestimonySection } from "@/features/landing/early-testimony-section";
 import { FinalCtaSection } from "@/features/landing/final-cta-section";
 import { FooterSection } from "@/features/landing/footer-section";
 import { HeroSection } from "@/features/landing/hero-section";
+import { HowItWorksSection } from "@/features/landing/how-it-works-section";
 import { NavbarSection } from "@/features/landing/navbar-section";
-import { SeeInActionSection } from "@/features/landing/see-in-action-section";
-import { TestimonySection } from "@/features/landing/testimony-section";
+import { PricingSection } from "@/features/landing/pricing-section";
 import { TheProblemSection } from "@/features/landing/the-problem-section";
 import { TheSolutionSection } from "@/features/landing/the-solution-section";
-import { WhyChooseUsSection } from "@/features/landing/why-choose-us-section";
+import { WhyWhatsappSection } from "@/features/landing/why-whatsapp-section";
 
 export const Route = createFileRoute("/")({
 	head: () => {
@@ -104,15 +105,100 @@ function App() {
 
 			<NavbarSection />
 			<main>
-				<HeroSection />
-				<TheProblemSection />
+				<div className="relative">
+					<div className="relative">
+						<HeroSection />
+						<div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1]">
+							<GradientPulseBall
+								className="-bottom-16 right-[-6rem] h-[22rem] w-[22rem] blur-[140px]"
+								colorClassName="bg-rose-300/20"
+							/>
+						</div>
+					</div>
+
+					<div className="relative">
+						<TheProblemSection />
+						<div className="pointer-events-none absolute inset-x-0 top-0 z-[1]">
+							<GradientPulseBall
+								className="-top-16 right-[-5rem] h-[20rem] w-[20rem] blur-[130px]"
+								colorClassName="bg-orange-200/20"
+								delayMs={250}
+							/>
+						</div>
+					</div>
+				</div>
 				<TheSolutionSection />
-				<WhyChooseUsSection />
-				<FbIndustriesSection />
-				<SeeInActionSection />
-				<TestimonySection />
-				<FaqsSection />
-				<FinalCtaSection />
+				<HowItWorksSection />
+				<BusinessImpactSection />
+				<EarlyTestimonySection />
+				<div className="relative isolate overflow-hidden">
+					<svg
+						viewBox="0 0 1440 390"
+						preserveAspectRatio="none"
+						aria-hidden="true"
+						className="block h-[110px] w-full"
+					>
+						<path
+							d="M 0,400 L 0,150 C 157.7333333333333,164.39999999999998 315.4666666666666,178.79999999999998 467,169 C 618.5333333333334,159.20000000000002 763.8666666666666,125.2 925,118 C 1086.1333333333334,110.8 1263.0666666666666,130.4 1440,150 L 1440,400 L 0,400 Z"
+							stroke="none"
+							strokeWidth="0"
+							fill="#171717"
+							fillOpacity="1"
+						/>
+					</svg>
+
+					<div className="relative -mt-px bg-gradient-to-b from-neutral-900 via-stone-900 to-stone-950">
+						<div className="pointer-events-none absolute inset-0 z-0 hidden xl:block">
+							<div className="absolute inset-y-0 left-10 right-10">
+								<div className="absolute inset-y-0 right-0 border-r-2 border-dashed border-white/15" />
+								<div
+									className="absolute inset-y-0 right-0 w-[2px] opacity-80"
+									style={{
+										background:
+											"linear-gradient(to bottom, rgb(110 231 183), rgb(251 113 133), rgb(251 146 60))",
+										WebkitMaskImage:
+											"repeating-linear-gradient(to bottom, black 0 10px, transparent 10px 18px)",
+										maskImage:
+											"repeating-linear-gradient(to bottom, black 0 10px, transparent 10px 18px)",
+									}}
+								/>
+							</div>
+						</div>
+
+						<div className="pointer-events-none absolute inset-0 z-[1]">
+							<GradientPulseBall
+								className="-left-20 top-[8%] h-96 w-96 blur-[150px]"
+								colorClassName="bg-emerald-500/16"
+							/>
+							<GradientPulseBall
+								className="right-[-5rem] top-[16%] h-[28rem] w-[28rem] blur-[170px]"
+								colorClassName="bg-emerald-300/8"
+								delayMs={250}
+							/>
+							<GradientPulseBall
+								className="right-[18%] top-[50%] h-[26rem] w-[26rem] blur-[160px]"
+								colorClassName="bg-rose-500/9"
+								delayMs={650}
+							/>
+							<GradientPulseBall
+								className="-left-16 bottom-[18%] h-[28rem] w-[28rem] blur-[160px]"
+								colorClassName="bg-rose-600/12"
+								delayMs={400}
+							/>
+							<GradientPulseBall
+								className="right-[-6rem] bottom-[2%] h-[30rem] w-[30rem] blur-[170px]"
+								colorClassName="bg-orange-500/14"
+								delayMs={1000}
+							/>
+						</div>
+
+						<div className="relative z-10">
+							<WhyWhatsappSection />
+							<PricingSection />
+							<FinalCtaSection />
+						</div>
+					</div>
+				</div>
 			</main>
 			<FooterSection />
 		</div>

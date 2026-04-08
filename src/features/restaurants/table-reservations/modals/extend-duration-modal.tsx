@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { HTTPError } from "ky";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -53,29 +54,16 @@ export function ExtendDurationModal({
 				close();
 			} catch (error: unknown) {
 				let message = "Failed to extend duration";
-				try {
-					if (
-						error &&
-						typeof error === "object" &&
-						"response" in error &&
-						error.response &&
-						typeof error.response === "object" &&
-						"json" in error.response &&
-						typeof (error.response as { json: unknown }).json === "function"
-					) {
-						const body = await (
-							error.response as {
-								json: () => Promise<{ errors?: string[]; message?: string }>;
-							}
-						).json();
-						if (body.errors) {
-							message = body.errors.join(", ");
-						} else if (body.message) {
-							message = body.message;
-						}
+				if (error instanceof HTTPError) {
+					const body = (error.data ?? {}) as {
+						errors?: string[];
+						message?: string;
+					};
+					if (body.errors?.length) {
+						message = body.errors.join(", ");
+					} else if (body.message) {
+						message = body.message;
 					}
-				} catch {
-					// fallback
 				}
 				toast.error(message);
 			}

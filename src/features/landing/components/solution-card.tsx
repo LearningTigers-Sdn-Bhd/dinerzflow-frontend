@@ -1,5 +1,5 @@
 import { Image } from "@unpic/react";
-import { ArrowRight, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, type LucideIcon } from "lucide-react";
 
 interface SolutionCardProps {
 	title: string;
@@ -10,6 +10,8 @@ interface SolutionCardProps {
 	metric?: string;
 	image?: string;
 	actionLabel?: string;
+	features?: string[];
+	summary?: string;
 }
 
 export function SolutionCard({
@@ -21,6 +23,8 @@ export function SolutionCard({
 	metric,
 	image,
 	actionLabel,
+	features,
+	summary,
 }: SolutionCardProps) {
 	const variants = {
 		rose: {
@@ -31,6 +35,8 @@ export function SolutionCard({
 			largeIcon: "text-white opacity-10",
 			shadow:
 				"shadow-[0_8px_30px_rgb(225,29,72,0.12)] hover:shadow-[0_30px_60px_-15px_rgba(225,29,72,0.3)]",
+			featureIcon: "bg-white/10 text-white",
+			summary: "text-white/90 border-rose-500/30",
 		},
 		orange: {
 			card: "bg-orange-100 text-slate-900 border border-orange-200/50",
@@ -40,6 +46,8 @@ export function SolutionCard({
 			largeIcon: "text-orange-600 opacity-[0.05]",
 			shadow:
 				"shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.08)]",
+			featureIcon: "bg-orange-200 text-orange-600",
+			summary: "text-orange-800 border-orange-200",
 		},
 		dark: {
 			card: "bg-slate-900 text-white",
@@ -49,6 +57,8 @@ export function SolutionCard({
 			largeIcon: "text-white opacity-10",
 			shadow:
 				"shadow-[0_20px_50px_rgba(0,0,0,0.3)] hover:shadow-[0_40px_80px_rgba(0,0,0,0.5)]",
+			featureIcon: "bg-emerald-500/20 text-emerald-400",
+			summary: "text-emerald-400/90 border-slate-800",
 		},
 		white: {
 			card: "bg-white text-slate-900 border border-slate-200/60",
@@ -58,6 +68,8 @@ export function SolutionCard({
 			largeIcon: "text-slate-900 opacity-[0.03]",
 			shadow:
 				"shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.08)]",
+			featureIcon: "bg-rose-50 text-rose-600",
+			summary: "text-rose-600 border-rose-100",
 		},
 	};
 
@@ -89,7 +101,7 @@ export function SolutionCard({
 					)}
 				</div>
 
-				{/* Content Wrapper (Handles horizontal layout for image variant) */}
+				{/* Content Wrapper */}
 				<div
 					className={`mt-8 flex flex-col ${image ? "md:flex-row md:items-center gap-10" : ""}`}
 				>
@@ -104,6 +116,33 @@ export function SolutionCard({
 						>
 							{description}
 						</p>
+
+						{/* New: Features List */}
+						{features && (
+							<ul className="space-y-3 mb-8">
+								{features.map((feature) => (
+									<li key={feature} className="flex items-center gap-3">
+										<div
+											className={`flex h-5 w-5 items-center justify-center rounded-full flex-shrink-0 ${v.featureIcon}`}
+										>
+											<Check className="h-3 w-3" strokeWidth={3} />
+										</div>
+										<span className="text-sm font-bold tracking-tight">
+											{feature}
+										</span>
+									</li>
+								))}
+							</ul>
+						)}
+
+						{/* New: Summary Box */}
+						{summary && (
+							<div
+								className={`mb-8 border-l-4 py-1 pl-4 italic font-bold text-sm sm:text-base leading-relaxed ${v.summary}`}
+							>
+								"{summary}"
+							</div>
+						)}
 
 						{actionLabel && (
 							<button
