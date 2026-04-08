@@ -32,7 +32,7 @@ export const updateProfileImageFn = createServerFn({ method: "POST" })
 			}>();
 		} catch (error) {
 			if (error instanceof HTTPError) {
-				const errorData = await error.response.json().catch(() => ({}));
+				const errorData = (error.data ?? {}) as { message?: string };
 				console.error("Rails Profile Update Error:", {
 					status: error.response.status,
 					data: errorData,
