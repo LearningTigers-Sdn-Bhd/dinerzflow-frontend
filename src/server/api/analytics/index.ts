@@ -4,18 +4,20 @@ import { getVoucherAnalyticsFn } from "./functions";
 
 export const analyticsKeys = {
 	all: ["analytics"] as const,
-	restaurant: (restaurantPublicId: string) =>
-		[...analyticsKeys.all, restaurantPublicId] as const,
-	vouchers: (restaurantPublicId: string, period: number, startDate: string) =>
+	vouchers: (
+		restaurantPublicId: string | undefined,
+		period: number,
+		startDate: string,
+	) =>
 		[
-			...analyticsKeys.restaurant(restaurantPublicId),
+			...analyticsKeys.all,
 			"vouchers",
-			{ period, startDate },
+			{ restaurantPublicId: restaurantPublicId ?? "all", period, startDate },
 		] as const,
 };
 
 export const voucherAnalyticsQueryOptions = (
-	restaurantPublicId: string,
+	restaurantPublicId?: string,
 	period = 7,
 	startDate?: string,
 	timezone = UI_TIME_ZONE,
