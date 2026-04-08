@@ -54,10 +54,37 @@ function ChartContainer({
 }) {
 	const uniqueId = React.useId();
 	const chartId = `chart-${id || uniqueId.replace(/:/g, "")}`;
+	const containerRef = React.useRef<HTMLDivElement>(null);
+	const [hasSize, setHasSize] = React.useState(false);
+
+	React.useEffect(() => {
+		const node = containerRef.current;
+		if (!node) return;
+
+		const updateHasSize = (width: number, height: number) => {
+			setHasSize(width > 0 && height > 0);
+		};
+
+		const rect = node.getBoundingClientRect();
+		updateHasSize(rect.width, rect.height);
+
+		const observer = new ResizeObserver((entries) => {
+			const entry = entries[0];
+			if (!entry) return;
+			updateHasSize(entry.contentRect.width, entry.contentRect.height);
+		});
+
+		observer.observe(node);
+
+		return () => {
+			observer.disconnect();
+		};
+	}, []);
 
 	return (
 		<ChartContext.Provider value={{ config }}>
 			<div
+				ref={containerRef}
 				data-slot="chart"
 				data-chart={chartId}
 				className={cn(
@@ -67,15 +94,18 @@ function ChartContainer({
 				{...props}
 			>
 				<ChartStyle id={chartId} config={config} />
-				<RechartsPrimitive.ResponsiveContainer
-					width="100%"
-					height="100%"
-					minWidth={0}
-					minHeight={0}
-					debounce={1}
-				>
-					{children}
-				</RechartsPrimitive.ResponsiveContainer>
+				{hasSize ? (
+					<RechartsPrimitive.ResponsiveContainer
+						width="100%"
+						height="100%"
+						initialDimension={{ width: 1, height: 1 }}
+						minWidth={0}
+						minHeight={1}
+						debounce={1}
+					>
+						{children}
+					</RechartsPrimitive.ResponsiveContainer>
+				) : null}
 			</div>
 		</ChartContext.Provider>
 	);

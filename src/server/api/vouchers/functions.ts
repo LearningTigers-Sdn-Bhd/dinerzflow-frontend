@@ -31,6 +31,11 @@ function normalizePaginationMeta(
 	};
 }
 
+function getHttpErrorMessage(error: HTTPError, fallback: string): string {
+	const data = error.data as { message?: string } | undefined;
+	return typeof data?.message === "string" ? data.message : fallback;
+}
+
 export const getVouchersFn = createServerFn({ method: "GET" })
 	.inputValidator((d: { restaurantId: string; search: VoucherSearch }) => d)
 	.handler(
@@ -198,11 +203,12 @@ export const bulkTogglePublicVouchersFn = createServerFn({ method: "POST" })
 			.json();
 	});
 
-type VerifyVoucherResponse = {
+export type VerifyVoucherResponse = {
 	success: boolean;
 	message?: string;
 	data: {
 		public_id: string;
+		code: string;
 		customer: { name: string; email: string; phone: string };
 		voucher: {
 			name: string;
@@ -211,31 +217,33 @@ type VerifyVoucherResponse = {
 			value: string;
 			description: string;
 		};
+		restaurant: {
+			public_id: string;
+			name: string;
+			slug: string;
+		};
 		available_redemptions: number;
 	} | null;
 };
 
 export const verifyVoucherFn = createServerFn({ method: "GET" })
-	.inputValidator((data: { restaurantId: string; publicId: string }) => data)
+	.inputValidator((data: { query: string }) => data)
 	.handler(async ({ data }): Promise<VerifyVoucherResponse> => {
 		try {
 			const result = await ky
-				.get(
-					`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/redeems/${data.publicId}/verify`,
-					{
-						headers: getAuthJsonHeaders(),
+				.get(`${getApiBaseUrl()}/api/v1/vouchers/verify`, {
+					headers: getAuthJsonHeaders(),
+					searchParams: {
+						query: data.query,
 					},
-				)
+				})
 				.json<VerifyVoucherResponse>();
 			return result;
 		} catch (error: unknown) {
 			if (error instanceof HTTPError) {
-				const errorData = (await error.response
-					.json()
-					.catch(() => ({}))) as Record<string, string>;
 				return {
 					success: false,
-					message: errorData.message || "Failed to verify voucher",
+					message: getHttpErrorMessage(error, "Failed to verify voucher"),
 					data: null,
 				};
 			}
@@ -250,27 +258,32 @@ export const verifyVoucherFn = createServerFn({ method: "GET" })
 export const redeemVoucherFn = createServerFn({ method: "POST" })
 	.inputValidator(
 		(data: {
-			restaurantId: string;
-			publicId: string;
+			publicId?: string;
+			code?: string;
 			originalPrice: number;
 			finalPrice: number;
 			discountedPrice: number;
 		}) => data,
 	)
 	.handler(async ({ data }) => {
+		if (!data.publicId && !data.code) {
+			throw new Error("publicId or code is required");
+		}
+
+		const identifierPayload = data.publicId
+			? { public_id: data.publicId }
+			: { code: data.code };
+
 		return ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/redeems`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: {
-						public_id: data.publicId,
-						original_price: data.originalPrice,
-						final_price: data.finalPrice,
-						discounted_price: data.discountedPrice,
-					},
+			.post(`${getApiBaseUrl()}/api/v1/vouchers/redeem`, {
+				headers: getAuthJsonHeaders(),
+				json: {
+					...identifierPayload,
+					original_price: data.originalPrice,
+					final_price: data.finalPrice,
+					discounted_price: data.discountedPrice,
 				},
-			)
+			})
 			.json<{ success: boolean; message: string }>();
 	});
 
@@ -332,12 +345,9 @@ export const distributeVoucherToAllFn = createServerFn({ method: "POST" })
 					.json();
 			} catch (error: unknown) {
 				if (error instanceof HTTPError) {
-					const errorData = (await error.response
-						.json()
-						.catch(() => ({}))) as Record<string, string>;
 					return {
 						success: false,
-						message: errorData.message || "Failed to distribute voucher",
+						message: getHttpErrorMessage(error, "Failed to distribute voucher"),
 					};
 				}
 				return { success: false, message: "Network or server error occurred" };
@@ -387,12 +397,12 @@ export const distributeVoucherToCustomersFn = createServerFn({ method: "POST" })
 					.json();
 			} catch (error: unknown) {
 				if (error instanceof HTTPError) {
-					const errorData = (await error.response
-						.json()
-						.catch(() => ({}))) as Record<string, string>;
 					return {
 						success: false,
-						message: errorData.message || "Failed to distribute vouchers",
+						message: getHttpErrorMessage(
+							error,
+							"Failed to distribute vouchers",
+						),
 					};
 				}
 				return { success: false, message: "Network or server error occurred" };
@@ -432,12 +442,12 @@ export const distributeAllVouchersToAllFn = createServerFn({ method: "POST" })
 					.json();
 			} catch (error: unknown) {
 				if (error instanceof HTTPError) {
-					const errorData = (await error.response
-						.json()
-						.catch(() => ({}))) as Record<string, string>;
 					return {
 						success: false,
-						message: errorData.message || "Failed to start bulk distribution",
+						message: getHttpErrorMessage(
+							error,
+							"Failed to start bulk distribution",
+						),
 					};
 				}
 				return { success: false, message: "Network or server error occurred" };

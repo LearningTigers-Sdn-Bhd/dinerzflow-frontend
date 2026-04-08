@@ -18,9 +18,12 @@ import {
 	redeemVoucherFn,
 	restoreVoucherFn,
 	updateVoucherFn,
+	type VerifyVoucherResponse,
 	verifyVoucherFn,
 } from "./functions";
 import type { Voucher, VoucherFormOutput, VoucherSearch } from "./schema";
+
+export type VoucherInfo = NonNullable<VerifyVoucherResponse["data"]>;
 
 export const vouchersKeys = {
 	all: ["vouchers"] as const,

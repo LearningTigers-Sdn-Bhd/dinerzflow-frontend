@@ -18,7 +18,7 @@ export function NavbarSection() {
 						{[
 							["Problem", "#problem"],
 							["Solution", "#solution"],
-							["Industries", "#industries"],
+							["Impact", "#business-impact"],
 							["Testimonials", "#testimonials"],
 							["FAQs", "#faqs"],
 						].map(([name, href]) => (

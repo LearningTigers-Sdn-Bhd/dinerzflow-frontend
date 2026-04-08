@@ -1,4 +1,5 @@
 import { Coffee, Pizza, Utensils, UtensilsCrossed } from "lucide-react";
+import { FadeIn, StaggeredItem, StaggeredList } from "@/components/motion";
 import { IndustryCard } from "./components/industry-card";
 
 export function FbIndustriesSection() {
@@ -36,28 +37,48 @@ export function FbIndustriesSection() {
 		>
 			<div className="mx-auto max-w-7xl px-6 lg:px-8">
 				<div className="mx-auto max-w-2xl text-center mb-16">
-					<h2 className="text-base font-semibold leading-7 text-rose-600 uppercase tracking-widest">
+					<FadeIn
+						direction="none"
+						distance={0}
+						className="text-base font-semibold leading-7 text-rose-600 uppercase tracking-widest block"
+					>
 						Industries We Serve
-					</h2>
-					<p className="mt-2 text-4xl font-black tracking-tighter text-slate-900 sm:text-5xl uppercase leading-tight">
+					</FadeIn>
+					<FadeIn
+						direction="up"
+						delay={0.1}
+						className="mt-2 text-4xl font-black tracking-tighter text-slate-900 sm:text-5xl uppercase leading-tight block"
+					>
 						Customized for Your Flow
-					</p>
-					<p className="mt-6 text-lg leading-8 text-slate-600 font-medium">
+					</FadeIn>
+					<FadeIn
+						direction="up"
+						delay={0.2}
+						className="mt-6 text-lg leading-8 text-slate-600 font-medium"
+					>
 						Whether you run a quick service window or a white-tablecloth
 						establishment, we adapt to you.
-					</p>
+					</FadeIn>
 				</div>
 
-				<div className="mx-auto grid max-w-2xl grid-cols-1 gap-px bg-slate-200 sm:grid-cols-2 lg:max-w-none lg:grid-cols-4 shadow-xl border border-slate-200">
+				<StaggeredList
+					stagger={0.1}
+					className="mx-auto grid max-w-2xl grid-cols-1 gap-px bg-slate-200 sm:grid-cols-2 lg:max-w-none lg:grid-cols-4 shadow-xl border border-slate-200"
+				>
 					{industries.map((industry) => (
-						<IndustryCard
+						<StaggeredItem
 							key={industry.title}
-							title={industry.title}
-							description={industry.description}
-							icon={industry.icon}
-						/>
+							direction="up"
+							className="h-full"
+						>
+							<IndustryCard
+								title={industry.title}
+								description={industry.description}
+								icon={industry.icon}
+							/>
+						</StaggeredItem>
 					))}
-				</div>
+				</StaggeredList>
 			</div>
 		</section>
 	);

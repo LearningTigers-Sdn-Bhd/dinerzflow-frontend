@@ -20,9 +20,11 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as ApiDocsRestaurantsRouteRouteImport } from './routes/api-docs/restaurants/route'
+import { Route as AuthenticatedVouchersRouteRouteImport } from './routes/_authenticated/vouchers/route'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
 import { Route as AuthenticatedRestaurantsRouteRouteImport } from './routes/_authenticated/restaurants/route'
 import { Route as ApiDocsRestaurantsIndexRouteImport } from './routes/api-docs/restaurants/index'
+import { Route as AuthenticatedVouchersIndexRouteImport } from './routes/_authenticated/vouchers/index'
 import { Route as AuthenticatedRestaurantsIndexRouteImport } from './routes/_authenticated/restaurants/index'
 import { Route as ApiImageOgRouteImport } from './routes/api/image/og'
 import { Route as AuthenticatedSettingsUserSessionsRouteImport } from './routes/_authenticated/settings/user-sessions'
@@ -105,6 +107,12 @@ const ApiDocsRestaurantsRouteRoute = ApiDocsRestaurantsRouteRouteImport.update({
   path: '/restaurants',
   getParentRoute: () => ApiDocsRouteRoute,
 } as any)
+const AuthenticatedVouchersRouteRoute =
+  AuthenticatedVouchersRouteRouteImport.update({
+    id: '/vouchers',
+    path: '/vouchers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSettingsRouteRoute =
   AuthenticatedSettingsRouteRouteImport.update({
     id: '/settings',
@@ -122,6 +130,12 @@ const ApiDocsRestaurantsIndexRoute = ApiDocsRestaurantsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ApiDocsRestaurantsRouteRoute,
 } as any)
+const AuthenticatedVouchersIndexRoute =
+  AuthenticatedVouchersIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedVouchersRouteRoute,
+  } as any)
 const AuthenticatedRestaurantsIndexRoute =
   AuthenticatedRestaurantsIndexRouteImport.update({
     id: '/',
@@ -300,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/api-docs': typeof ApiDocsRouteRouteWithChildren
   '/restaurants': typeof AuthenticatedRestaurantsRouteRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
+  '/vouchers': typeof AuthenticatedVouchersRouteRouteWithChildren
   '/api-docs/restaurants': typeof ApiDocsRestaurantsRouteRouteWithChildren
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
@@ -314,6 +329,7 @@ export interface FileRoutesByFullPath {
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/api/image/og': typeof ApiImageOgRoute
   '/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
+  '/vouchers/': typeof AuthenticatedVouchersIndexRoute
   '/api-docs/restaurants/': typeof ApiDocsRestaurantsIndexRoute
   '/restaurants/$publicId/analytics': typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren
   '/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersRouteRouteWithChildren
@@ -350,6 +366,7 @@ export interface FileRoutesByTo {
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/api/image/og': typeof ApiImageOgRoute
   '/restaurants': typeof AuthenticatedRestaurantsIndexRoute
+  '/vouchers': typeof AuthenticatedVouchersIndexRoute
   '/api-docs/restaurants': typeof ApiDocsRestaurantsIndexRoute
   '/restaurants/$publicId/customers': typeof AuthenticatedRestaurantsPublicIdCustomersRoute
   '/restaurants/$publicId/reservations': typeof AuthenticatedRestaurantsPublicIdReservationsRoute
@@ -378,6 +395,7 @@ export interface FileRoutesById {
   '/api-docs': typeof ApiDocsRouteRouteWithChildren
   '/_authenticated/restaurants': typeof AuthenticatedRestaurantsRouteRouteWithChildren
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
+  '/_authenticated/vouchers': typeof AuthenticatedVouchersRouteRouteWithChildren
   '/api-docs/restaurants': typeof ApiDocsRestaurantsRouteRouteWithChildren
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
@@ -392,6 +410,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
   '/api/image/og': typeof ApiImageOgRoute
   '/_authenticated/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
+  '/_authenticated/vouchers/': typeof AuthenticatedVouchersIndexRoute
   '/api-docs/restaurants/': typeof ApiDocsRestaurantsIndexRoute
   '/_authenticated/restaurants/$publicId/analytics': typeof AuthenticatedRestaurantsPublicIdAnalyticsRouteRouteWithChildren
   '/_authenticated/restaurants/$publicId/vouchers': typeof AuthenticatedRestaurantsPublicIdVouchersRouteRouteWithChildren
@@ -422,6 +441,7 @@ export interface FileRouteTypes {
     | '/api-docs'
     | '/restaurants'
     | '/settings'
+    | '/vouchers'
     | '/api-docs/restaurants'
     | '/sign-in'
     | '/sign-up'
@@ -436,6 +456,7 @@ export interface FileRouteTypes {
     | '/settings/user-sessions'
     | '/api/image/og'
     | '/restaurants/'
+    | '/vouchers/'
     | '/api-docs/restaurants/'
     | '/restaurants/$publicId/analytics'
     | '/restaurants/$publicId/vouchers'
@@ -472,6 +493,7 @@ export interface FileRouteTypes {
     | '/settings/user-sessions'
     | '/api/image/og'
     | '/restaurants'
+    | '/vouchers'
     | '/api-docs/restaurants'
     | '/restaurants/$publicId/customers'
     | '/restaurants/$publicId/reservations'
@@ -499,6 +521,7 @@ export interface FileRouteTypes {
     | '/api-docs'
     | '/_authenticated/restaurants'
     | '/_authenticated/settings'
+    | '/_authenticated/vouchers'
     | '/api-docs/restaurants'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
@@ -513,6 +536,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/user-sessions'
     | '/api/image/og'
     | '/_authenticated/restaurants/'
+    | '/_authenticated/vouchers/'
     | '/api-docs/restaurants/'
     | '/_authenticated/restaurants/$publicId/analytics'
     | '/_authenticated/restaurants/$publicId/vouchers'
@@ -623,6 +647,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDocsRestaurantsRouteRouteImport
       parentRoute: typeof ApiDocsRouteRoute
     }
+    '/_authenticated/vouchers': {
+      id: '/_authenticated/vouchers'
+      path: '/vouchers'
+      fullPath: '/vouchers'
+      preLoaderRoute: typeof AuthenticatedVouchersRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
       path: '/settings'
@@ -643,6 +674,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api-docs/restaurants/'
       preLoaderRoute: typeof ApiDocsRestaurantsIndexRouteImport
       parentRoute: typeof ApiDocsRestaurantsRouteRoute
+    }
+    '/_authenticated/vouchers/': {
+      id: '/_authenticated/vouchers/'
+      path: '/'
+      fullPath: '/vouchers/'
+      preLoaderRoute: typeof AuthenticatedVouchersIndexRouteImport
+      parentRoute: typeof AuthenticatedVouchersRouteRoute
     }
     '/_authenticated/restaurants/': {
       id: '/_authenticated/restaurants/'
@@ -992,9 +1030,24 @@ const AuthenticatedSettingsRouteRouteWithChildren =
     AuthenticatedSettingsRouteRouteChildren,
   )
 
+interface AuthenticatedVouchersRouteRouteChildren {
+  AuthenticatedVouchersIndexRoute: typeof AuthenticatedVouchersIndexRoute
+}
+
+const AuthenticatedVouchersRouteRouteChildren: AuthenticatedVouchersRouteRouteChildren =
+  {
+    AuthenticatedVouchersIndexRoute: AuthenticatedVouchersIndexRoute,
+  }
+
+const AuthenticatedVouchersRouteRouteWithChildren =
+  AuthenticatedVouchersRouteRoute._addFileChildren(
+    AuthenticatedVouchersRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedRestaurantsRouteRoute: typeof AuthenticatedRestaurantsRouteRouteWithChildren
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
+  AuthenticatedVouchersRouteRoute: typeof AuthenticatedVouchersRouteRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
 }
 
@@ -1002,6 +1055,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRestaurantsRouteRoute:
     AuthenticatedRestaurantsRouteRouteWithChildren,
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
+  AuthenticatedVouchersRouteRoute: AuthenticatedVouchersRouteRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
 }
 

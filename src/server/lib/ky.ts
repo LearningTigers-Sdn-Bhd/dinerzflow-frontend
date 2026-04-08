@@ -8,7 +8,7 @@ const AUTH_RETRY_HEADER = "x-auth-refresh-retried";
 const apiKy = ky.create({
 	hooks: {
 		beforeRequest: [
-			(request) => {
+			({ request }) => {
 				const cookieHeader = request.headers.get("Cookie");
 				if (!cookieHeader) {
 					return;
@@ -24,7 +24,7 @@ const apiKy = ky.create({
 			},
 		],
 		afterResponse: [
-			async (request, options, response) => {
+			async ({ request, options, response }) => {
 				if (
 					response.status === 401 &&
 					!request.headers.has(AUTH_RETRY_HEADER)
