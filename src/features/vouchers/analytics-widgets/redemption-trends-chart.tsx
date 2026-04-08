@@ -104,9 +104,7 @@ export function RedemptionTrendsChart({
 						<CardDescription className="mt-1">{periodLabel}</CardDescription>
 					</div>
 
-					{/* Controls */}
 					<div className="flex items-center gap-2">
-						{/* Period toggle buttons */}
 						<div className="flex rounded-lg border border-border overflow-hidden">
 							{PERIODS.map((p) => (
 								<button
@@ -125,7 +123,6 @@ export function RedemptionTrendsChart({
 							))}
 						</div>
 
-						{/* Date picker */}
 						<Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
 							<PopoverTrigger
 								render={
@@ -163,7 +160,7 @@ export function RedemptionTrendsChart({
 				) : (
 					<ChartContainer
 						config={chartConfig}
-						className="h-[300px] w-full aspect-auto"
+						className="h-[300px] w-full min-w-0 aspect-auto"
 					>
 						<BarChart
 							accessibilityLayer

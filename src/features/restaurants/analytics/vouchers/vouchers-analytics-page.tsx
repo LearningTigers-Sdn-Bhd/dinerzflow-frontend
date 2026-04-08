@@ -1,8 +1,8 @@
+import { RecentActivityList } from "@/features/vouchers/analytics-widgets/recent-activity-list";
+import { RedemptionTrendsChart } from "@/features/vouchers/analytics-widgets/redemption-trends-chart";
+import { TopVouchersTable } from "@/features/vouchers/analytics-widgets/top-vouchers-table";
+import { VouchersSummarySection } from "@/features/vouchers/analytics-widgets/vouchers-summary-section";
 import type { VoucherAnalyticsResponse } from "@/server/api/analytics/schema";
-import { RecentActivityList } from "./recent-activity-list";
-import { RedemptionTrendsChart } from "./redemption-trends-chart";
-import { TopVouchersTable } from "./top-vouchers-table";
-import { VouchersSummarySection } from "./vouchers-summary-section";
 
 type Period = 7 | 14 | 21;
 
