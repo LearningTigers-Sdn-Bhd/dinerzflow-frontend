@@ -1,4 +1,5 @@
 import { Accordion } from "@base-ui/react/accordion";
+import { FadeIn } from "@/components/motion";
 import { FaqItem } from "./components/faq-item";
 
 const faqs = [
@@ -38,7 +39,7 @@ export function FaqsSection() {
 	return (
 		<section
 			id="faqs"
-			className="bg-slate-50 py-24 sm:py-32 relative overflow-hidden"
+			className="min-h-screen bg-white py-24 pt-20 sm:py-32 relative overflow-hidden"
 		>
 			{/* Background Decorative Blur */}
 			<div className="absolute bottom-0 right-0 -translate-y-1/2 translate-x-1/2 w-[600px] h-[600px] bg-rose-200/20 blur-[100px] rounded-full" />
@@ -46,7 +47,7 @@ export function FaqsSection() {
 			<div className="mx-auto max-w-7xl px-6 lg:px-8 relative z-10">
 				<div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24">
 					{/* Left Column: Header */}
-					<div className="lg:col-span-5">
+					<FadeIn direction="up" viewportOnce={false} className="lg:col-span-5">
 						<div className="sticky top-32">
 							<h2 className="text-base font-semibold leading-7 text-rose-600 uppercase tracking-widest">
 								Support
@@ -84,10 +85,15 @@ export function FaqsSection() {
 								</div>
 							</div>
 						</div>
-					</div>
+					</FadeIn>
 
 					{/* Right Column: FAQ List */}
-					<div className="lg:col-span-7">
+					<FadeIn
+						direction="up"
+						delay={0.1}
+						viewportOnce={false}
+						className="lg:col-span-7"
+					>
 						<Accordion.Root className="flex flex-col w-full divide-y divide-slate-100 bg-white rounded-3xl px-8 shadow-sm border border-slate-100">
 							{faqs.map((faq, idx) => (
 								<FaqItem
@@ -98,7 +104,7 @@ export function FaqsSection() {
 								/>
 							))}
 						</Accordion.Root>
-					</div>
+					</FadeIn>
 				</div>
 			</div>
 		</section>

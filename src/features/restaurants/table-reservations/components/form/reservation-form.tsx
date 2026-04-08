@@ -175,13 +175,9 @@ function TableField({
 		} catch (error) {
 			let message = "No available tables found for this time.";
 			if (error instanceof HTTPError) {
-				try {
-					const body = await error.response.json<{ errors?: string[] }>();
-					if (body?.errors?.[0]) {
-						message = body.errors[0];
-					}
-				} catch {
-					// keep fallback message
+				const body = (error.data ?? {}) as { errors?: string[] };
+				if (body?.errors?.[0]) {
+					message = body.errors[0];
 				}
 			}
 			toast.error(message);

@@ -1,6 +1,6 @@
 import { Percent, Ticket, TicketCheck, Users } from "lucide-react";
+import { StatCard } from "@/features/restaurants/analytics/components/stat-card";
 import type { VoucherAnalyticsSummary } from "@/server/api/analytics/schema";
-import { StatCard } from "../components/stat-card";
 
 interface VouchersSummarySectionProps {
 	summary: VoucherAnalyticsSummary;

@@ -11,11 +11,11 @@ import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { Button } from "@/components/ui/button";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
-import { ScanVoucherForm } from "@/features/restaurants/vouchers/form/scan-voucher-form";
 import { VouchersActionsProvider } from "@/features/restaurants/vouchers/vouchers-actions-context";
 import { VouchersHeader } from "@/features/restaurants/vouchers/vouchers-header";
 import { VoucherPreviewModal } from "@/features/restaurants/vouchers/vouchers-preview-modal";
 import { VouchersTable } from "@/features/restaurants/vouchers/vouchers-table";
+import { ScanVoucherFlow } from "@/features/vouchers/form/scan-voucher-flow";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useModal } from "@/hooks/use-modal";
 import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
@@ -288,7 +288,7 @@ function VouchersPageComponent() {
 					title: "Scan Voucher",
 					description: "Scan the customer's QR code to redeem.",
 					size: "sm",
-					Content: ScanVoucherForm,
+					Content: ScanVoucherFlow,
 					payload: {
 						restaurantId: publicId,
 					},

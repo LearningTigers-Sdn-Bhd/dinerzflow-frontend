@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useAuth } from "@/components/provider/auth-provider";
 import {
@@ -7,6 +8,8 @@ import {
 	SidebarHeader,
 	SidebarRail,
 } from "@/components/ui/sidebar";
+import { restaurantsQueryOptions } from "@/server/api/restaurants";
+import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 import { Header } from "./header";
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
@@ -29,8 +32,22 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 	const { session } = useAuth();
 	const userRole = useMemo(() => mapRole(session?.role ?? ""), [session?.role]);
 
+	const { data: restaurantsResponse } = useQuery({
+		...restaurantsQueryOptions({
+			...restaurantSearchDefaults,
+			status: "all",
+			per_page: 1,
+		}),
+		enabled: Boolean(session),
+	});
+	const hasEligibleRestaurant = (restaurantsResponse?.data?.length ?? 0) > 0;
+
 	const filteredNavMainItems = useMemo(() => {
 		return navMainItems.filter((item) => {
+			if (item.url === "/vouchers" && !hasEligibleRestaurant) {
+				return false;
+			}
+
 			if (!item.roles) {
 				return true;
 			}
@@ -41,7 +58,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 
 			return item.roles.includes(userRole);
 		});
-	}, [userRole]);
+	}, [userRole, hasEligibleRestaurant]);
 
 	if (!session) {
 		return null;
