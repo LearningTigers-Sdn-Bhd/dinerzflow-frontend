@@ -7,7 +7,7 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-export function Header() {
+export function Header({ compact = false }: { compact?: boolean }) {
 	return (
 		<SidebarMenu>
 			<SidebarMenuItem>
@@ -16,7 +16,7 @@ export function Header() {
 					size="lg"
 					className="h-auto flex items-center justify-center py-0 hover:bg-transparent data-[state=open]:bg-transparent"
 				>
-					<AppIcon className="h-[88px] w-[88px]" />
+					<AppIcon className={compact ? "h-14 w-14" : "h-[88px] w-[88px]"} />
 				</SidebarMenuButton>
 			</SidebarMenuItem>
 		</SidebarMenu>

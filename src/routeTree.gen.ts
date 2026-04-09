@@ -16,6 +16,7 @@ import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiIndexRouteImport } from './routes/api/index'
 import { Route as ApiDocsIndexRouteImport } from './routes/api-docs/index'
+import { Route as AuthenticatedManageUserRouteImport } from './routes/_authenticated/manage-user'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
@@ -86,6 +87,11 @@ const ApiDocsIndexRoute = ApiDocsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => ApiDocsRouteRoute,
+} as any)
+const AuthenticatedManageUserRoute = AuthenticatedManageUserRouteImport.update({
+  id: '/manage-user',
+  path: '/manage-user',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
@@ -319,6 +325,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/manage-user': typeof AuthenticatedManageUserRoute
   '/api-docs/': typeof ApiDocsIndexRoute
   '/api/': typeof ApiIndexRoute
   '/restaurants/$publicId': typeof AuthenticatedRestaurantsPublicIdRouteRouteWithChildren
@@ -358,6 +365,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/manage-user': typeof AuthenticatedManageUserRoute
   '/api-docs': typeof ApiDocsIndexRoute
   '/api': typeof ApiIndexRoute
   '/settings/api-keys': typeof AuthenticatedSettingsApiKeysRoute
@@ -400,6 +408,7 @@ export interface FileRoutesById {
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/manage-user': typeof AuthenticatedManageUserRoute
   '/api-docs/': typeof ApiDocsIndexRoute
   '/api/': typeof ApiIndexRoute
   '/_authenticated/restaurants/$publicId': typeof AuthenticatedRestaurantsPublicIdRouteRouteWithChildren
@@ -446,6 +455,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/dashboard'
+    | '/manage-user'
     | '/api-docs/'
     | '/api/'
     | '/restaurants/$publicId'
@@ -485,6 +495,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/dashboard'
+    | '/manage-user'
     | '/api-docs'
     | '/api'
     | '/settings/api-keys'
@@ -526,6 +537,7 @@ export interface FileRouteTypes {
     | '/_auth/sign-in'
     | '/_auth/sign-up'
     | '/_authenticated/dashboard'
+    | '/_authenticated/manage-user'
     | '/api-docs/'
     | '/api/'
     | '/_authenticated/restaurants/$publicId'
@@ -618,6 +630,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api-docs/'
       preLoaderRoute: typeof ApiDocsIndexRouteImport
       parentRoute: typeof ApiDocsRouteRoute
+    }
+    '/_authenticated/manage-user': {
+      id: '/_authenticated/manage-user'
+      path: '/manage-user'
+      fullPath: '/manage-user'
+      preLoaderRoute: typeof AuthenticatedManageUserRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
@@ -1049,6 +1068,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
   AuthenticatedVouchersRouteRoute: typeof AuthenticatedVouchersRouteRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedManageUserRoute: typeof AuthenticatedManageUserRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1057,6 +1077,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
   AuthenticatedVouchersRouteRoute: AuthenticatedVouchersRouteRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedManageUserRoute: AuthenticatedManageUserRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

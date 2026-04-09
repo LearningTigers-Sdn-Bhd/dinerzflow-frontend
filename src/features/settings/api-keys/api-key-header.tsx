@@ -13,7 +13,7 @@ export function ApiKeyHeader() {
 			icon={Key}
 		>
 			{permissions.canManageApiKeys && (
-				<Button onClick={openCreateModal} className="shrink-0">
+				<Button onClick={openCreateModal} variant="headerPrimary">
 					<Plus className="mr-2 h-4 w-4" />
 					Create API Key
 				</Button>
