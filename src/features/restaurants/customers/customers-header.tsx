@@ -15,14 +15,12 @@ export function CustomersHeader() {
 			description="Manage customer profiles for this restaurant."
 			icon={ContactRound}
 		>
-			<div className="flex w-full items-center gap-2 md:w-auto">
-				{canCreateCustomers && (
-					<Button onClick={openCreateModal} className="w-full md:w-auto">
-						<Plus className="mr-2 h-4 w-4" />
-						New Customer
-					</Button>
-				)}
-			</div>
+			{canCreateCustomers && (
+				<Button onClick={openCreateModal} variant="headerPrimary">
+					<Plus className="mr-2 h-4 w-4" />
+					New Customer
+				</Button>
+			)}
 		</Heading>
 	);
 }

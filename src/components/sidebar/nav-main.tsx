@@ -15,6 +15,7 @@ import {
 	SidebarMenuSub,
 	SidebarMenuSubButton,
 	SidebarMenuSubItem,
+	useSidebar,
 } from "@/components/ui/sidebar";
 
 export type NavMainItem = {
@@ -28,10 +29,28 @@ export type NavMainItem = {
 	}[];
 };
 
-export function NavMain({ items }: { items: NavMainItem[] }) {
+export function NavMain({
+	items,
+	label = "Navigation",
+}: {
+	items: NavMainItem[];
+	label?: string;
+}) {
+	const { isMobile, setOpenMobile } = useSidebar();
+
+	const closeMobileSheet = () => {
+		if (isMobile) {
+			setOpenMobile(false);
+		}
+	};
+
+	if (items.length === 0) {
+		return null;
+	}
+
 	return (
 		<SidebarGroup>
-			<SidebarGroupLabel>Navigation</SidebarGroupLabel>
+			<SidebarGroupLabel>{label}</SidebarGroupLabel>
 			<SidebarMenu className="gap-1">
 				{items.map((item) => {
 					const hasChildren = Boolean(item.items?.length);
@@ -44,7 +63,10 @@ export function NavMain({ items }: { items: NavMainItem[] }) {
 									activeOptions={{ exact: false, includeHash: false }}
 								>
 									{({ isActive }) => (
-										<SidebarMenuButton isActive={isActive}>
+										<SidebarMenuButton
+											isActive={isActive}
+											onClick={closeMobileSheet}
+										>
 											{item.icon ? (
 												<item.icon className="transition-[color,transform] duration-200 ease-linear" />
 											) : null}
@@ -76,7 +98,10 @@ export function NavMain({ items }: { items: NavMainItem[] }) {
 											<SidebarMenuSubItem key={subItem.title}>
 												<Link to={subItem.url} activeOptions={{ exact: true }}>
 													{({ isActive }) => (
-														<SidebarMenuSubButton isActive={isActive}>
+														<SidebarMenuSubButton
+															isActive={isActive}
+															onClick={closeMobileSheet}
+														>
 															<span>{subItem.title}</span>
 														</SidebarMenuSubButton>
 													)}
