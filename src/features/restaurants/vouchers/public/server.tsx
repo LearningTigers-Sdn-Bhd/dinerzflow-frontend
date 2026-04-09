@@ -123,7 +123,7 @@ export const generateVoucherImageFn = createServerFn({ method: "POST" })
  */
 export async function generateVoucherImageResponse(
 	data: z.infer<typeof voucherImageDataSchema>,
-	options: { isPreview: boolean },
+	options: { isPreview: boolean; cacheControlOverride?: string },
 ) {
 	try {
 		const result = await generateVoucherImageFn({
@@ -133,7 +133,7 @@ export async function generateVoucherImageResponse(
 		return new Response(new Uint8Array(result.buffer), {
 			headers: {
 				"Content-Type": result.contentType,
-				"Cache-Control": result.cacheControl,
+				"Cache-Control": options.cacheControlOverride || result.cacheControl,
 			},
 		});
 	} catch (error) {
