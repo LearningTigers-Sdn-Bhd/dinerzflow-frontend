@@ -92,7 +92,8 @@ export const generateVoucherImageFn = createServerFn({ method: "POST" })
 			console.log("[generateVoucherImageFn] Generation successful");
 
 			// Persist to storage (both production and preview)
-			const updatedAt = data.updated_at || Date.now();
+			const updatedAt =
+				data.voucher_updated_at ?? data.updated_at ?? Date.now();
 			const storageId = isPreview
 				? `PREVIEW-${data.public_id}`
 				: data.public_id;
@@ -108,7 +109,7 @@ export const generateVoucherImageFn = createServerFn({ method: "POST" })
 				contentType: "image/png",
 				cacheControl: isPreview
 					? "no-cache"
-					: "public, max-age=31536000, immutable",
+					: "no-cache, must-revalidate",
 			};
 		} catch (error) {
 			console.error("[generateVoucherImageFn] Critical error:", error);

@@ -10,32 +10,33 @@ export const Route = createFileRoute("/api/image/vouchers/$publicId")({
 		handlers: {
 			GET: async ({ params }) => {
 				try {
-					// 1. Fetch data from backend first (needed for updated_at cache key)
+					// 1. Fetch data from backend first (needed for versioned cache key)
 					const response = await ky
 						.get(`${getApiBaseUrl()}/api/v1/generate-image/${params.publicId}`)
 						.json<VoucherImageData>();
 
-					const updatedAt = response.updated_at || Date.now();
+					const version =
+						response.voucher_updated_at ?? response.updated_at ?? Date.now();
 
 					// 2. Check persistence layer with version key
 					const storedImage = await getImageFromStorage(
 						params.publicId,
-						updatedAt,
+						version,
 					);
 					if (storedImage) {
 						console.log(
-							`[api/image/vouchers] Cache HIT: ${params.publicId} (v${updatedAt})`,
+							`[api/image/vouchers] Cache HIT: ${params.publicId} (v${version})`,
 						);
 						return new Response(new Uint8Array(storedImage), {
 							headers: {
 								"Content-Type": "image/png",
-								"Cache-Control": "public, max-age=31536000, immutable",
+								"Cache-Control": "no-cache, must-revalidate",
 							},
 						});
 					}
 
 					console.log(
-						`[api/image/vouchers] Cache MISS: ${params.publicId} (v${updatedAt})`,
+						`[api/image/vouchers] Cache MISS: ${params.publicId} (v${version})`,
 					);
 
 					// 3. Return generated image using unified logic
