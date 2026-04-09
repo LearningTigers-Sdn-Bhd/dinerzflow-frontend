@@ -84,7 +84,7 @@ export default function AuthLayout({
 		<SidebarProvider className="bg-muted/50">
 			<AppSidebar variant="sidebar" collapsible="icon" />
 			<SidebarInset>
-				<header className="sticky top-0 z-10 flex h-[4.75rem] shrink-0 items-center border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 lg:h-14 lg:transition-[width,height] lg:ease-linear lg:group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+				<header className="sticky top-0 z-10 flex h-auto min-h-[5.25rem] shrink-0 items-center border-b bg-background/95 pt-[calc(0.5rem+env(safe-area-inset-top))] backdrop-blur supports-[backdrop-filter]:bg-background/60 lg:h-14 lg:min-h-0 lg:pt-0 lg:transition-[width,height] lg:ease-linear lg:group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
 					<div className="flex w-full min-w-0 items-center gap-2 lg:gap-4">
 						<SidebarTrigger className="ml-2.5 hidden text-muted-foreground transition-colors hover:text-foreground lg:flex" />
 						<div className="min-w-0 flex-1 py-1.5 lg:hidden">
@@ -204,7 +204,7 @@ export default function AuthLayout({
 					</div>
 				</header>
 
-				<div className="flex flex-1 flex-col gap-4 p-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-4 lg:pb-4">
+				<div className="flex flex-1 flex-col gap-4 p-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 lg:pb-4">
 					{children}
 				</div>
 			</SidebarInset>
