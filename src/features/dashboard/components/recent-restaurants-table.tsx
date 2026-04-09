@@ -35,10 +35,10 @@ export function RecentRestaurantsTable({
 	const { openRestaurant } = useDashboardContext();
 
 	return (
-		<Card className="flex flex-col shadow-sm border-rose-100/50">
+		<Card className="border-border flex flex-col shadow-sm">
 			<CardHeader className="pb-3">
 				<CardTitle className="text-sm font-medium flex items-center gap-2">
-					<History className="h-4 w-4 text-rose-500" />
+					<History className="text-primary h-4 w-4" />
 					Recent Restaurants
 				</CardTitle>
 				<CardDescription className="text-xs">
@@ -46,22 +46,26 @@ export function RecentRestaurantsTable({
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<div className="rounded-xl border border-slate-100 overflow-hidden">
+				<div className="border-border overflow-hidden rounded-xl border">
 					<Table>
-						<TableHeader className="bg-slate-50/50">
-							<TableRow className="hover:bg-transparent border-slate-100">
-								<TableHead className="font-bold text-slate-700">Name</TableHead>
-								<TableHead className="font-bold text-slate-700">Role</TableHead>
-								<TableHead className="text-right font-bold text-slate-700">
+						<TableHeader className="bg-muted/40">
+							<TableRow className="border-border hover:bg-transparent">
+								<TableHead className="text-muted-foreground font-bold">
+									Name
+								</TableHead>
+								<TableHead className="text-muted-foreground font-bold">
+									Role
+								</TableHead>
+								<TableHead className="text-muted-foreground text-right font-bold">
 									Customers
 								</TableHead>
-								<TableHead className="text-right font-bold text-slate-700">
+								<TableHead className="text-muted-foreground text-right font-bold">
 									Vouchers
 								</TableHead>
-								<TableHead className="text-right font-bold text-slate-700">
+								<TableHead className="text-muted-foreground text-right font-bold">
 									Today Reservations
 								</TableHead>
-								<TableHead className="text-right font-bold text-slate-700">
+								<TableHead className="text-muted-foreground text-right font-bold">
 									Action
 								</TableHead>
 							</TableRow>
@@ -71,7 +75,7 @@ export function RecentRestaurantsTable({
 								<TableRow>
 									<TableCell
 										colSpan={6}
-										className="h-24 text-center text-slate-400 font-medium"
+										className="text-muted-foreground h-24 text-center font-medium"
 									>
 										No assigned restaurants yet.
 									</TableCell>
@@ -80,28 +84,28 @@ export function RecentRestaurantsTable({
 								restaurants.map((restaurant) => (
 									<TableRow
 										key={restaurant.public_id}
-										className="hover:bg-rose-50/40 transition-colors group border-slate-100"
+										className="border-border group transition-colors hover:bg-muted/40"
 									>
-										<TableCell className="font-bold text-slate-900">
+										<TableCell className="text-foreground font-bold">
 											{restaurant.name}
 										</TableCell>
-										<TableCell className="text-slate-600 font-medium">
+										<TableCell className="text-muted-foreground font-medium">
 											{titleCase(restaurant.role)}
 										</TableCell>
-										<TableCell className="text-right font-bold text-slate-700">
+										<TableCell className="text-foreground text-right font-bold">
 											{numberFormatter.format(restaurant.total_customers)}
 										</TableCell>
-										<TableCell className="text-right font-bold text-slate-700">
+										<TableCell className="text-foreground text-right font-bold">
 											{numberFormatter.format(restaurant.total_vouchers)}
 										</TableCell>
-										<TableCell className="text-right font-bold text-slate-700">
+										<TableCell className="text-foreground text-right font-bold">
 											{numberFormatter.format(restaurant.today_reservations)}
 										</TableCell>
 										<TableCell className="text-right">
 											<Button
 												variant="ghost"
 												size="sm"
-												className="h-8 gap-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-100/50 font-bold transition-all rounded-lg"
+												className="text-muted-foreground hover:text-primary hover:bg-primary/10 h-8 gap-1.5 rounded-lg font-bold transition-all"
 												onClick={() => openRestaurant(restaurant.public_id)}
 											>
 												Open
