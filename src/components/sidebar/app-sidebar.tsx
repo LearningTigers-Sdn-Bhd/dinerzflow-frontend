@@ -83,7 +83,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 			<SidebarFooter
 				className={
 					isBelowTablet
-						? "shrink-0 border-t bg-sidebar pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
+						? "shrink-0 border-t bg-sidebar pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]"
 						: undefined
 				}
 			>
@@ -98,7 +98,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 					/>
 				) : (
 					<UserInfo
-						className="rounded-lg px-2 py-2 flex items-center gap-2"
+						className="flex items-center gap-2 rounded-lg px-2 py-2.5"
 						user={{
 							id: session.id,
 							name: displayName,
