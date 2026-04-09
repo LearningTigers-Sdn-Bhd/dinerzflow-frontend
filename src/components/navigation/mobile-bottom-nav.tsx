@@ -54,14 +54,14 @@ export function MobileBottomNav() {
 	);
 
 	return (
-		<nav className="bg-background/95 supports-[backdrop-filter]:bg-background/85 border-border fixed inset-x-0 bottom-0 z-40 border-t px-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur lg:hidden">
+		<nav className="bg-background/95 supports-[backdrop-filter]:bg-background/85 border-border fixed inset-x-0 bottom-0 z-40 border-t px-2 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden">
 			<ul className="grid grid-cols-4 gap-1">
 				{mainItems.slice(0, 3).map((item) => (
 					<li key={item.title}>
 						<Link to={item.url} activeOptions={{ exact: false }}>
 							{({ isActive }) => (
 								<span
-									className={`flex min-h-12 w-full flex-col items-center justify-center rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors ${
+									className={`flex min-h-14 w-full flex-col items-center justify-center rounded-lg px-2 py-2.5 text-[11px] font-medium transition-colors ${
 										isActive
 											? "bg-sidebar-accent text-sidebar-accent-foreground"
 											: "text-muted-foreground"
@@ -78,7 +78,7 @@ export function MobileBottomNav() {
 					<button
 						type="button"
 						onClick={() => setOpenMobile(true)}
-						className={`flex min-h-12 w-full flex-col items-center justify-center rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors ${
+						className={`flex min-h-14 w-full flex-col items-center justify-center rounded-lg px-2 py-2.5 text-[11px] font-medium transition-colors ${
 							!isPrimaryActive
 								? "bg-sidebar-accent text-sidebar-accent-foreground"
 								: "text-muted-foreground"
