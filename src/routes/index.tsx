@@ -94,7 +94,7 @@ export const Route = createFileRoute("/")({
 
 function App() {
 	return (
-		<div className="relative bg-white text-slate-900">
+		<div className="relative overflow-x-clip bg-white text-slate-900">
 			{/* Grainy Noise Overlay */}
 			<div
 				className="fixed inset-0 z-[100] pointer-events-none opacity-[0.05] contrast-150 brightness-100 transition-opacity"
@@ -105,8 +105,8 @@ function App() {
 
 			<NavbarSection />
 			<main>
-				<div className="relative">
-					<div className="relative">
+				<div className="relative overflow-x-clip">
+					<div className="relative overflow-x-clip">
 						<HeroSection />
 						<div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1]">
 							<GradientPulseBall
@@ -116,7 +116,7 @@ function App() {
 						</div>
 					</div>
 
-					<div className="relative">
+					<div className="relative overflow-x-clip">
 						<TheProblemSection />
 						<div className="pointer-events-none absolute inset-x-0 top-0 z-[1]">
 							<GradientPulseBall
