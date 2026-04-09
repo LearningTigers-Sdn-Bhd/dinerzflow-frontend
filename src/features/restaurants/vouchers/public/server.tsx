@@ -107,9 +107,7 @@ export const generateVoucherImageFn = createServerFn({ method: "POST" })
 			return {
 				buffer: Array.from(new Uint8Array(pngBuffer)),
 				contentType: "image/png",
-				cacheControl: isPreview
-					? "no-cache"
-					: "no-cache, must-revalidate",
+				cacheControl: isPreview ? "no-cache" : "no-cache, must-revalidate",
 			};
 		} catch (error) {
 			console.error("[generateVoucherImageFn] Critical error:", error);

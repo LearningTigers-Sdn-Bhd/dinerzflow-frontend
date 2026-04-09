@@ -19,9 +19,12 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+	SidebarGroup,
+	SidebarGroupLabel,
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
+	useSidebar,
 } from "@/components/ui/sidebar";
 import { useLogout } from "@/hooks/use-logout";
 import { getInitials } from "@/lib/utils";
@@ -33,7 +36,36 @@ interface UserProps {
 		email: string;
 		image_token?: string;
 	};
+	mode?: "dropdown" | "inline";
 }
+
+interface UserInfoProps {
+	user: UserProps["user"];
+	className?: string;
+}
+
+const accountItems = [
+	{
+		title: "Profile",
+		url: "/settings/profile",
+		icon: User,
+	},
+	{
+		title: "API Keys",
+		url: "/settings/api-keys",
+		icon: Key,
+	},
+	{
+		title: "Browser Sessions",
+		url: "/settings/user-sessions",
+		icon: ShieldCheck,
+	},
+	{
+		title: "Preferences",
+		url: "/settings/preferences",
+		icon: Settings,
+	},
+];
 
 function UserAvatar({ user }: UserProps) {
 	const initials = getInitials(user.name);
@@ -57,8 +89,66 @@ function UserAvatar({ user }: UserProps) {
 	);
 }
 
-export function NavUser({ user }: UserProps) {
+export function UserInfo({ user, className }: UserInfoProps) {
+	return (
+		<div
+			className={
+				className ??
+				"bg-sidebar-accent/40 rounded-lg px-2 py-2 flex items-center gap-2"
+			}
+		>
+			<UserAvatar user={user} />
+			<div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
+				<span className="truncate font-medium">{user.name}</span>
+				<span className="truncate text-xs text-muted-foreground">
+					{user.email}
+				</span>
+			</div>
+		</div>
+	);
+}
+
+export function NavUser({ user, mode = "dropdown" }: UserProps) {
 	const { logout, isPending } = useLogout();
+	const { isMobile, setOpenMobile } = useSidebar();
+
+	const closeMobileSheet = () => {
+		if (isMobile) {
+			setOpenMobile(false);
+		}
+	};
+
+	if (mode === "inline") {
+		return (
+			<SidebarGroup>
+				<SidebarGroupLabel>Account</SidebarGroupLabel>
+				<SidebarMenu className="gap-1">
+					{accountItems.map((item) => (
+						<SidebarMenuItem key={item.title}>
+							<SidebarMenuButton
+								render={<Link to={item.url} onClick={closeMobileSheet} />}
+							>
+								<item.icon />
+								{item.title}
+							</SidebarMenuButton>
+						</SidebarMenuItem>
+					))}
+					<SidebarMenuItem>
+						<SidebarMenuButton
+							onClick={() => {
+								closeMobileSheet();
+								logout();
+							}}
+							disabled={isPending}
+						>
+							<LogOut />
+							{isPending ? "Logging out..." : "Log out"}
+						</SidebarMenuButton>
+					</SidebarMenuItem>
+				</SidebarMenu>
+			</SidebarGroup>
+		);
+	}
 
 	return (
 		<SidebarMenu>
@@ -84,33 +174,23 @@ export function NavUser({ user }: UserProps) {
 					>
 						<DropdownMenuGroup>
 							<DropdownMenuLabel className="p-0 font-normal">
-								<div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-									<UserAvatar user={user} />
-									<div className="grid flex-1 text-left text-sm leading-tight">
-										<span className="truncate font-medium">{user.name}</span>
-										<span className="truncate text-xs">{user.email}</span>
-									</div>
-								</div>
+								<UserInfo
+									user={user}
+									className="px-1 py-1.5 flex items-center gap-2"
+								/>
 							</DropdownMenuLabel>
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />
 						<DropdownMenuGroup>
-							<DropdownMenuItem render={<Link to="/settings/profile" />}>
-								<User />
-								Profile
-							</DropdownMenuItem>
-							<DropdownMenuItem render={<Link to="/settings/api-keys" />}>
-								<Key />
-								API Keys
-							</DropdownMenuItem>
-							<DropdownMenuItem render={<Link to="/settings/user-sessions" />}>
-								<ShieldCheck />
-								Browser Sessions
-							</DropdownMenuItem>
-							<DropdownMenuItem render={<Link to="/settings/preferences" />}>
-								<Settings />
-								Preferences
-							</DropdownMenuItem>
+							{accountItems.map((item) => (
+								<DropdownMenuItem
+									key={item.title}
+									render={<Link to={item.url} />}
+								>
+									<item.icon />
+									{item.title}
+								</DropdownMenuItem>
+							))}
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />
 						<DropdownMenuGroup>

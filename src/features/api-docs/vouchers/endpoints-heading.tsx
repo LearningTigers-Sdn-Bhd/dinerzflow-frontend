@@ -22,7 +22,7 @@ export function VoucherEndpointsHeading({
 		>
 			{isPublic ? (
 				<Button
-					variant="outline"
+					variant="headerOutline"
 					size="sm"
 					className="gap-2"
 					onClick={() =>
@@ -37,7 +37,7 @@ export function VoucherEndpointsHeading({
 				</Button>
 			) : (
 				<Button
-					variant="outline"
+					variant="headerOutline"
 					size="sm"
 					className="gap-2"
 					onClick={() =>

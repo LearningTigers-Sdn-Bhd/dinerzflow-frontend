@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 export function AppToaster() {
-	const isMobile = useIsMobile();
-	return <Toaster position={isMobile ? "top-center" : "bottom-right"} />;
+	const { isBelowTablet } = useMediaQuery();
+	return <Toaster position={isBelowTablet ? "top-center" : "bottom-right"} />;
 }
