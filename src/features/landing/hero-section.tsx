@@ -105,7 +105,7 @@ export function HeroSection() {
 										alt="Cafe Owner"
 									/>
 								</div>
-								<p className="font-medium">Trusted by 2,000+ restaurants</p>
+								<p className="font-medium">Trusted by 100+ restaurants</p>
 							</div>
 						</FadeIn>
 					</div>
