@@ -2,7 +2,6 @@ import { Archive, LayoutGrid, Mars, Venus, VenusAndMars } from "lucide-react";
 import { useMemo } from "react";
 import {
 	type DataTableConfig,
-	DataTableEmpty,
 	DataTableLayout,
 	DataTableProvider,
 	DataTableSkeleton,
@@ -10,6 +9,7 @@ import {
 import type { Customer } from "@/server/api/customers/schema";
 import { buildCustomerColumns } from "./columns";
 import { useCustomerTableState } from "./context-provider";
+import { CustomersPickerMobileList } from "./mobile-list";
 
 const customerTableConfig: DataTableConfig<Customer> = {
 	search: {
@@ -112,7 +112,7 @@ export function CustomersPickerTable({
 			}}
 		>
 			<DataTableLayout<Customer>
-				mobileList={<DataTableEmpty />}
+				mobileList={<CustomersPickerMobileList ownershipMap={ownershipMap} />}
 				showBulkActions={false}
 			/>
 		</DataTableProvider>
