@@ -43,7 +43,7 @@ export function ZoomControls({
 	};
 
 	return (
-		<div className="absolute bottom-3 left-3 z-10 flex items-center gap-1 bg-background/90 backdrop-blur-sm border rounded-lg shadow-sm p-1">
+		<div className="absolute bottom-3 left-3 z-10 flex items-center gap-1 rounded-lg border bg-background/90 p-1 shadow-sm backdrop-blur-sm">
 			<Button
 				variant="ghost"
 				size="icon"
@@ -55,7 +55,7 @@ export function ZoomControls({
 				<ZoomOut className="size-3.5" />
 			</Button>
 
-			<span className="text-xs font-medium tabular-nums w-9 text-center text-muted-foreground select-none">
+			<span className="w-9 select-none text-center font-medium text-muted-foreground text-xs tabular-nums">
 				{Math.round(scale * 100)}%
 			</span>
 
@@ -70,7 +70,7 @@ export function ZoomControls({
 				<ZoomIn className="size-3.5" />
 			</Button>
 
-			<div className="w-px h-4 bg-border mx-0.5" />
+			<div className="mx-0.5 h-4 w-px bg-border" />
 
 			<Button
 				variant="ghost"

@@ -27,7 +27,7 @@ export const GeneralSection = withForm({
 								placeholder="My Business Location"
 							/>
 							{field.state.meta.errors ? (
-								<p className="text-xs text-destructive">
+								<p className="text-destructive text-xs">
 									{field.state.meta.errors.join(", ")}
 								</p>
 							) : null}
@@ -45,7 +45,7 @@ export const GeneralSection = withForm({
 									name={field.name}
 									value={field.state.value ?? ""}
 									disabled
-									className="bg-muted cursor-not-allowed"
+									className="cursor-not-allowed bg-muted"
 								/>
 							</div>
 						)}
@@ -66,7 +66,7 @@ export const GeneralSection = withForm({
 								className="min-h-[120px]"
 							/>
 							{field.state.meta.errors ? (
-								<p className="text-xs text-destructive">
+								<p className="text-destructive text-xs">
 									{field.state.meta.errors.join(", ")}
 								</p>
 							) : null}

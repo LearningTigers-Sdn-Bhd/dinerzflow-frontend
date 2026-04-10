@@ -4,9 +4,9 @@ import { FooterMenuItem } from "./components/footers/menu-item";
 
 export function FooterSection() {
 	return (
-		<footer className="border-t border-rose-500/40 bg-rose-600 text-white">
+		<footer className="border-rose-500/40 border-t bg-rose-600 text-white">
 			<div className="mx-auto w-full max-w-7xl px-6 py-16 lg:px-8">
-				<div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8">
+				<div className="grid grid-cols-1 gap-12 md:grid-cols-4 md:gap-8">
 					<div className="md:col-span-2">
 						<Link
 							to="/"
@@ -16,7 +16,7 @@ export function FooterSection() {
 								<AppIcon forceTheme="light" />
 							</div>
 						</Link>
-						<p className="mt-6 max-w-sm text-base leading-7 text-rose-50 font-medium">
+						<p className="mt-6 max-w-sm font-medium text-base text-rose-50 leading-7">
 							Built for F&B in Malaysia, DinerzFlow delivers WhatsApp-powered
 							automation with a simple setup that requires no technical skills.
 						</p>
@@ -26,7 +26,7 @@ export function FooterSection() {
 					</div>
 
 					<div>
-						<h3 className="mb-6 text-xs font-black uppercase tracking-[0.2em] text-orange-50">
+						<h3 className="mb-6 font-black text-orange-50 text-xs uppercase tracking-[0.2em]">
 							Product
 						</h3>
 						<ul className="space-y-4">
@@ -45,7 +45,7 @@ export function FooterSection() {
 					</div>
 
 					<div>
-						<h3 className="mb-6 text-xs font-black uppercase tracking-[0.2em] text-orange-50">
+						<h3 className="mb-6 font-black text-orange-50 text-xs uppercase tracking-[0.2em]">
 							Company
 						</h3>
 						<ul className="space-y-4">
@@ -62,10 +62,10 @@ export function FooterSection() {
 				</div>
 			</div>
 
-			<div className="w-full border-t border-dashed border-rose-300/40" />
+			<div className="w-full border-rose-300/40 border-t border-dashed" />
 
 			<div className="mx-auto w-full max-w-7xl px-6 py-8 lg:px-8">
-				<div className="flex flex-col justify-between gap-6 text-sm font-bold text-rose-100 uppercase tracking-widest sm:flex-row sm:items-center">
+				<div className="flex flex-col justify-between gap-6 font-bold text-rose-100 text-sm uppercase tracking-widest sm:flex-row sm:items-center">
 					<p>© {new Date().getFullYear()} DinerzFlow. All rights reserved.</p>
 					<div className="flex items-center gap-10">
 						<a href="#privacy" className="transition-colors hover:text-white">

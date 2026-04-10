@@ -37,7 +37,7 @@ function ReservationsContent() {
 		useReservations();
 
 	return (
-		<div className="space-y-6 flex flex-col h-full relative">
+		<div className="relative flex h-full flex-col space-y-6">
 			<Heading
 				title="Table Reservations"
 				description="Manage your restaurant table planning and customer bookings."
@@ -46,7 +46,7 @@ function ReservationsContent() {
 
 			<ReservationsToolbar />
 
-			<div className="border-2 rounded-xl bg-muted/5 p-4 space-y-4 min-h-[400px] flex flex-col">
+			<div className="flex min-h-[400px] flex-col space-y-4 rounded-xl border-2 bg-muted/5 p-4">
 				{shouldShowEmptyState ? (
 					<Empty className="flex-1">
 						<EmptyHeader>
@@ -76,9 +76,9 @@ function ReservationsContent() {
 						)}
 					</Empty>
 				) : isLoading ? (
-					<div className="flex-1 flex flex-col items-center justify-center gap-2 text-muted-foreground py-20">
-						<div className="size-8 rounded-full border-2 border-rose-600 border-t-transparent animate-spin" />
-						<p className="text-sm font-medium">Loading section data...</p>
+					<div className="flex flex-1 flex-col items-center justify-center gap-2 py-20 text-muted-foreground">
+						<div className="size-8 animate-spin rounded-full border-2 border-rose-600 border-t-transparent" />
+						<p className="font-medium text-sm">Loading section data...</p>
 					</div>
 				) : (
 					<ReservationsViewContainer view={search.view} />
@@ -94,9 +94,9 @@ export function ReservationsPage(props: ReservationsPageProps) {
 	return (
 		<Suspense
 			fallback={
-				<div className="h-full flex flex-col items-center justify-center gap-4 py-20">
-					<div className="size-10 rounded-full border-4 border-rose-600 border-t-transparent animate-spin" />
-					<p className="text-sm font-medium text-muted-foreground">
+				<div className="flex h-full flex-col items-center justify-center gap-4 py-20">
+					<div className="size-10 animate-spin rounded-full border-4 border-rose-600 border-t-transparent" />
+					<p className="font-medium text-muted-foreground text-sm">
 						Preparing reservations dashboard...
 					</p>
 				</div>

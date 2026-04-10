@@ -60,7 +60,7 @@ export function FetchUsersSelectInput({
 				<ComboboxContent>
 					<ComboboxList>
 						{isLoading ? (
-							<div className="p-2 text-sm text-muted-foreground text-center">
+							<div className="p-2 text-center text-muted-foreground text-sm">
 								Loading users...
 							</div>
 						) : users.length === 0 ? (
@@ -70,7 +70,7 @@ export function FetchUsersSelectInput({
 								<ComboboxItem key={user.id} value={user.email}>
 									<div className="flex flex-col">
 										<span className="font-medium">{user.name}</span>
-										<span className="text-xs text-muted-foreground">
+										<span className="text-muted-foreground text-xs">
 											{user.email}{" "}
 											{user.phone_number ? `• ${user.phone_number}` : ""}
 										</span>

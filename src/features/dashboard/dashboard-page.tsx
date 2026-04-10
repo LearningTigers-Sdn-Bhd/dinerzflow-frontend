@@ -17,7 +17,7 @@ export function DashboardPage({ overview }: { overview: DashboardOverview }) {
 
 	return (
 		<div className="space-y-8">
-			<div className="grid gap-6 lg:grid-cols-3 items-stretch">
+			<div className="grid items-stretch gap-6 lg:grid-cols-3">
 				<div className="lg:col-span-2">
 					<DashboardGreeting
 						name={session?.name}
@@ -32,14 +32,14 @@ export function DashboardPage({ overview }: { overview: DashboardOverview }) {
 			<section className="space-y-6">
 				<div>
 					<div className="flex items-center gap-4">
-						<h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+						<h3 className="flex items-center gap-2 font-bold text-muted-foreground text-sm uppercase tracking-widest">
 							<BarChart className="h-4 w-4" />
 							Platform Metrics
 						</h3>
 						<div className="h-px flex-1 bg-border/60" />
 					</div>
 				</div>
-				<div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
+				<div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
 					<MetricCard
 						title="Restaurants"
 						value={overview.metrics.total_restaurants}

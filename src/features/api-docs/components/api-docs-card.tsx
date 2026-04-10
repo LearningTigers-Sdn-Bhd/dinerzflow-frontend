@@ -26,7 +26,7 @@ export function ApiDocsCard({
 	icon: Icon,
 }: ApiDocsCardProps) {
 	return (
-		<Card className="h-full flex flex-col justify-between">
+		<Card className="flex h-full flex-col justify-between">
 			<CardHeader>
 				<div className="flex items-center justify-between gap-2">
 					<div className="flex items-center gap-2">
@@ -47,7 +47,7 @@ export function ApiDocsCard({
 						"w-full gap-2",
 					)}
 				>
-					<Info className="w-4 h-4" />
+					<Info className="h-4 w-4" />
 					View Documentation
 				</Link>
 			</CardFooter>

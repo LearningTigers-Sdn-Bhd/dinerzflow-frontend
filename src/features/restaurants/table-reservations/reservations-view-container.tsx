@@ -70,9 +70,9 @@ export function ReservationsViewContainer({
 	return (
 		<Suspense
 			fallback={
-				<div className="py-20 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-					<div className="size-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-					<p className="text-sm font-medium">Loading floor map...</p>
+				<div className="flex flex-col items-center justify-center gap-2 py-20 text-muted-foreground">
+					<div className="size-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+					<p className="font-medium text-sm">Loading floor map...</p>
 				</div>
 			}
 		>

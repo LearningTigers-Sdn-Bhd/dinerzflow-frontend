@@ -66,7 +66,7 @@ export function AddSectionModal({
 							placeholder="e.g. Main Hall, Terrace"
 						/>
 						{field.state.meta.errors.length > 0 && (
-							<p className="text-xs text-destructive">
+							<p className="text-destructive text-xs">
 								{field.state.meta.errors.join(", ")}
 							</p>
 						)}
@@ -89,7 +89,7 @@ export function AddSectionModal({
 									onChange={field.handleChange}
 								/>
 								{field.state.meta.errors.length > 0 && (
-									<p className="text-xs text-destructive mt-1">
+									<p className="mt-1 text-destructive text-xs">
 										{field.state.meta.errors.join(", ")}
 									</p>
 								)}
@@ -112,7 +112,7 @@ export function AddSectionModal({
 									onChange={field.handleChange}
 								/>
 								{field.state.meta.errors.length > 0 && (
-									<p className="text-xs text-destructive mt-1">
+									<p className="mt-1 text-destructive text-xs">
 										{field.state.meta.errors.join(", ")}
 									</p>
 								)}
@@ -127,7 +127,7 @@ export function AddSectionModal({
 							render={
 								<button
 									type="button"
-									className="p-2 text-muted-foreground hover:text-foreground transition-colors"
+									className="p-2 text-muted-foreground transition-colors hover:text-foreground"
 									aria-label="Canvas size help"
 								>
 									<Info className="size-4" />
@@ -138,20 +138,20 @@ export function AddSectionModal({
 							<div className="space-y-2 text-sm">
 								<p className="font-medium">Canvas size in physical units</p>
 								<div>
-									<p className="text-xs text-muted-foreground">Width:</p>
+									<p className="text-muted-foreground text-xs">Width:</p>
 									<p>
 										{widthValue}px ≈ {widthDims.cm}cm · {widthDims.in}in ·{" "}
 										{widthDims.m}m
 									</p>
 								</div>
 								<div>
-									<p className="text-xs text-muted-foreground">Height:</p>
+									<p className="text-muted-foreground text-xs">Height:</p>
 									<p>
 										{heightValue}px ≈ {heightDims.cm}cm · {heightDims.in}in ·{" "}
 										{heightDims.m}m
 									</p>
 								</div>
-								<p className="text-xs text-muted-foreground mt-2">
+								<p className="mt-2 text-muted-foreground text-xs">
 									Based on 96 DPI screen
 								</p>
 							</div>

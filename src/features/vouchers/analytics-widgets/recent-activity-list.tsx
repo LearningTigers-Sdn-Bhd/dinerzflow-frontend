@@ -23,13 +23,13 @@ interface RecentActivityListProps {
 function VoucherHoverCard({ activity }: { activity: RecentActivity }) {
 	return (
 		<HoverCard>
-			<HoverCardTrigger className="cursor-default underline-offset-4 hover:underline font-medium">
+			<HoverCardTrigger className="cursor-default font-medium underline-offset-4 hover:underline">
 				{activity.voucher_name}
 			</HoverCardTrigger>
 			<HoverCardContent side="top" align="start">
 				<div className="space-y-1.5">
 					<p className="font-semibold text-sm">{activity.voucher_name}</p>
-					<div className="text-xs text-muted-foreground space-y-0.5">
+					<div className="space-y-0.5 text-muted-foreground text-xs">
 						<p>
 							Code:{" "}
 							<span className="font-mono text-foreground">
@@ -58,7 +58,7 @@ export function RecentActivityList({
 			</CardHeader>
 			<CardContent>
 				{activities.length === 0 ? (
-					<div className="flex items-center justify-center py-12 text-sm text-muted-foreground border border-dashed rounded-md">
+					<div className="flex items-center justify-center rounded-md border border-dashed py-12 text-muted-foreground text-sm">
 						No recent activity found.
 					</div>
 				) : (
@@ -72,14 +72,14 @@ export function RecentActivityList({
 									<TicketCheck className="h-4 w-4 text-primary" />
 								</div>
 								<p className="flex-1 text-sm">
-									<span className="font-mono italic text-muted-foreground">
+									<span className="font-mono text-muted-foreground italic">
 										{formatToLocal(activity.timestamp, timezone, "HH:mm")}
 									</span>
 									{"  "}
 									{activity.customer_name} {activity.action}{" "}
 									<VoucherHoverCard activity={activity} />
 								</p>
-								<span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
+								<span className="shrink-0 whitespace-nowrap text-muted-foreground text-xs">
 									{formatDistanceToNow(new Date(activity.timestamp), {
 										addSuffix: true,
 									})}

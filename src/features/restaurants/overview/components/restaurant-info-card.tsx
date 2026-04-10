@@ -19,9 +19,9 @@ export function RestaurantInfoCard({ restaurant }: RestaurantInfoCardProps) {
 	const { openDetailsModal } = useOverviewContext();
 
 	return (
-		<Card className="lg:col-span-1 flex flex-col border-rose-100/50 shadow-sm">
+		<Card className="flex flex-col border-rose-100/50 shadow-sm lg:col-span-1">
 			<CardHeader className="pb-3">
-				<CardTitle className="text-sm font-medium flex items-center gap-2">
+				<CardTitle className="flex items-center gap-2 font-medium text-sm">
 					<Info className="h-4 w-4 text-rose-500" />
 					Restaurant Information
 				</CardTitle>
@@ -29,12 +29,12 @@ export function RestaurantInfoCard({ restaurant }: RestaurantInfoCardProps) {
 					General location and business details
 				</CardDescription>
 			</CardHeader>
-			<CardContent className="flex-1 flex flex-col justify-between space-y-6">
+			<CardContent className="flex flex-1 flex-col justify-between space-y-6">
 				<div className="space-y-1">
-					<Label className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
+					<Label className="font-semibold text-muted-foreground text-xs uppercase tracking-wider">
 						Description
 					</Label>
-					<p className="text-sm text-muted-foreground leading-relaxed line-clamp-4">
+					<p className="line-clamp-4 text-muted-foreground text-sm leading-relaxed">
 						{restaurant.description || "No description provided."}
 					</p>
 				</div>

@@ -97,7 +97,7 @@ function App() {
 		<div className="relative overflow-x-clip bg-white text-slate-900">
 			{/* Grainy Noise Overlay */}
 			<div
-				className="fixed inset-0 z-[100] pointer-events-none opacity-[0.05] contrast-150 brightness-100 transition-opacity"
+				className="pointer-events-none fixed inset-0 z-[100] opacity-[0.05] brightness-100 contrast-150 transition-opacity"
 				style={{
 					backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
 				}}
@@ -110,7 +110,7 @@ function App() {
 						<HeroSection />
 						<div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1]">
 							<GradientPulseBall
-								className="-bottom-16 right-[-6rem] h-[22rem] w-[22rem] blur-[140px]"
+								className="right-[-6rem] -bottom-16 h-[22rem] w-[22rem] blur-[140px]"
 								colorClassName="bg-rose-300/20"
 							/>
 						</div>
@@ -149,8 +149,8 @@ function App() {
 
 					<div className="relative -mt-px bg-gradient-to-b from-neutral-900 via-stone-900 to-stone-950">
 						<div className="pointer-events-none absolute inset-0 z-0 hidden xl:block">
-							<div className="absolute inset-y-0 left-10 right-10">
-								<div className="absolute inset-y-0 right-0 border-r-2 border-dashed border-white/15" />
+							<div className="absolute inset-y-0 right-10 left-10">
+								<div className="absolute inset-y-0 right-0 border-white/15 border-r-2 border-dashed" />
 								<div
 									className="absolute inset-y-0 right-0 w-[2px] opacity-80"
 									style={{
@@ -167,21 +167,21 @@ function App() {
 
 						<div className="pointer-events-none absolute inset-0 z-[1]">
 							<GradientPulseBall
-								className="-left-20 top-[8%] h-96 w-96 blur-[150px]"
+								className="top-[8%] -left-20 h-96 w-96 blur-[150px]"
 								colorClassName="bg-emerald-500/16"
 							/>
 							<GradientPulseBall
-								className="right-[-5rem] top-[16%] h-[28rem] w-[28rem] blur-[170px]"
+								className="top-[16%] right-[-5rem] h-[28rem] w-[28rem] blur-[170px]"
 								colorClassName="bg-emerald-300/8"
 								delayMs={250}
 							/>
 							<GradientPulseBall
-								className="right-[18%] top-[50%] h-[26rem] w-[26rem] blur-[160px]"
+								className="top-[50%] right-[18%] h-[26rem] w-[26rem] blur-[160px]"
 								colorClassName="bg-rose-500/9"
 								delayMs={650}
 							/>
 							<GradientPulseBall
-								className="-left-16 bottom-[18%] h-[28rem] w-[28rem] blur-[160px]"
+								className="bottom-[18%] -left-16 h-[28rem] w-[28rem] blur-[160px]"
 								colorClassName="bg-rose-600/12"
 								delayMs={400}
 							/>

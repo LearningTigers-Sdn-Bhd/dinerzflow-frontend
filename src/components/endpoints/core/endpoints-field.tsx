@@ -28,21 +28,21 @@ export function EndpointsField({ url, restaurantId }: EndpointsFieldProps) {
 	};
 
 	return (
-		<InputGroup className="bg-muted/20 border-border/50 shadow-none h-9 group-hover:border-border transition-all">
+		<InputGroup className="h-9 border-border/50 bg-muted/20 shadow-none transition-all group-hover:border-border">
 			<InputGroupAddon align="inline-start" className="pl-3">
 				<Globe className="h-3.5 w-3.5 text-muted-foreground/60" />
 			</InputGroupAddon>
 			<InputGroupInput
 				value={displayUrl}
 				readOnly
-				className="text-[11px] font-mono text-muted-foreground/80 px-2"
+				className="px-2 font-mono text-[11px] text-muted-foreground/80"
 			/>
 			<InputGroupAddon align="inline-end" className="pr-1">
 				<InputGroupButton
 					variant="ghost"
 					size="icon-xs"
 					onClick={handleCopy}
-					className="h-7 w-7 hover:bg-background transition-colors"
+					className="h-7 w-7 transition-colors hover:bg-background"
 				>
 					{copied ? (
 						<Check className="h-3.5 w-3.5 text-green-600" />

@@ -67,10 +67,10 @@ export function ScanStep({
 								<AlertTriangle className="h-7 w-7 text-destructive" />
 							</div>
 							<div className="space-y-1">
-								<h3 className="text-sm font-bold tracking-tight">
+								<h3 className="font-bold text-sm tracking-tight">
 									Voucher Limit Reached
 								</h3>
-								<p className="text-xs text-muted-foreground leading-relaxed text-center px-4">
+								<p className="px-4 text-center text-muted-foreground text-xs leading-relaxed">
 									This voucher has reached its redemption limit. Please scan
 									another voucher.
 								</p>
@@ -99,12 +99,12 @@ export function ScanStep({
 									<AlertTriangle className="h-7 w-7 text-destructive" />
 								</div>
 								<div className="space-y-1">
-									<h3 className="text-sm font-bold tracking-tight">
+									<h3 className="font-bold text-sm tracking-tight">
 										{scanError === "limit_reached"
 											? "Voucher Limit Reached"
 											: "Unable to Verify Voucher"}
 									</h3>
-									<p className="text-xs text-muted-foreground leading-relaxed text-center px-4">
+									<p className="px-4 text-center text-muted-foreground text-xs leading-relaxed">
 										{scanError === "limit_reached"
 											? "This voucher has reached its redemption limit."
 											: "We could not read this QR code. Reposition and try again."}
@@ -117,8 +117,8 @@ export function ScanStep({
 				/>
 
 				<div className="rounded-xl bg-muted/30 p-4 sm:p-5">
-					<p className="text-sm font-semibold">Scanning Tips</p>
-					<ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+					<p className="font-semibold text-sm">Scanning Tips</p>
+					<ul className="mt-3 space-y-2 text-muted-foreground text-sm">
 						<li>- Align QR fully inside the scan frame.</li>
 						<li>- Avoid glare and keep device steady.</li>
 						<li>- Use Upload Image when camera focus is poor.</li>

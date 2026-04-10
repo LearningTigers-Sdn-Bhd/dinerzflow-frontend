@@ -24,7 +24,7 @@ export function QuickCreateActions({ restaurant }: QuickCreateActionsProps) {
 	return (
 		<Card className="flex flex-col border-rose-100/50 shadow-sm">
 			<CardHeader className="pb-3">
-				<CardTitle className="text-sm font-medium flex items-center gap-2">
+				<CardTitle className="flex items-center gap-2 font-medium text-sm">
 					<Plus className="h-4 w-4 text-rose-500" />
 					Quick Create
 				</CardTitle>

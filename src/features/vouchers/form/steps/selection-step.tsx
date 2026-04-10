@@ -8,9 +8,9 @@ interface SelectionStepProps
 export function SelectionStep({ setStep, variant }: SelectionStepProps) {
 	return (
 		<div className="grid grid-cols-1 gap-4 px-2">
-			<div className="text-center space-y-2 mb-4">
-				<h3 className="text-xl font-bold tracking-tight">Voucher Redemption</h3>
-				<p className="text-sm text-muted-foreground">
+			<div className="mb-4 space-y-2 text-center">
+				<h3 className="font-bold text-xl tracking-tight">Voucher Redemption</h3>
+				<p className="text-muted-foreground text-sm">
 					Choose how you want to verify the customer's voucher.
 				</p>
 			</div>
@@ -24,13 +24,13 @@ export function SelectionStep({ setStep, variant }: SelectionStepProps) {
 			>
 				<Button
 					variant="outline"
-					className="h-36 flex flex-col gap-3 border-2 hover:border-primary hover:bg-primary/5 transition-all group"
+					className="group flex h-36 flex-col gap-3 border-2 transition-all hover:border-primary hover:bg-primary/5"
 					onClick={() => setStep("scan")}
 				>
-					<QrCode className="h-10 w-10 text-primary group-hover:scale-110 transition-transform" />
+					<QrCode className="h-10 w-10 text-primary transition-transform group-hover:scale-110" />
 					<div className="flex flex-col">
 						<span className="font-bold text-base">Scan QR Code</span>
-						<span className="text-xs text-muted-foreground font-normal">
+						<span className="font-normal text-muted-foreground text-xs">
 							Fastest way using device camera
 						</span>
 					</div>
@@ -38,13 +38,13 @@ export function SelectionStep({ setStep, variant }: SelectionStepProps) {
 
 				<Button
 					variant="outline"
-					className="h-36 flex flex-col gap-3 border-2 hover:border-primary hover:bg-primary/5 transition-all group"
+					className="group flex h-36 flex-col gap-3 border-2 transition-all hover:border-primary hover:bg-primary/5"
 					onClick={() => setStep("manual")}
 				>
-					<Keyboard className="h-10 w-10 text-primary group-hover:scale-110 transition-transform" />
+					<Keyboard className="h-10 w-10 text-primary transition-transform group-hover:scale-110" />
 					<div className="flex flex-col">
 						<span className="font-bold text-base">Enter Voucher Code</span>
-						<span className="text-xs text-muted-foreground font-normal">
+						<span className="font-normal text-muted-foreground text-xs">
 							Manually type the 8-digit code
 						</span>
 					</div>

@@ -15,13 +15,13 @@ export const Route = createFileRoute("/api-docs")({
 
 function RouteComponent() {
 	return (
-		<div className="min-h-screen flex flex-col bg-background">
+		<div className="flex min-h-screen flex-col bg-background">
 			<header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-				<div className="container mx-auto px-4 h-14 flex items-center justify-between">
+				<div className="container mx-auto flex h-14 items-center justify-between px-4">
 					<div className="flex items-center gap-2">
 						<Link
 							to="/"
-							className="font-bold text-xl tracking-tight text-primary"
+							className="font-bold text-primary text-xl tracking-tight"
 						>
 							DinerzFlow
 						</Link>
@@ -34,8 +34,8 @@ function RouteComponent() {
 				<Outlet />
 			</Main>
 			<footer className="border-t py-6 md:py-0">
-				<div className="container mx-auto px-4 flex flex-col items-center justify-between gap-4 md:h-14 md:flex-row">
-					<p className="text-center text-sm leading-loose text-muted-foreground md:text-left">
+				<div className="container mx-auto flex flex-col items-center justify-between gap-4 px-4 md:h-14 md:flex-row">
+					<p className="text-center text-muted-foreground text-sm leading-loose md:text-left">
 						Built by{" "}
 						<a
 							href="https://jesseltonpixel.com"

@@ -14,14 +14,14 @@ export function DistributeVoucherStepIndicator({
 	step: DistributeVoucherStep;
 }) {
 	return (
-		<div className="flex items-center justify-center px-6 pb-4 pt-1">
+		<div className="flex items-center justify-center px-6 pt-1 pb-4">
 			<div className="flex w-full max-w-sm items-center">
 				{STEPS.map((item, index) => (
 					<div key={item.id} className="flex flex-1 items-center">
 						<div className="flex flex-shrink-0 flex-col items-center gap-1">
 							<div
 								className={cn(
-									"flex h-8 w-8 items-center justify-center rounded-md border-2 text-xs font-bold transition-colors",
+									"flex h-8 w-8 items-center justify-center rounded-md border-2 font-bold text-xs transition-colors",
 									step === item.id
 										? "border-primary bg-primary text-primary-foreground"
 										: step > item.id
@@ -33,7 +33,7 @@ export function DistributeVoucherStepIndicator({
 							</div>
 							<span
 								className={cn(
-									"hidden whitespace-nowrap text-xs font-medium sm:block",
+									"hidden whitespace-nowrap font-medium text-xs sm:block",
 									step === item.id
 										? "text-foreground"
 										: "text-muted-foreground",

@@ -19,7 +19,7 @@ export function StepSelectVouchers({
 			<div className="mb-4">
 				<Heading icon={Ticket} title="Select Vouchers">
 					{voucherCount > 0 ? (
-						<span className="text-xs font-medium text-muted-foreground">
+						<span className="font-medium text-muted-foreground text-xs">
 							{voucherCount} selected
 						</span>
 					) : null}

@@ -27,11 +27,11 @@ export function buildCustomerColumns(
 				const phone = row.original.phone;
 				return (
 					<div className="min-w-0">
-						<span className="font-medium truncate block">
+						<span className="block truncate font-medium">
 							{row.original.name}
 						</span>
 						{phone ? (
-							<span className="text-xs text-muted-foreground font-mono truncate block">
+							<span className="block truncate font-mono text-muted-foreground text-xs">
 								{phone}
 							</span>
 						) : null}
@@ -48,7 +48,7 @@ export function buildCustomerColumns(
 				const owned = ownershipMap.get(row.original.public_id) ?? [];
 				if (owned.length === 0)
 					return (
-						<span className="text-muted-foreground italic text-xs">—</span>
+						<span className="text-muted-foreground text-xs italic">—</span>
 					);
 				return (
 					<div className="flex flex-wrap gap-1">
@@ -56,7 +56,7 @@ export function buildCustomerColumns(
 							<Badge
 								key={code}
 								variant="destructive"
-								className="font-mono text-xs px-1.5 py-0"
+								className="px-1.5 py-0 font-mono text-xs"
 							>
 								{code}
 							</Badge>
@@ -75,7 +75,7 @@ export function buildCustomerColumns(
 				return email ? (
 					<span className="text-sm">{email}</span>
 				) : (
-					<span className="text-muted-foreground italic text-xs">—</span>
+					<span className="text-muted-foreground text-xs italic">—</span>
 				);
 			},
 		},
@@ -99,7 +99,7 @@ export function buildCustomerColumns(
 				return age !== null && age !== undefined ? (
 					<span className="text-sm">{age}</span>
 				) : (
-					<span className="text-muted-foreground italic text-xs">Not Set</span>
+					<span className="text-muted-foreground text-xs italic">Not Set</span>
 				);
 			},
 		},

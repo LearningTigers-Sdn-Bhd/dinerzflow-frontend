@@ -83,7 +83,7 @@ export function CreateMemberForm({
 							placeholder="John Doe"
 						/>
 						{field.state.meta.errors && (
-							<p className="text-xs text-destructive">
+							<p className="text-destructive text-xs">
 								{field.state.meta.errors.join(", ")}
 							</p>
 						)}
@@ -104,7 +104,7 @@ export function CreateMemberForm({
 							placeholder="john@example.com"
 						/>
 						{field.state.meta.errors && (
-							<p className="text-xs text-destructive">
+							<p className="text-destructive text-xs">
 								{field.state.meta.errors.join(", ")}
 							</p>
 						)}
@@ -169,7 +169,7 @@ export function CreateMemberForm({
 								placeholder="••••••••"
 							/>
 							{field.state.meta.errors && (
-								<p className="text-xs text-destructive">
+								<p className="text-destructive text-xs">
 									{field.state.meta.errors.join(", ")}
 								</p>
 							)}
@@ -188,7 +188,7 @@ export function CreateMemberForm({
 								placeholder="••••••••"
 							/>
 							{field.state.meta.errors && (
-								<p className="text-xs text-destructive">
+								<p className="text-destructive text-xs">
 									{field.state.meta.errors.join(", ")}
 								</p>
 							)}

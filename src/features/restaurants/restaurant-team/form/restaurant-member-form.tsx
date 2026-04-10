@@ -78,7 +78,7 @@ export function RestaurantMemberForm({
 								/>
 							)}
 							{field.state.meta.errors ? (
-								<p className="text-xs text-destructive">
+								<p className="text-destructive text-xs">
 									{field.state.meta.errors.join(", ")}
 								</p>
 							) : null}
@@ -115,7 +115,7 @@ export function RestaurantMemberForm({
 								</SelectContent>
 							</Select>
 							{field.state.meta.errors ? (
-								<p className="text-xs text-destructive">
+								<p className="text-destructive text-xs">
 									{field.state.meta.errors.join(", ")}
 								</p>
 							) : null}

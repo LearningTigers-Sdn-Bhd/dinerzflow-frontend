@@ -25,10 +25,10 @@ export function CustomerConfirmationHeader({
 		<div className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/30">
 			<div className="min-w-0 flex-1">
 				<div className="flex items-center gap-1.5">
-					<p className="truncate text-sm font-semibold">{customer.name}</p>
+					<p className="truncate font-semibold text-sm">{customer.name}</p>
 					<CustomerDetailsPopover customer={customer} />
 				</div>
-				<div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+				<div className="mt-1 flex items-center gap-3 text-muted-foreground text-xs">
 					{customer.email ? (
 						<span className="inline-flex items-center gap-1 truncate">
 							<Mail className="h-3 w-3" />

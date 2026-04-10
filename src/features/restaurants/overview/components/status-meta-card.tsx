@@ -31,7 +31,7 @@ export function StatusMetaCard({ restaurant }: StatusMetaCardProps) {
 	return (
 		<Card className="border-rose-100/50 shadow-sm">
 			<CardHeader className="pb-3">
-				<CardTitle className="text-sm font-medium flex items-center gap-2">
+				<CardTitle className="flex items-center gap-2 font-medium text-sm">
 					<Settings className="h-4 w-4 text-rose-500" />
 					Status & Meta
 				</CardTitle>
@@ -40,8 +40,8 @@ export function StatusMetaCard({ restaurant }: StatusMetaCardProps) {
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">
-				<div className="flex items-center justify-between bg-muted/20 p-2 rounded-lg border border-border/50">
-					<span className="text-xs font-medium text-muted-foreground uppercase">
+				<div className="flex items-center justify-between rounded-lg border border-border/50 bg-muted/20 p-2">
+					<span className="font-medium text-muted-foreground text-xs uppercase">
 						Payment
 					</span>
 					<Badge
@@ -56,7 +56,7 @@ export function StatusMetaCard({ restaurant }: StatusMetaCardProps) {
 					<Label className="text-[10px] text-muted-foreground uppercase tracking-widest">
 						System Created
 					</Label>
-					<p className="text-xs font-mono">
+					<p className="font-mono text-xs">
 						{formatUtcToMyt(restaurant.created_at, "dd MMM yyyy HH:mm")}
 					</p>
 				</div>

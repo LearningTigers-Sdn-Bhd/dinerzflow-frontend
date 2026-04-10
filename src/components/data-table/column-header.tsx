@@ -25,7 +25,7 @@ export function DataTableColumnHeader<TData, TValue>({
 		return (
 			<div
 				className={cn(
-					"px-2 text-xs font-medium text-muted-foreground uppercase",
+					"px-2 font-medium text-muted-foreground text-xs uppercase",
 					className,
 				)}
 			>
@@ -44,7 +44,7 @@ export function DataTableColumnHeader<TData, TValue>({
 						<Button
 							variant="ghost"
 							size="sm"
-							className="-ml-3 h-8 text-xs font-medium uppercase aria-expanded:bg-accent"
+							className="-ml-3 h-8 font-medium text-xs uppercase aria-expanded:bg-accent"
 						>
 							<span className="truncate">{title}</span>
 							{isSorted === "desc" ? (

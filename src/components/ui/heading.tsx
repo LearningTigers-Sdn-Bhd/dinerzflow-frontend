@@ -29,13 +29,13 @@ export function Heading({
 								<Icon className="size-5 text-primary" />
 							</div>
 						)}
-						<h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+						<h1 className="font-bold text-2xl tracking-tight">{title}</h1>
 					</div>
 					{badge && (
 						<div className="flex flex-wrap items-center gap-2">{badge}</div>
 					)}
 					{description && (
-						<p className="text-sm text-muted-foreground">{description}</p>
+						<p className="text-muted-foreground text-sm">{description}</p>
 					)}
 				</div>
 
@@ -47,11 +47,11 @@ export function Heading({
 					)}
 					<div className="grid gap-1">
 						<div className="flex flex-wrap items-center gap-2">
-							<h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+							<h1 className="font-bold text-2xl tracking-tight">{title}</h1>
 							{badge}
 						</div>
 						{description && (
-							<p className="text-sm text-muted-foreground">{description}</p>
+							<p className="text-muted-foreground text-sm">{description}</p>
 						)}
 					</div>
 				</div>

@@ -78,15 +78,15 @@ export function ReservationsTimeline() {
 		<div className="relative h-150 w-full overflow-hidden rounded-xl border bg-background shadow-sm">
 			<ScrollArea.Root className="h-full w-full">
 				<ScrollArea.Viewport className="h-full w-full outline-none">
-					<ScrollArea.Content className="relative flex flex-col min-w-max">
+					<ScrollArea.Content className="relative flex min-w-max flex-col">
 						{/* Header row (Sticky top) */}
 						<div
-							className="sticky top-0 z-30 flex bg-muted/50 backdrop-blur-sm border-b"
+							className="sticky top-0 z-30 flex border-b bg-muted/50 backdrop-blur-sm"
 							style={{ height: HEADER_HEIGHT }}
 						>
 							{/* Corner: Empty or Table Label */}
 							<div
-								className="sticky left-0 z-40 flex items-center justify-center border-r bg-muted font-bold text-xs uppercase tracking-wider text-muted-foreground"
+								className="sticky left-0 z-40 flex items-center justify-center border-r bg-muted font-bold text-muted-foreground text-xs uppercase tracking-wider"
 								style={{ width: SIDEBAR_WIDTH }}
 							>
 								Tables
@@ -97,7 +97,7 @@ export function ReservationsTimeline() {
 								{timeSlots.map((time) => (
 									<div
 										key={time}
-										className="flex flex-col items-center justify-center border-r text-[10px] font-medium text-muted-foreground flex-none"
+										className="flex flex-none flex-col items-center justify-center border-r font-medium text-[10px] text-muted-foreground"
 										style={{ width: SLOT_WIDTH }}
 									>
 										{time}
@@ -120,7 +120,7 @@ export function ReservationsTimeline() {
 									>
 										{/* Table Info (Sticky left) */}
 										<div
-											className="sticky left-0 z-30 flex flex-col justify-center border-r bg-background px-2 transition-colors group-hover:bg-muted flex-none"
+											className="sticky left-0 z-30 flex flex-none flex-col justify-center border-r bg-background px-2 transition-colors group-hover:bg-muted"
 											style={{ width: SIDEBAR_WIDTH, minWidth: SIDEBAR_WIDTH }}
 										>
 											<span
@@ -132,7 +132,7 @@ export function ReservationsTimeline() {
 												T-{table.table_number}
 											</span>
 											{isMaintenance ? (
-												<span className="text-[7px] font-black uppercase text-destructive tracking-tighter leading-none">
+												<span className="font-black text-[7px] text-destructive uppercase leading-none tracking-tighter">
 													MAINTENANCE
 												</span>
 											) : (
@@ -172,7 +172,7 @@ export function ReservationsTimeline() {
 
 							{/* Continuous Vertical Markers Overlay (Rendered LAST to be on top) */}
 							<div
-								className="absolute inset-y-0 pointer-events-none"
+								className="pointer-events-none absolute inset-y-0"
 								style={{
 									left: SIDEBAR_WIDTH,
 									width: timelineWidth,
@@ -197,10 +197,10 @@ export function ReservationsTimeline() {
 									{/* The Label (Unified Rotated Flag) */}
 									<div className="sticky" style={{ top: HEADER_HEIGHT + 10 }}>
 										<div
-											className="bg-rose-600 text-white text-[8px] font-black px-2.5 py-1.5 rounded-r-md shadow-xl whitespace-nowrap origin-top-left rotate-90 flex items-center gap-2 w-fit"
+											className="flex w-fit origin-top-left rotate-90 items-center gap-2 whitespace-nowrap rounded-r-md bg-rose-600 px-2.5 py-1.5 font-black text-[8px] text-white shadow-xl"
 											style={{ marginLeft: "3px" }}
 										>
-											<div className="size-1.5 bg-white rounded-full animate-pulse shrink-0" />
+											<div className="size-1.5 shrink-0 animate-pulse rounded-full bg-white" />
 											<span>SHIFT START • {shiftHours.start}</span>
 										</div>
 									</div>
@@ -224,10 +224,10 @@ export function ReservationsTimeline() {
 									{/* The Label (Unified Rotated Flag) */}
 									<div className="sticky" style={{ top: HEADER_HEIGHT + 10 }}>
 										<div
-											className="bg-rose-700 text-white text-[8px] font-black px-2.5 py-1.5 rounded-r-md shadow-xl whitespace-nowrap origin-top-left rotate-90 flex items-center gap-2 w-fit"
+											className="flex w-fit origin-top-left rotate-90 items-center gap-2 whitespace-nowrap rounded-r-md bg-rose-700 px-2.5 py-1.5 font-black text-[8px] text-white shadow-xl"
 											style={{ marginLeft: "3px" }}
 										>
-											<div className="size-1.5 bg-white/60 rounded-full shrink-0" />
+											<div className="size-1.5 shrink-0 rounded-full bg-white/60" />
 											<span>SHIFT END • {shiftHours.end}</span>
 										</div>
 									</div>

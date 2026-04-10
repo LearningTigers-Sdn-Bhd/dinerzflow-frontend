@@ -92,15 +92,15 @@ function ApiKeyMobileList() {
 			{rows.map((row) => (
 				<div
 					key={row.id}
-					className="rounded-lg border bg-card p-4 shadow-sm space-y-2"
+					className="space-y-2 rounded-lg border bg-card p-4 shadow-sm"
 				>
 					<div className="flex items-center justify-between">
 						<span className="font-semibold">{row.original.name}</span>
-						<code className="text-xs bg-muted px-1 rounded">
+						<code className="rounded bg-muted px-1 text-xs">
 							{row.original.key_prefix}...
 						</code>
 					</div>
-					<div className="text-xs text-muted-foreground">
+					<div className="text-muted-foreground text-xs">
 						Created: {formatUtcToMyt(row.original.created_at, "dd MMM yyyy")}
 					</div>
 				</div>

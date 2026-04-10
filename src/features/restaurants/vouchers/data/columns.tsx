@@ -51,7 +51,7 @@ export const getVoucherColumns = (
 					</Button>
 					<div className="flex flex-col">
 						<span className="font-medium text-sm">{row.original.name}</span>
-						<span className="text-xs text-muted-foreground font-mono">
+						<span className="font-mono text-muted-foreground text-xs">
 							{row.original.code}
 						</span>
 					</div>
@@ -85,7 +85,7 @@ export const getVoucherColumns = (
 					return <span className="text-sm">{value}%</span>;
 				if (type === "fixed") return <span className="text-sm">RM{value}</span>;
 				return (
-					<span className="text-muted-foreground italic text-xs">N/A</span>
+					<span className="text-muted-foreground text-xs italic">N/A</span>
 				);
 			},
 		},

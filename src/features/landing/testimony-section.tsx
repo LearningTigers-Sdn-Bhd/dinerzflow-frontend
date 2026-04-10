@@ -61,19 +61,19 @@ export function TestimonySection() {
 	return (
 		<section
 			id="testimonials"
-			className="bg-white py-24 sm:py-32 relative overflow-hidden"
+			className="relative overflow-hidden bg-white py-24 sm:py-32"
 		>
 			{/* Decorative elements */}
-			<div className="absolute top-0 right-0 -translate-y-12 translate-x-1/4">
-				<div className="w-96 h-96 bg-rose-50 rounded-full blur-3xl opacity-50" />
+			<div className="absolute top-0 right-0 translate-x-1/4 -translate-y-12">
+				<div className="h-96 w-96 rounded-full bg-rose-50 opacity-50 blur-3xl" />
 			</div>
 
-			<div className="mx-auto max-w-7xl px-6 lg:px-8 relative z-10">
-				<div className="mx-auto max-w-2xl text-center mb-16 md:mb-20">
-					<h2 className="text-base font-semibold leading-7 text-rose-600 uppercase tracking-widest">
+			<div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
+				<div className="mx-auto mb-16 max-w-2xl text-center md:mb-20">
+					<h2 className="font-semibold text-base text-rose-600 uppercase leading-7 tracking-widest">
 						Testimonials
 					</h2>
-					<p className="mt-2 text-4xl font-black tracking-tighter text-slate-900 sm:text-5xl uppercase">
+					<p className="mt-2 font-black text-4xl text-slate-900 uppercase tracking-tighter sm:text-5xl">
 						Loved by the Best <br />
 						<span className="text-rose-600">in the Business</span>
 					</p>

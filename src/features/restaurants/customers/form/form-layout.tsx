@@ -40,7 +40,7 @@ export function FormLayout({
 				{/* Mobile Nav Dropdown */}
 				<div className="md:hidden">
 					<DropdownMenu>
-						<DropdownMenuTrigger className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm font-medium ring-offset-background hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+						<DropdownMenuTrigger className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 font-medium text-sm ring-offset-background hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
 							<span className="flex items-center gap-2">
 								<activeItem.icon className="size-4" />
 								{activeItem.title}
@@ -53,7 +53,7 @@ export function FormLayout({
 									key={item.id}
 									onSelect={() => onActiveIdChange(item.id)}
 									className={cn(
-										"flex w-full items-center gap-2 px-3 py-2 cursor-pointer rounded-sm",
+										"flex w-full cursor-pointer items-center gap-2 rounded-sm px-3 py-2",
 										activeId === item.id
 											? "bg-primary text-primary-foreground"
 											: "hover:bg-accent",
@@ -75,7 +75,7 @@ export function FormLayout({
 							type="button"
 							onClick={() => onActiveIdChange(item.id)}
 							className={cn(
-								"group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 outline-none",
+								"group flex w-full items-center gap-3 rounded-lg px-3 py-2 font-medium text-sm outline-none transition-all duration-200",
 								activeId === item.id
 									? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
 									: "text-muted-foreground hover:bg-primary/10 hover:text-primary",

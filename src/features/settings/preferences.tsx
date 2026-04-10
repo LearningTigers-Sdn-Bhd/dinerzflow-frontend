@@ -35,7 +35,7 @@ export default function PreferencesFeature() {
 							>
 								Email Notifications
 							</Label>
-							<p className="text-sm text-muted-foreground">
+							<p className="text-muted-foreground text-sm">
 								Receive daily summaries of your activity.
 							</p>
 						</div>

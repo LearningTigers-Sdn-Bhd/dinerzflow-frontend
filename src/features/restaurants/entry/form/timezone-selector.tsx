@@ -82,12 +82,12 @@ export function TimezoneSelector({
 
 				<ComboboxContent
 					anchor={triggerRef}
-					className="p-1 w-[var(--anchor-width)]"
+					className="w-[var(--anchor-width)] p-1"
 				>
 					<ComboboxInput
 						placeholder="Search timezone..."
 						showTrigger={false}
-						className="m-1 rounded-sm border shadow-none w-full"
+						className="m-1 w-full rounded-sm border shadow-none"
 					/>
 					<ComboboxSeparator className="mt-1.5" />
 					<ComboboxList className="max-h-none overflow-visible pt-1">
@@ -101,7 +101,7 @@ export function TimezoneSelector({
 					</ComboboxList>
 				</ComboboxContent>
 			</Combobox>
-			{error ? <p className="text-xs text-destructive">{error}</p> : null}
+			{error ? <p className="text-destructive text-xs">{error}</p> : null}
 		</div>
 	);
 }

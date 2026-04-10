@@ -28,7 +28,7 @@ export function QuickButton({
 		<>
 			<div
 				className={cn(
-					"p-1.5 rounded mr-3 transition-colors flex items-center justify-center",
+					"mr-3 flex items-center justify-center rounded p-1.5 transition-colors",
 					variant === "default" &&
 						"bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground",
 					variant === "secondary" &&
@@ -41,7 +41,7 @@ export function QuickButton({
 			<div className="flex flex-col items-start text-left">
 				<span
 					className={cn(
-						"text-sm font-bold",
+						"font-bold text-sm",
 						variant === "destructive" && "text-destructive",
 					)}
 				>
@@ -50,7 +50,7 @@ export function QuickButton({
 				{description && (
 					<span
 						className={cn(
-							"text-[10px] text-muted-foreground line-clamp-1",
+							"line-clamp-1 text-[10px] text-muted-foreground",
 							variant === "destructive" && "text-destructive/80",
 						)}
 					>
@@ -63,12 +63,12 @@ export function QuickButton({
 
 	const buttonClasses = cn(
 		buttonVariants({ variant: "outline" }),
-		"justify-start h-12 border-dashed group w-full transition-colors",
+		"group h-12 w-full justify-start border-dashed transition-colors",
 		variant === "default" && "hover:border-primary hover:bg-primary/5",
 		variant === "secondary" &&
 			"hover:border-muted-foreground/30 hover:bg-muted/50",
 		variant === "destructive" &&
-			"bg-destructive/5 border-destructive/20 hover:border-destructive hover:bg-destructive/10",
+			"border-destructive/20 bg-destructive/5 hover:border-destructive hover:bg-destructive/10",
 		className,
 	);
 

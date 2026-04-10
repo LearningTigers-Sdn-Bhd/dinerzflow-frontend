@@ -48,8 +48,8 @@ export function VoucherCard({
 		<Card className={cn("overflow-hidden bg-card", className)} {...props}>
 			<CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
 				<div className="space-y-1">
-					<CardTitle className="text-base font-bold">{voucher.name}</CardTitle>
-					<p className="text-xs font-mono text-muted-foreground">
+					<CardTitle className="font-bold text-base">{voucher.name}</CardTitle>
+					<p className="font-mono text-muted-foreground text-xs">
 						{voucher.code}
 					</p>
 				</div>
@@ -61,7 +61,7 @@ export function VoucherCard({
 			</CardHeader>
 			<CardContent className="p-4 pt-0">
 				<div className="flex flex-col gap-3">
-					<div className="text-sm text-muted-foreground line-clamp-1">
+					<div className="line-clamp-1 text-muted-foreground text-sm">
 						{voucher.description || "No description"}
 					</div>
 					<div className="flex items-center justify-between gap-2">

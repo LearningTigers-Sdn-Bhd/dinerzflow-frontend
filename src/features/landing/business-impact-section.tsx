@@ -60,21 +60,21 @@ export function BusinessImpactSection() {
 	return (
 		<section
 			id="business-impact"
-			className="min-h-screen py-24 pt-20 bg-white sm:py-32 relative overflow-hidden"
+			className="relative min-h-screen overflow-hidden bg-white py-24 pt-20 sm:py-32"
 		>
 			<div className="mx-auto max-w-7xl px-6 lg:px-8">
-				<div className="mx-auto max-w-3xl text-center mb-16">
+				<div className="mx-auto mb-16 max-w-3xl text-center">
 					<FadeIn
 						direction="none"
 						distance={0}
-						className="text-base font-semibold leading-7 text-rose-600 uppercase tracking-widest block"
+						className="block font-semibold text-base text-rose-600 uppercase leading-7 tracking-widest"
 					>
 						Business Impact
 					</FadeIn>
 					<FadeIn
 						direction="up"
 						delay={0.1}
-						className="mt-2 text-4xl font-black tracking-tighter text-slate-900 sm:text-5xl uppercase leading-tight block"
+						className="mt-2 block font-black text-4xl text-slate-900 uppercase leading-tight tracking-tighter sm:text-5xl"
 					>
 						More Than Just Automation
 						<br />
@@ -83,7 +83,7 @@ export function BusinessImpactSection() {
 					<FadeIn
 						direction="up"
 						delay={0.2}
-						className="mt-6 text-lg leading-8 text-slate-600 font-medium"
+						className="mt-6 font-medium text-lg text-slate-600 leading-8"
 					>
 						With DinerzFlow, your restaurant can respond faster, retain more
 						customers, and drive repeat revenue through WhatsApp-powered
@@ -93,7 +93,7 @@ export function BusinessImpactSection() {
 
 				<StaggeredList
 					stagger={0.1}
-					className="mx-auto grid max-w-2xl grid-cols-1 gap-px bg-slate-200 lg:max-w-none lg:grid-cols-6 shadow-xl border border-slate-200"
+					className="mx-auto grid max-w-2xl grid-cols-1 gap-px border border-slate-200 bg-slate-200 shadow-xl lg:max-w-none lg:grid-cols-6"
 				>
 					{impacts.map((impact, idx) => (
 						<StaggeredItem
@@ -112,7 +112,7 @@ export function BusinessImpactSection() {
 				</StaggeredList>
 
 				<FadeIn direction="up" delay={0.4} className="mt-14 text-center">
-					<p className="text-sm font-bold text-slate-500 uppercase tracking-wider underline underline-offset-4 decoration-2">
+					<p className="font-bold text-slate-500 text-sm uppercase tracking-wider underline decoration-2 underline-offset-4">
 						This is not just a tool. It is a growth system for your restaurant.
 					</p>
 				</FadeIn>

@@ -122,7 +122,7 @@ export function CreateApiKeyModal({
 
 					<div className="rounded-lg border bg-muted p-4">
 						<div className="flex items-center justify-between gap-2">
-							<code className="break-all font-mono text-sm font-semibold">
+							<code className="break-all font-mono font-semibold text-sm">
 								{createdKey.token}
 							</code>
 							<Button
@@ -140,7 +140,7 @@ export function CreateApiKeyModal({
 						</div>
 					</div>
 
-					<div className="rounded-md bg-amber-50 p-3 text-sm text-amber-700">
+					<div className="rounded-md bg-amber-50 p-3 text-amber-700 text-sm">
 						<p className="flex items-center gap-2 font-medium">
 							<Key className="h-4 w-4" />
 							Important

@@ -196,15 +196,15 @@ function EndpointDetailModalContent({
 							<div className="flex items-center gap-3">
 								<Badge
 									variant="outline"
-									className="font-bold border-primary text-primary px-3 py-0.5"
+									className="border-primary px-3 py-0.5 font-bold text-primary"
 								>
 									{endpoint.method}
 								</Badge>
-								<h2 className="text-3xl font-bold tracking-tight text-foreground">
+								<h2 className="font-bold text-3xl text-foreground tracking-tight">
 									{endpoint.name}
 								</h2>
 							</div>
-							<p className="text-base text-muted-foreground leading-relaxed max-w-3xl">
+							<p className="max-w-3xl text-base text-muted-foreground leading-relaxed">
 								{endpoint.description}
 							</p>
 						</div>
@@ -220,7 +220,7 @@ function EndpointDetailModalContent({
 					{/* Authorization */}
 					<div className="space-y-6">
 						<div className="flex items-center gap-4">
-							<h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+							<h3 className="flex items-center gap-2 font-bold text-muted-foreground text-sm uppercase tracking-widest">
 								<KeyRound className="h-4 w-4" />
 								Authorization
 							</h3>
@@ -232,7 +232,7 @@ function EndpointDetailModalContent({
 					{/* 2. Playground Section */}
 					<div className="space-y-12">
 						<div className="flex items-center gap-4">
-							<h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+							<h3 className="flex items-center gap-2 font-bold text-muted-foreground text-sm uppercase tracking-widest">
 								<Play className="h-4 w-4" />
 								Request Playground
 							</h3>
@@ -240,7 +240,7 @@ function EndpointDetailModalContent({
 						</div>
 
 						{/* Top Row: The Artifacts */}
-						<div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:min-h-[320px]">
+						<div className="grid grid-cols-1 gap-8 lg:min-h-[320px] lg:grid-cols-2">
 							<TerminalBlock
 								variant="json"
 								title="Sample Preview"
@@ -266,7 +266,7 @@ function EndpointDetailModalContent({
 						</div>
 
 						{/* Bottom Row: The Controls */}
-						<div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+						<div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
 							<FieldList
 								payloadExample={payload_example}
 								optionalFields={optional_fields || []}
@@ -299,7 +299,7 @@ function EndpointDetailModalContent({
 					{/* 3. Expected Response */}
 					<div className="space-y-6">
 						<div className="flex items-center gap-4">
-							<h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+							<h3 className="flex items-center gap-2 font-bold text-muted-foreground text-sm uppercase tracking-widest">
 								<Server className="h-4 w-4" />
 								Expected Response
 							</h3>
@@ -346,8 +346,8 @@ function EndpointDetailModalContent({
 				</div>
 			</div>
 
-			<DialogFooter className="shrink-0 flex items-center justify-between border-t bg-muted/30 p-4">
-				<p className="hidden text-xs text-muted-foreground md:block font-medium italic opacity-70">
+			<DialogFooter className="flex shrink-0 items-center justify-between border-t bg-muted/30 p-4">
+				<p className="hidden font-medium text-muted-foreground text-xs italic opacity-70 md:block">
 					Inject real data identifiers into examples using the Live Context
 					selector.
 				</p>

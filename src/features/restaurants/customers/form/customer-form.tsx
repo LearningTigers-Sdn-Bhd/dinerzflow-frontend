@@ -92,8 +92,8 @@ export function CustomerForm({
 			</div>
 
 			{/* Sticky Footer */}
-			<DialogFooter className="shrink-0 flex items-center justify-between border-t bg-muted/30 p-4">
-				<p className="hidden text-xs text-muted-foreground md:block font-medium">
+			<DialogFooter className="flex shrink-0 items-center justify-between border-t bg-muted/30 p-4">
+				<p className="hidden font-medium text-muted-foreground text-xs md:block">
 					All changes are saved only when you click the update button.
 				</p>
 				<div className="flex w-full items-center justify-end gap-3 md:w-auto">

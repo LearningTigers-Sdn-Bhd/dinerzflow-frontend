@@ -30,12 +30,12 @@ export function ReservationListByTime() {
 				return (
 					<div key={slot}>
 						<div className="px-4 pt-3 pb-1">
-							<span className="text-xs font-bold text-foreground">{slot}</span>
+							<span className="font-bold text-foreground text-xs">{slot}</span>
 							<div className="mt-1 border-t" />
 						</div>
-						<div className="px-4 pb-2 space-y-2">
+						<div className="space-y-2 px-4 pb-2">
 							{slotReservations.length === 0 ? (
-								<p className="text-xs text-muted-foreground py-1">
+								<p className="py-1 text-muted-foreground text-xs">
 									No Reservations
 								</p>
 							) : (

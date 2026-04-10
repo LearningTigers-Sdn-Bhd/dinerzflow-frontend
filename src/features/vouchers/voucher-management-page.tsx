@@ -186,7 +186,7 @@ function VoucherManagementContent({
 							close={() => setScannerKey((prev) => prev + 1)}
 						/>
 					) : (
-						<p className="text-sm text-muted-foreground">
+						<p className="text-muted-foreground text-sm">
 							No eligible restaurant available for scanning.
 						</p>
 					)}

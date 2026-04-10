@@ -14,11 +14,11 @@ export const FeaturesSection = withForm({
 						<div className="space-y-0.5">
 							<div className="flex items-center gap-2">
 								<LayoutPanelTop className="size-4 text-primary" />
-								<Label className="text-base font-semibold">
+								<Label className="font-semibold text-base">
 									Enable Table Reservation
 								</Label>
 							</div>
-							<p className="text-sm text-muted-foreground">
+							<p className="text-muted-foreground text-sm">
 								The feature to manage restaurants table planning and
 								reservations.
 							</p>
@@ -83,11 +83,11 @@ export const FeaturesSection = withForm({
 						<div className="space-y-0.5">
 							<div className="flex items-center gap-2">
 								<Sparkles className="size-4 text-primary" />
-								<Label className="text-base font-semibold">
+								<Label className="font-semibold text-base">
 									Enable Surprise Mechanics
 								</Label>
 							</div>
-							<p className="text-sm text-muted-foreground">
+							<p className="text-muted-foreground text-sm">
 								The feature enables the restaurant to utilize collected
 								customers to participate lucky draw.
 							</p>
@@ -148,11 +148,11 @@ export const FeaturesSection = withForm({
 						<div className="space-y-0.5">
 							<div className="flex items-center gap-2">
 								<BookOpen className="size-4 text-primary" />
-								<Label className="text-base font-semibold">
+								<Label className="font-semibold text-base">
 									Expose API Docs
 								</Label>
 							</div>
-							<p className="text-sm text-muted-foreground">
+							<p className="text-muted-foreground text-sm">
 								Allow public access to restaurant API documentation for vouchers
 								and other services.
 							</p>

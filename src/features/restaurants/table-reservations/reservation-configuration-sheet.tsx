@@ -130,9 +130,9 @@ export function ReservationConfigurationSheet({
 
 			<SheetContent
 				side="right"
-				className="w-full sm:max-w-lg flex flex-col gap-0 p-0"
+				className="flex w-full flex-col gap-0 p-0 sm:max-w-lg"
 			>
-				<SheetHeader className="px-5 py-5 border-b shrink-0 h-27.5">
+				<SheetHeader className="h-27.5 shrink-0 border-b px-5 py-5">
 					<SheetTitle className="text-lg">Reservation Configuration</SheetTitle>
 					<SheetDescription className="text-xs leading-tight">
 						Configure operating hours, shift windows, and slot durations for
@@ -155,11 +155,11 @@ export function ReservationConfigurationSheet({
 							<section className="space-y-3">
 								<div className="flex items-center gap-2">
 									<div className="size-1.5 rounded-full bg-rose-500" />
-									<h3 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+									<h3 className="font-bold text-[11px] text-muted-foreground uppercase tracking-widest">
 										Operating Hours
 									</h3>
 								</div>
-								<div className="grid grid-cols-2 gap-3 bg-muted/20 p-3 rounded-lg border">
+								<div className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/20 p-3">
 									<form.AppField name="open_hour">
 										{(field) => <field.Time label="Open Time" />}
 									</form.AppField>
@@ -177,7 +177,7 @@ export function ReservationConfigurationSheet({
 								<div className="flex items-center justify-between">
 									<div className="flex items-center gap-2">
 										<div className="size-1.5 rounded-full bg-rose-500" />
-										<h3 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+										<h3 className="font-bold text-[11px] text-muted-foreground uppercase tracking-widest">
 											Breakfast Shift
 										</h3>
 									</div>
@@ -192,18 +192,18 @@ export function ReservationConfigurationSheet({
 											className={cn(
 												"grid gap-3 transition-all duration-200",
 												enabled
-													? "opacity-100 h-auto"
-													: "opacity-40 pointer-events-none grayscale-[0.5]",
+													? "h-auto opacity-100"
+													: "pointer-events-none opacity-40 grayscale-[0.5]",
 											)}
 										>
-											<div className="grid grid-cols-2 gap-3 bg-muted/20 p-3 rounded-lg border">
+											<div className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/20 p-3">
 												<div className="space-y-1">
 													<Label className="text-muted-foreground text-xs">
 														Start Time
 													</Label>
 													<form.Subscribe selector={(s) => s.values.open_hour}>
 														{(openHour) => (
-															<div className="h-8 flex items-center px-2.5 rounded-lg border border-input bg-muted/50 text-xs text-muted-foreground select-none cursor-not-allowed">
+															<div className="flex h-8 cursor-not-allowed select-none items-center rounded-lg border border-input bg-muted/50 px-2.5 text-muted-foreground text-xs">
 																{openHour}
 															</div>
 														)}
@@ -229,12 +229,12 @@ export function ReservationConfigurationSheet({
 							<section className="space-y-3">
 								<div className="flex items-center gap-2">
 									<div className="size-1.5 rounded-full bg-rose-500" />
-									<h3 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+									<h3 className="font-bold text-[11px] text-muted-foreground uppercase tracking-widest">
 										Lunch Shift
 									</h3>
 								</div>
 
-								<div className="grid grid-cols-2 gap-3 bg-muted/20 p-3 rounded-lg border">
+								<div className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/20 p-3">
 									<form.Subscribe
 										selector={(s) => [
 											s.values.breakfast_enabled,
@@ -250,7 +250,7 @@ export function ReservationConfigurationSheet({
 													<Label className="text-muted-foreground text-xs">
 														Start Time
 													</Label>
-													<div className="h-8 flex items-center px-2.5 rounded-lg border border-input bg-muted/50 text-xs text-muted-foreground select-none cursor-not-allowed">
+													<div className="flex h-8 cursor-not-allowed select-none items-center rounded-lg border border-input bg-muted/50 px-2.5 text-muted-foreground text-xs">
 														{derivedStart as string}
 													</div>
 													<p className="text-[10px] text-muted-foreground italic">
@@ -277,12 +277,12 @@ export function ReservationConfigurationSheet({
 							<section className="space-y-3">
 								<div className="flex items-center gap-2">
 									<div className="size-1.5 rounded-full bg-rose-500" />
-									<h3 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+									<h3 className="font-bold text-[11px] text-muted-foreground uppercase tracking-widest">
 										Dinner Shift
 									</h3>
 								</div>
 
-								<div className="grid grid-cols-2 gap-3 bg-muted/20 p-3 rounded-lg border">
+								<div className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/20 p-3">
 									<form.Subscribe
 										selector={(s) => s.values.shift_boundaries.lunch_end_hour}
 									>
@@ -291,7 +291,7 @@ export function ReservationConfigurationSheet({
 												<Label className="text-muted-foreground text-xs">
 													Start Time
 												</Label>
-												<div className="h-8 flex items-center px-2.5 rounded-lg border border-input bg-muted/50 text-xs text-muted-foreground select-none cursor-not-allowed">
+												<div className="flex h-8 cursor-not-allowed select-none items-center rounded-lg border border-input bg-muted/50 px-2.5 text-muted-foreground text-xs">
 													{lunchEnd}
 												</div>
 												<p className="text-[10px] text-muted-foreground italic">
@@ -307,7 +307,7 @@ export function ReservationConfigurationSheet({
 										</Label>
 										<form.Subscribe selector={(s) => s.values.close_hour}>
 											{(closeHour) => (
-												<div className="h-8 flex items-center px-2.5 rounded-lg border border-input bg-muted/50 text-xs text-muted-foreground select-none cursor-not-allowed">
+												<div className="flex h-8 cursor-not-allowed select-none items-center rounded-lg border border-input bg-muted/50 px-2.5 text-muted-foreground text-xs">
 													{closeHour}
 												</div>
 											)}
@@ -326,17 +326,17 @@ export function ReservationConfigurationSheet({
 					</ScrollArea>
 				</form.AppForm>
 
-				<SheetFooter className="px-5 py-4 border-t bg-muted/10 shrink-0 h-30">
+				<SheetFooter className="h-30 shrink-0 border-t bg-muted/10 px-5 py-4">
 					<form.Subscribe
 						selector={(state) => [state.canSubmit, state.isSubmitting] as const}
 					>
 						{([canSubmit, isSubmitting]) => (
-							<div className="flex flex-col gap-2 w-full">
+							<div className="flex w-full flex-col gap-2">
 								<Button
 									type="submit"
 									form="reservation-config-form"
 									disabled={!canSubmit || isSubmitting}
-									className="bg-rose-600 hover:bg-rose-700 text-white w-full h-9 text-xs font-semibold"
+									className="h-9 w-full bg-rose-600 font-semibold text-white text-xs hover:bg-rose-700"
 								>
 									{isSubmitting ? "Saving..." : "Save Changes"}
 								</Button>
@@ -345,7 +345,7 @@ export function ReservationConfigurationSheet({
 									variant="outline"
 									onClick={() => setOpen(false)}
 									disabled={isSubmitting}
-									className="w-full h-9 text-xs"
+									className="h-9 w-full text-xs"
 								>
 									Cancel
 								</Button>

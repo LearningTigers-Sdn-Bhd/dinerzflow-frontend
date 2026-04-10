@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const terminalContainerVariants = cva(
-	"flex-1 rounded-xl border transition-all overflow-auto min-h-[200px]",
+	"min-h-[200px] flex-1 overflow-auto rounded-xl border transition-all",
 	{
 		variants: {
 			variant: {
-				json: "bg-slate-950 border-slate-800",
-				curl: "bg-slate-900 border-slate-800",
-				response: "bg-slate-950 border-slate-800",
+				json: "border-slate-800 bg-slate-950",
+				curl: "border-slate-800 bg-slate-900",
+				response: "border-slate-800 bg-slate-950",
 			},
 		},
 		defaultVariants: {
@@ -21,7 +21,7 @@ const terminalContainerVariants = cva(
 );
 
 const terminalPreVariants = cva(
-	"p-6 text-xs font-mono whitespace-pre min-w-max",
+	"min-w-max whitespace-pre p-6 font-mono text-xs",
 	{
 		variants: {
 			variant: {
@@ -68,34 +68,34 @@ export function TerminalBlock({
 	const isResponse = variant === "response";
 
 	return (
-		<div className="flex flex-col gap-4 h-full">
-			<div className="flex items-center justify-between min-h-[24px] shrink-0">
-				<h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground/80 flex items-center gap-2">
+		<div className="flex h-full flex-col gap-4">
+			<div className="flex min-h-[24px] shrink-0 items-center justify-between">
+				<h4 className="flex items-center gap-2 font-bold text-muted-foreground/80 text-xs uppercase tracking-wider">
 					<Icon className="h-3.5 w-3.5" />
 					{title}
 				</h4>
 				<Button
 					variant="outline"
 					size="xs"
-					className="h-7 text-[10px] font-bold"
+					className="h-7 font-bold text-[10px]"
 					onClick={onCopy}
 				>
 					{isCopied ? (
-						<Check className="h-3 w-3 mr-1" />
+						<Check className="mr-1 h-3 w-3" />
 					) : (
-						<Copy className="h-3 w-3 mr-1" />
+						<Copy className="mr-1 h-3 w-3" />
 					)}
 					COPY {isResponse ? "RESPONSE" : variant?.toUpperCase()}
 				</Button>
 			</div>
-			<div className="flex items-center gap-2 shrink-0">
-				<p className="text-xs text-muted-foreground/70 leading-relaxed">
+			<div className="flex shrink-0 items-center gap-2">
+				<p className="text-muted-foreground/70 text-xs leading-relaxed">
 					{description}
 				</p>
 				{badge && (
 					<Badge
 						variant="outline"
-						className="text-[9px] h-4 uppercase tracking-tight font-bold opacity-80 shrink-0"
+						className="h-4 shrink-0 font-bold text-[9px] uppercase tracking-tight opacity-80"
 					>
 						{badge.text}
 					</Badge>

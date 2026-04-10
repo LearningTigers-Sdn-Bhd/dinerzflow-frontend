@@ -93,7 +93,7 @@ export default function AuthLayout({
 									<div className="mx-1 px-4">
 										<Link
 											to={mobileBackItem.link}
-											className="text-muted-foreground hover:text-foreground inline-flex min-h-8 items-center gap-1 text-sm font-medium transition-colors"
+											className="inline-flex min-h-8 items-center gap-1 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground"
 										>
 											<ChevronLeft className="size-4" />
 											<span>Back</span>
@@ -101,13 +101,13 @@ export default function AuthLayout({
 									</div>
 									<div
 										aria-hidden="true"
-										className="h-1 w-full border-b border-border/60"
+										className="h-1 w-full border-border/60 border-b"
 									/>
 								</>
 							) : null}
-							<div className="-mx-1 overflow-x-auto px-8 py-1.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+							<div className="-mx-1 overflow-x-auto px-8 py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 								<nav aria-label="breadcrumb">
-									<ol className="text-muted-foreground inline-flex w-max items-center gap-1 whitespace-nowrap text-xs">
+									<ol className="inline-flex w-max items-center gap-1 whitespace-nowrap text-muted-foreground text-xs">
 										{currentBreadcrumbs.map((breadcrumb, index) => {
 											const isLast = index === currentBreadcrumbs.length - 1;
 											const isDashboardBreadcrumb =
@@ -131,7 +131,7 @@ export default function AuthLayout({
 													<li>
 														{isLast || !breadcrumb.link ? (
 															isDashboardBreadcrumb ? (
-																<span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
+																<span className="inline-flex items-center gap-1.5 font-semibold text-foreground text-sm">
 																	<LayoutDashboard className="size-4 text-muted-foreground/70" />
 																	<span>{breadcrumb.label}</span>
 																</span>
@@ -143,7 +143,7 @@ export default function AuthLayout({
 														) : (
 															<Link
 																to={breadcrumb.link}
-																className="hover:text-foreground transition-colors"
+																className="transition-colors hover:text-foreground"
 															>
 																{breadcrumb.label}
 															</Link>
@@ -156,7 +156,7 @@ export default function AuthLayout({
 								</nav>
 							</div>
 						</div>
-						<div className="hidden lg:block px-4">
+						<div className="hidden px-4 lg:block">
 							<Breadcrumb>
 								<BreadcrumbList className="gap-1.5 sm:gap-2">
 									{currentBreadcrumbs.map((breadcrumb, index) => {
@@ -170,14 +170,14 @@ export default function AuthLayout({
 											>
 												{index > 0 ? (
 													<BreadcrumbSeparator className="text-muted-foreground/30">
-														<span className="select-none text-xs font-light">
+														<span className="select-none font-light text-xs">
 															/
 														</span>
 													</BreadcrumbSeparator>
 												) : null}
 												<BreadcrumbItem>
 													{isLast || !breadcrumb.link ? (
-														<BreadcrumbPage className="flex items-center gap-2 font-semibold tracking-tight text-foreground">
+														<BreadcrumbPage className="flex items-center gap-2 font-semibold text-foreground tracking-tight">
 															{isDashboard && (
 																<LayoutDashboard className="size-3.5 text-muted-foreground/70" />
 															)}
@@ -185,7 +185,7 @@ export default function AuthLayout({
 														</BreadcrumbPage>
 													) : (
 														<BreadcrumbLink
-															className="flex items-center gap-2 text-sm font-medium text-muted-foreground/80 transition-colors hover:text-foreground"
+															className="flex items-center gap-2 font-medium text-muted-foreground/80 text-sm transition-colors hover:text-foreground"
 															render={<Link to={breadcrumb.link} />}
 														>
 															{isDashboard && (
@@ -204,7 +204,7 @@ export default function AuthLayout({
 					</div>
 				</header>
 
-				<div className="flex flex-1 flex-col gap-4 p-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 lg:pb-4">
+				<div className="flex flex-1 flex-col gap-4 p-4 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-4">
 					{children}
 				</div>
 			</SidebarInset>

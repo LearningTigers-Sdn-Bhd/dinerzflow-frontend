@@ -14,10 +14,10 @@ interface ManualStepProps extends Pick<ScannerState, "isVerifying"> {
 
 export function ManualStep({ isVerifying, onVerify }: ManualStepProps) {
 	return (
-		<div className="space-y-8 flex flex-col items-center py-4">
-			<div className="text-center space-y-2">
-				<Label className="text-base font-bold">Enter 8-Digit Code</Label>
-				<p className="text-xs text-muted-foreground">
+		<div className="flex flex-col items-center space-y-8 py-4">
+			<div className="space-y-2 text-center">
+				<Label className="font-bold text-base">Enter 8-Digit Code</Label>
+				<p className="text-muted-foreground text-xs">
 					The code can be found on the customer's device.
 				</p>
 			</div>
@@ -47,9 +47,9 @@ export function ManualStep({ isVerifying, onVerify }: ManualStepProps) {
 				</InputOTP>
 
 				{isVerifying && (
-					<div className="flex items-center gap-2 text-primary animate-pulse">
+					<div className="flex animate-pulse items-center gap-2 text-primary">
 						<Loader2 className="h-4 w-4 animate-spin" />
-						<span className="text-sm font-medium">Verifying code...</span>
+						<span className="font-medium text-sm">Verifying code...</span>
 					</div>
 				)}
 			</div>

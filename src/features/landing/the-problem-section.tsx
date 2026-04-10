@@ -63,25 +63,25 @@ export function TheProblemSection() {
 	return (
 		<section
 			id="problem"
-			className="min-h-screen py-24 pt-20 bg-slate-50 sm:py-32 relative"
+			className="relative min-h-screen bg-slate-50 py-24 pt-20 sm:py-32"
 		>
-			<div className="mx-auto max-w-7xl px-6 lg:px-8 relative z-10">
-				<div className="flex flex-col lg:flex-row gap-16 lg:gap-24 items-stretch">
+			<div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
+				<div className="flex flex-col items-stretch gap-16 lg:flex-row lg:gap-24">
 					{/* Left Column: Sticky Header */}
-					<div className="lg:w-5/12 relative">
-						<div className="lg:sticky lg:top-32 space-y-8 h-fit">
+					<div className="relative lg:w-5/12">
+						<div className="h-fit space-y-8 lg:sticky lg:top-32">
 							<div>
 								<FadeIn
 									direction="up"
 									distance={10}
-									className="text-base font-semibold leading-7 text-rose-600 uppercase tracking-wider block"
+									className="block font-semibold text-base text-rose-600 uppercase leading-7 tracking-wider"
 								>
 									The Real Challenge
 								</FadeIn>
 								<FadeIn
 									direction="up"
 									delay={0.1}
-									className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl leading-tight text-balance"
+									className="mt-2 text-balance font-extrabold text-3xl text-slate-900 leading-tight tracking-tight sm:text-4xl"
 								>
 									Most Restaurants Don’t Have a Traffic Problem — They Have a{" "}
 									<span className="text-rose-600">Retention Problem.</span>
@@ -89,7 +89,7 @@ export function TheProblemSection() {
 								<FadeIn
 									direction="up"
 									delay={0.2}
-									className="mt-6 text-lg leading-8 text-slate-600 font-medium"
+									className="mt-6 font-medium text-lg text-slate-600 leading-8"
 								>
 									You spent thousands on renovation, marketing, and staff. But
 									after customers visit once… they disappear. You’re constantly
@@ -102,7 +102,7 @@ export function TheProblemSection() {
 							<FadeIn
 								direction="none"
 								delay={0.3}
-								className="relative w-full h-auto flex items-center justify-center lg:justify-start"
+								className="relative flex h-auto w-full items-center justify-center lg:justify-start"
 							>
 								<Image
 									src="/assets/landing/questioning.png"
@@ -110,7 +110,7 @@ export function TheProblemSection() {
 									layout="constrained"
 									width={400}
 									height={400}
-									className="w-full h-auto max-w-sm drop-shadow-xl rounded-2xl"
+									className="h-auto w-full max-w-sm rounded-2xl drop-shadow-xl"
 								/>
 							</FadeIn>
 
@@ -153,13 +153,13 @@ export function TheProblemSection() {
 					<StaggeredList
 						stagger={0.05}
 						viewportAmount={0.1}
-						className="hidden lg:flex lg:w-7/12 flex-col gap-10 lg:gap-12 pb-4"
+						className="hidden flex-col gap-10 pb-4 lg:flex lg:w-7/12 lg:gap-12"
 					>
 						{problems.map((problem, idx) => (
 							<StaggeredItem
 								key={problem.title}
 								direction="right"
-								className={idx % 2 !== 0 ? "lg:ml-12 lg:-mr-12" : ""}
+								className={idx % 2 !== 0 ? "lg:-mr-12 lg:ml-12" : ""}
 							>
 								<ProblemCard
 									index={problem.index}
