@@ -81,7 +81,7 @@ export function CustomerComboBox({
 			: customers;
 
 	return (
-		<div className="space-y-1 w-full">
+		<div className="w-full space-y-1">
 			<Label htmlFor="customer-combobox">
 				Customer <span className="text-destructive">*</span>
 			</Label>
@@ -134,12 +134,12 @@ export function CustomerComboBox({
 
 				<ComboboxContent
 					anchor={triggerRef}
-					className="p-1 w-[var(--anchor-width)]"
+					className="w-[var(--anchor-width)] p-1"
 				>
 					<ComboboxInput
 						placeholder="Search customer..."
 						showTrigger={false}
-						className="m-1 rounded-sm border shadow-none w-full"
+						className="m-1 w-full rounded-sm border shadow-none"
 					/>
 					<ComboboxSeparator className="mt-1.5" />
 					<ComboboxList className="max-h-none overflow-visible pt-1">
@@ -179,14 +179,14 @@ export function CustomerComboBox({
 							</ComboboxItem>
 						)}
 						<ComboboxItem value="__new__">
-							<UserPlus className="size-4 mr-1" />
+							<UserPlus className="mr-1 size-4" />
 							New Customer
 						</ComboboxItem>
 					</ComboboxList>
 				</ComboboxContent>
 			</Combobox>
 			{visibleErrors.length > 0 && (
-				<p className="text-xs text-destructive">{visibleErrors.join(", ")}</p>
+				<p className="text-destructive text-xs">{visibleErrors.join(", ")}</p>
 			)}
 		</div>
 	);

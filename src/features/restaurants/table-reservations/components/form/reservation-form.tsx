@@ -71,7 +71,7 @@ function PartySizeField() {
 				onChange={field.handleChange}
 			/>
 			{field.state.meta.errors.length > 0 ? (
-				<p className="text-xs text-destructive">
+				<p className="text-destructive text-xs">
 					{field.state.meta.errors.join(", ")}
 				</p>
 			) : null}
@@ -311,7 +311,7 @@ function TimeField({
 					error={field.state.meta.errors.length > 0}
 				/>
 				{field.state.meta.errors.length > 0 ? (
-					<p className="text-xs text-destructive">
+					<p className="text-destructive text-xs">
 						{field.state.meta.errors.join(", ")}
 					</p>
 				) : null}
@@ -319,7 +319,7 @@ function TimeField({
 
 			<div className="space-y-1">
 				<Label htmlFor="end-time-preview">End Time (Auto)</Label>
-				<div className="h-9 flex items-center px-3 rounded-md border border-input bg-muted/50 text-sm text-muted-foreground select-none cursor-not-allowed">
+				<div className="flex h-9 cursor-not-allowed select-none items-center rounded-md border border-input bg-muted/50 px-3 text-muted-foreground text-sm">
 					{endTimePreview}
 				</div>
 				<p className="text-[10px] text-muted-foreground">

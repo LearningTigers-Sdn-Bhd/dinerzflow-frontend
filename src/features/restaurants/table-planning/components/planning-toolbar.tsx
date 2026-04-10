@@ -82,13 +82,13 @@ export function PlanningToolbar() {
 		<div className="flex items-center gap-2">
 			{permissions.canManageSections && (
 				<Button variant="outline" size="sm" onClick={handleAddSection}>
-					<Plus className="size-4 mr-1.5" />
+					<Plus className="mr-1.5 size-4" />
 					Section
 				</Button>
 			)}
 			{sections.length > 0 && permissions.canManageTables && (
 				<Button variant="outline" size="sm" onClick={handleAddTable}>
-					<Plus className="size-4 mr-1.5" />
+					<Plus className="mr-1.5 size-4" />
 					Table
 				</Button>
 			)}
@@ -99,7 +99,7 @@ export function PlanningToolbar() {
 		<div
 			className={cn(
 				"transition-opacity",
-				sections.length === 0 && "opacity-0 pointer-events-none",
+				sections.length === 0 && "pointer-events-none opacity-0",
 			)}
 		>
 			<DropdownMenu>
@@ -107,12 +107,12 @@ export function PlanningToolbar() {
 					render={
 						<Button
 							variant="outline"
-							className="w-full sm:w-auto sm:min-w-[200px] justify-between"
+							className="w-full justify-between sm:w-auto sm:min-w-[200px]"
 						/>
 					}
 				>
 					{activeSection?.name || "Select Section"}
-					<ChevronDown className="ml-2 h-4 w-4 opacity-50 shrink-0" />
+					<ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent className="w-56" align="start">
 					{sections.map((s: Section) => (
@@ -171,7 +171,7 @@ export function PlanningToolbar() {
 		<div className="flex items-center gap-2">
 			<label
 				htmlFor="width-input"
-				className="text-xs font-medium text-muted-foreground"
+				className="font-medium text-muted-foreground text-xs"
 			>
 				W
 			</label>
@@ -185,7 +185,7 @@ export function PlanningToolbar() {
 			/>
 			<label
 				htmlFor="height-input"
-				className="text-xs font-medium text-muted-foreground"
+				className="font-medium text-muted-foreground text-xs"
 			>
 				H
 			</label>
@@ -201,7 +201,7 @@ export function PlanningToolbar() {
 				<Button
 					size="sm"
 					variant="outline"
-					className="px-2 h-9"
+					className="h-9 px-2"
 					onClick={handleUpdateDimensions}
 					disabled={isUpdatingSection}
 				>
@@ -214,7 +214,7 @@ export function PlanningToolbar() {
 						render={
 							<button
 								type="button"
-								className="p-1.5 text-muted-foreground hover:text-foreground transition-colors"
+								className="p-1.5 text-muted-foreground transition-colors hover:text-foreground"
 								aria-label="Canvas size help"
 							>
 								<Info className="size-4" />
@@ -225,20 +225,20 @@ export function PlanningToolbar() {
 						<div className="space-y-1 text-sm">
 							<p className="font-medium">Canvas dimensions</p>
 							<div>
-								<p className="text-xs text-muted-foreground">Width:</p>
+								<p className="text-muted-foreground text-xs">Width:</p>
 								<p>
 									{editingWidth ?? activeSection.width}px ≈ {widthDims.cm}cm ·{" "}
 									{widthDims.in}in · {widthDims.m}m
 								</p>
 							</div>
 							<div>
-								<p className="text-xs text-muted-foreground">Height:</p>
+								<p className="text-muted-foreground text-xs">Height:</p>
 								<p>
 									{editingHeight ?? activeSection.height}px ≈ {heightDims.cm}cm
 									· {heightDims.in}in · {heightDims.m}m
 								</p>
 							</div>
-							<p className="text-xs text-muted-foreground mt-1">
+							<p className="mt-1 text-muted-foreground text-xs">
 								Based on 96 DPI screen
 							</p>
 						</div>
@@ -254,7 +254,7 @@ export function PlanningToolbar() {
 				permissions.canManageTables &&
 				(!isEditMode ? (
 					<Button size="sm" onClick={() => setEditMode(true)}>
-						<Edit2 className="size-4 mr-2" />
+						<Edit2 className="mr-2 size-4" />
 						Placement
 					</Button>
 				) : (
@@ -267,7 +267,7 @@ export function PlanningToolbar() {
 								setEditMode(false);
 							}}
 						>
-							<X className="size-4 mr-2" />
+							<X className="mr-2 size-4" />
 							Cancel
 						</Button>
 						<Button
@@ -275,7 +275,7 @@ export function PlanningToolbar() {
 							className="bg-green-600 hover:bg-green-700"
 							onClick={handleSave}
 						>
-							<Save className="size-4 mr-2" />
+							<Save className="mr-2 size-4" />
 							Save
 						</Button>
 					</>
@@ -283,10 +283,10 @@ export function PlanningToolbar() {
 		</>
 	);
 
-	const divider = <div className="h-6 w-px bg-border mx-1 shrink-0" />;
+	const divider = <div className="mx-1 h-6 w-px shrink-0 bg-border" />;
 
 	return (
-		<div className="bg-muted/20 px-3 py-2.5 rounded-xl border-2 border-dashed">
+		<div className="rounded-xl border-2 border-dashed bg-muted/20 px-3 py-2.5">
 			{/* ══ MOBILE < sm ═══════════════════════════════════════════════════════ */}
 			<div className="flex flex-col gap-2 sm:hidden">
 				{(permissions.canManageSections || permissions.canManageTables) &&
@@ -300,7 +300,7 @@ export function PlanningToolbar() {
 							className="w-full"
 							onClick={() => setEditMode(true)}
 						>
-							<Edit2 className="size-4 mr-2" />
+							<Edit2 className="mr-2 size-4" />
 							Placement
 						</Button>
 					) : (
@@ -313,7 +313,7 @@ export function PlanningToolbar() {
 									setEditMode(false);
 								}}
 							>
-								<X className="size-4 mr-2" />
+								<X className="mr-2 size-4" />
 								Cancel
 							</Button>
 							<Button
@@ -321,7 +321,7 @@ export function PlanningToolbar() {
 								className="bg-green-600 hover:bg-green-700"
 								onClick={handleSave}
 							>
-								<Save className="size-4 mr-2" />
+								<Save className="mr-2 size-4" />
 								Save
 							</Button>
 						</div>
@@ -329,7 +329,7 @@ export function PlanningToolbar() {
 			</div>
 
 			{/* ══ TABLET sm–2xl ═════════════════════════════════════════════════════ */}
-			<div className="hidden sm:flex 2xl:hidden flex-col gap-2">
+			<div className="hidden flex-col gap-2 sm:flex 2xl:hidden">
 				{/* Row 1: add buttons + section dropdown */}
 				<div className="flex items-center gap-2">
 					{addButtons}
@@ -348,14 +348,14 @@ export function PlanningToolbar() {
 			</div>
 
 			{/* ══ DESKTOP 2xl+ ══════════════════════════════════════════════════════ */}
-			<div className="hidden 2xl:flex items-center gap-2">
+			<div className="hidden items-center gap-2 2xl:flex">
 				{addButtons}
 				{(permissions.canManageSections || permissions.canManageTables) &&
 					divider}
 				<div
 					className={cn(
 						"flex items-center gap-2 transition-opacity",
-						sections.length === 0 && "opacity-0 pointer-events-none",
+						sections.length === 0 && "pointer-events-none opacity-0",
 					)}
 				>
 					{sectionDropdown}

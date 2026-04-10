@@ -26,10 +26,10 @@ export const TimeGridLines = memo(
 					onClick={() => !isMaintenance && onSlotClick(table, time)}
 					disabled={isMaintenance}
 					className={cn(
-						"h-full border-r border-muted/30 transition-colors flex-none",
+						"h-full flex-none border-muted/30 border-r transition-colors",
 						isMaintenance
-							? "bg-red-400/80 cursor-not-allowed"
-							: "hover:bg-primary/5 cursor-crosshair",
+							? "cursor-not-allowed bg-red-400/80"
+							: "cursor-crosshair hover:bg-primary/5",
 					)}
 					style={{ width: slotWidth }}
 					aria-label={

@@ -105,8 +105,8 @@ export function TablePopover({
 	// ── Shared card content ───────────────────────────────────────────────────
 	const cardContent = (
 		<>
-			<div className="flex items-center justify-between mb-2">
-				<h4 className="font-bold text-lg text-foreground">
+			<div className="mb-2 flex items-center justify-between">
+				<h4 className="font-bold text-foreground text-lg">
 					Table {selectedTable.table_number}
 				</h4>
 				<div className="flex items-center gap-2">
@@ -130,7 +130,7 @@ export function TablePopover({
 				</div>
 			</div>
 
-			<div className="space-y-2 text-sm text-muted-foreground mb-4">
+			<div className="mb-4 space-y-2 text-muted-foreground text-sm">
 				<div className="flex items-center gap-2">
 					<User className="size-4" />
 					<span>Capacity: {selectedTable.capacity} guests</span>
@@ -142,14 +142,14 @@ export function TablePopover({
 			</div>
 
 			{permissions.canManageTables ? (
-				<div className="flex items-center gap-2 pt-3 border-t">
+				<div className="flex items-center gap-2 border-t pt-3">
 					<Button
 						variant="outline"
 						size="sm"
 						className="h-9 flex-1"
 						onClick={() => handleEditTable(selectedTable)}
 					>
-						<Pencil className="size-3.5 mr-2" />
+						<Pencil className="mr-2 size-3.5" />
 						Edit
 					</Button>
 					<Button
@@ -158,7 +158,7 @@ export function TablePopover({
 						className="h-9 flex-1"
 						onClick={() => handleDeleteTable(selectedTable)}
 					>
-						<Trash2 className="size-3.5 mr-2" />
+						<Trash2 className="mr-2 size-3.5" />
 						Delete
 					</Button>
 				</div>
@@ -174,7 +174,7 @@ export function TablePopover({
 				<button
 					type="button"
 					className={cn(
-						"fixed inset-0 z-40 w-full h-full bg-black/30 transition-opacity duration-200 cursor-default",
+						"fixed inset-0 z-40 h-full w-full cursor-default bg-black/30 transition-opacity duration-200",
 						sheetVisible ? "opacity-100" : "opacity-0",
 					)}
 					onClick={closePopover}
@@ -185,16 +185,16 @@ export function TablePopover({
 				{/* Sheet */}
 				<div
 					className={cn(
-						"fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-2xl shadow-2xl border-t transition-transform duration-300 ease-out",
+						"fixed right-0 bottom-0 left-0 z-50 rounded-t-2xl border-t bg-background shadow-2xl transition-transform duration-300 ease-out",
 						sheetVisible ? "translate-y-0" : "translate-y-full",
 					)}
 				>
 					{/* Drag handle */}
 					<div className="flex justify-center pt-3 pb-1">
-						<div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
+						<div className="h-1 w-10 rounded-full bg-muted-foreground/30" />
 					</div>
 
-					<div className="px-4 pb-8 pt-2">{cardContent}</div>
+					<div className="px-4 pt-2 pb-8">{cardContent}</div>
 				</div>
 			</>
 		);
@@ -211,13 +211,13 @@ export function TablePopover({
 	return (
 		<div
 			ref={popoverRef}
-			className="fixed z-50 bg-background border rounded-lg shadow-xl p-4 w-64 animate-in zoom-in-95"
+			className="zoom-in-95 fixed z-50 w-64 animate-in rounded-lg border bg-background p-4 shadow-xl"
 			style={floatStyle}
 		>
 			{cardContent}
 			{/* Decorative arrow — only makes visual sense when anchored above */}
 			{selectedTableCoords.y - popoverSize.h - 16 >= 8 && (
-				<div className="w-3 h-3 bg-background border-r border-b rotate-45 mx-auto -mb-1.5 mt-1 shadow-sm" />
+				<div className="mx-auto mt-1 -mb-1.5 h-3 w-3 rotate-45 border-r border-b bg-background shadow-sm" />
 			)}
 		</div>
 	);

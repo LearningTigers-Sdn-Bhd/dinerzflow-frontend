@@ -81,7 +81,7 @@ export function SignInFeature() {
 											placeholder="m@example.com"
 										/>
 										{field.state.meta.errors ? (
-											<p className="text-xs text-destructive">
+											<p className="text-destructive text-xs">
 												{field.state.meta.errors.join(", ")}
 											</p>
 										) : null}
@@ -97,7 +97,7 @@ export function SignInFeature() {
 											<Label htmlFor={field.name}>Password</Label>
 											<Link
 												to="/"
-												className="text-sm font-medium underline"
+												className="font-medium text-sm underline"
 												tabIndex={-1}
 											>
 												Forgot password?
@@ -111,7 +111,7 @@ export function SignInFeature() {
 											onChange={(e) => field.handleChange(e.target.value)}
 										/>
 										{field.state.meta.errors ? (
-											<p className="text-xs text-destructive">
+											<p className="text-destructive text-xs">
 												{field.state.meta.errors.join(", ")}
 											</p>
 										) : null}
@@ -121,7 +121,7 @@ export function SignInFeature() {
 						</div>
 
 						{error && (
-							<div className="flex items-center gap-2 text-sm text-destructive">
+							<div className="flex items-center gap-2 text-destructive text-sm">
 								<AlertCircle className="h-4 w-4" />
 								<span>{error}</span>
 							</div>
@@ -147,7 +147,7 @@ export function SignInFeature() {
 					</form>
 				</CardContent>
 				<CardFooter className="flex flex-col space-y-4">
-					<div className="text-sm text-center text-muted-foreground">
+					<div className="text-center text-muted-foreground text-sm">
 						Don&apos;t have an account?{" "}
 						<Link to="/sign-up" className="font-medium underline">
 							Sign up

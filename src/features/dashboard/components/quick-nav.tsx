@@ -13,10 +13,10 @@ export function QuickNav() {
 	const { openApiKeys, openProfile, permissions } = useDashboardContext();
 
 	return (
-		<Card className="border-border flex h-full flex-col shadow-sm">
+		<Card className="flex h-full flex-col border-border shadow-sm">
 			<CardHeader className="pb-3">
-				<CardTitle className="text-sm font-medium flex items-center gap-2">
-					<Plus className="text-primary h-4 w-4" />
+				<CardTitle className="flex items-center gap-2 font-medium text-sm">
+					<Plus className="h-4 w-4 text-primary" />
 					Quick Navigation
 				</CardTitle>
 				<CardDescription className="text-xs">

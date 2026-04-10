@@ -77,25 +77,25 @@ export function SolutionCard({
 
 	return (
 		<div
-			className={`group relative overflow-hidden rounded-3xl p-8 sm:p-10 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-1.5 ${v.card} ${v.shadow} ${className}`}
+			className={`group relative overflow-hidden rounded-3xl p-8 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-1.5 sm:p-10 ${v.card} ${v.shadow} ${className}`}
 		>
 			{/* Large Decorative Icon Background */}
 			<div
-				className={`absolute -right-12 -bottom-12 transition-transform duration-700 group-hover:scale-110 group-hover:rotate-12 z-0 ${v.largeIcon}`}
+				className={`absolute -right-12 -bottom-12 z-0 transition-transform duration-700 group-hover:rotate-12 group-hover:scale-110 ${v.largeIcon}`}
 			>
-				<Icon className="w-80 h-80" strokeWidth={1} />
+				<Icon className="h-80 w-80" strokeWidth={1} />
 			</div>
 
-			<div className="relative z-10 flex flex-col h-full">
+			<div className="relative z-10 flex h-full flex-col">
 				{/* Top Row: Icon and Optional Metric */}
-				<div className="flex justify-between items-start mb-auto">
+				<div className="mb-auto flex items-start justify-between">
 					<div
-						className={`rounded-xl p-4 w-fit transition-transform duration-500 group-hover:scale-110 ${v.iconBg}`}
+						className={`w-fit rounded-xl p-4 transition-transform duration-500 group-hover:scale-110 ${v.iconBg}`}
 					>
-						<Icon className="w-8 h-8" strokeWidth={2} />
+						<Icon className="h-8 w-8" strokeWidth={2} />
 					</div>
 					{metric && (
-						<span className="font-mono text-xs tracking-widest bg-black/10 px-3 py-1 rounded-full uppercase">
+						<span className="rounded-full bg-black/10 px-3 py-1 font-mono text-xs uppercase tracking-widest">
 							{metric}
 						</span>
 					)}
@@ -103,31 +103,31 @@ export function SolutionCard({
 
 				{/* Content Wrapper */}
 				<div
-					className={`mt-8 flex flex-col ${image ? "md:flex-row md:items-center gap-10" : ""}`}
+					className={`mt-8 flex flex-col ${image ? "gap-10 md:flex-row md:items-center" : ""}`}
 				>
 					<div className="flex-1">
 						<h3
-							className={`text-2xl sm:text-3xl font-black uppercase tracking-tighter mb-4 leading-tight ${v.title}`}
+							className={`mb-4 font-black text-2xl uppercase leading-tight tracking-tighter sm:text-3xl ${v.title}`}
 						>
 							{title}
 						</h3>
 						<p
-							className={`text-lg font-medium leading-relaxed mb-6 ${v.description}`}
+							className={`mb-6 font-medium text-lg leading-relaxed ${v.description}`}
 						>
 							{description}
 						</p>
 
 						{/* New: Features List */}
 						{features && (
-							<ul className="space-y-3 mb-8">
+							<ul className="mb-8 space-y-3">
 								{features.map((feature) => (
 									<li key={feature} className="flex items-center gap-3">
 										<div
-											className={`flex h-5 w-5 items-center justify-center rounded-full flex-shrink-0 ${v.featureIcon}`}
+											className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${v.featureIcon}`}
 										>
 											<Check className="h-3 w-3" strokeWidth={3} />
 										</div>
-										<span className="text-sm font-bold tracking-tight">
+										<span className="font-bold text-sm tracking-tight">
 											{feature}
 										</span>
 									</li>
@@ -138,7 +138,7 @@ export function SolutionCard({
 						{/* New: Summary Box */}
 						{summary && (
 							<div
-								className={`mb-8 border-l-4 py-1 pl-4 italic font-bold text-sm sm:text-base leading-relaxed ${v.summary}`}
+								className={`mb-8 border-l-4 py-1 pl-4 font-bold text-sm italic leading-relaxed sm:text-base ${v.summary}`}
 							>
 								"{summary}"
 							</div>
@@ -147,23 +147,23 @@ export function SolutionCard({
 						{actionLabel && (
 							<button
 								type="button"
-								className={`inline-flex items-center gap-2 font-bold transition-colors group/btn ${variant === "white" ? "text-rose-600 hover:text-rose-700" : "text-white/80 hover:text-white"}`}
+								className={`group/btn inline-flex items-center gap-2 font-bold transition-colors ${variant === "white" ? "text-rose-600 hover:text-rose-700" : "text-white/80 hover:text-white"}`}
 							>
 								{actionLabel}
-								<ArrowRight className="w-5 h-5 transition-transform group-hover/btn:translate-x-1" />
+								<ArrowRight className="h-5 w-5 transition-transform group-hover/btn:translate-x-1" />
 							</button>
 						)}
 					</div>
 
 					{image && (
-						<div className="flex-1 w-full relative min-h-[200px] md:min-h-[240px] rounded-xl overflow-hidden shadow-inner border border-black/5">
+						<div className="relative min-h-[200px] w-full flex-1 overflow-hidden rounded-xl border border-black/5 shadow-inner md:min-h-[240px]">
 							<Image
 								src={image}
 								layout="constrained"
 								width={800}
 								height={600}
 								alt={title}
-								className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+								className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
 							/>
 						</div>
 					)}

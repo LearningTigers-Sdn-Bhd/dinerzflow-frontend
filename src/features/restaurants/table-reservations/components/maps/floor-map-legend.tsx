@@ -5,11 +5,11 @@ const LEGEND_ITEMS = [
 
 export function FloorMapLegend() {
 	return (
-		<div className="absolute top-4 left-4 flex items-center gap-4 bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border shadow-sm z-10">
+		<div className="absolute top-4 left-4 z-10 flex items-center gap-4 rounded-lg border bg-background/80 px-3 py-1.5 shadow-sm backdrop-blur-sm">
 			{LEGEND_ITEMS.map(({ color, label }) => (
 				<div key={label} className="flex items-center gap-2">
 					<div className={`size-3 rounded-full ${color}`} />
-					<span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+					<span className="font-bold text-[11px] text-muted-foreground uppercase tracking-wider">
 						{label}
 					</span>
 				</div>

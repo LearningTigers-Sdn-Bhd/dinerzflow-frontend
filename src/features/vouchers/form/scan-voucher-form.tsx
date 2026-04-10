@@ -195,8 +195,8 @@ export function ScanVoucherForm({
 					{showInlineSuccess && variant === "inline" ? (
 						<Card className="flex flex-col items-center justify-center gap-2 border-dashed py-10 text-center">
 							<CheckCircle2 className="h-10 w-10 text-emerald-600" />
-							<p className="text-lg font-semibold">Voucher redeemed</p>
-							<p className="text-sm text-muted-foreground">
+							<p className="font-semibold text-lg">Voucher redeemed</p>
+							<p className="text-muted-foreground text-sm">
 								Resetting scanner for the next customer...
 							</p>
 						</Card>

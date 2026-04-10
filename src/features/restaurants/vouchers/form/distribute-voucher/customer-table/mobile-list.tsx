@@ -48,10 +48,10 @@ export function CustomersPickerMobileList({
 						<CardContent className="p-4">
 							<div className="flex items-start justify-between gap-3">
 								<div className="min-w-0">
-									<p className="truncate text-sm font-semibold">
+									<p className="truncate font-semibold text-sm">
 										{customer.name}
 									</p>
-									<div className="mt-1 space-y-1 text-xs text-muted-foreground">
+									<div className="mt-1 space-y-1 text-muted-foreground text-xs">
 										{customer.email ? (
 											<p className="inline-flex items-center gap-1 truncate">
 												<Mail className="h-3 w-3" />

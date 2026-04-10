@@ -13,19 +13,19 @@ function reservationStatusBadge(status: string) {
 	switch (status) {
 		case "confirmed":
 			return (
-				<Badge className="bg-emerald-600 text-white capitalize text-[10px] h-5 px-1.5">
+				<Badge className="h-5 bg-emerald-600 px-1.5 text-[10px] text-white capitalize">
 					{status}
 				</Badge>
 			);
 		case "seated":
 			return (
-				<Badge className="capitalize text-[10px] h-5 px-1.5">{status}</Badge>
+				<Badge className="h-5 px-1.5 text-[10px] capitalize">{status}</Badge>
 			);
 		case "cleared":
 			return (
 				<Badge
 					variant="secondary"
-					className="capitalize text-[10px] h-5 px-1.5"
+					className="h-5 px-1.5 text-[10px] capitalize"
 				>
 					{status}
 				</Badge>
@@ -34,14 +34,14 @@ function reservationStatusBadge(status: string) {
 			return (
 				<Badge
 					variant="destructive"
-					className="capitalize text-[10px] h-5 px-1.5"
+					className="h-5 px-1.5 text-[10px] capitalize"
 				>
 					{status}
 				</Badge>
 			);
 		default:
 			return (
-				<Badge variant="outline" className="capitalize text-[10px] h-5 px-1.5">
+				<Badge variant="outline" className="h-5 px-1.5 text-[10px] capitalize">
 					{status}
 				</Badge>
 			);
@@ -77,21 +77,21 @@ export function ReservationCardVertical({
 	};
 
 	return (
-		<div className="rounded-lg border bg-card p-3 text-sm space-y-2 shadow-sm">
+		<div className="space-y-2 rounded-lg border bg-card p-3 text-sm shadow-sm">
 			<div className="flex items-center justify-between gap-2">
-				<div className="font-bold truncate text-foreground">
+				<div className="truncate font-bold text-foreground">
 					{reservation.customer.name}
 				</div>
 				{reservationStatusBadge(reservation.status)}
 			</div>
 
-			<div className="flex items-center justify-between text-xs text-muted-foreground">
+			<div className="flex items-center justify-between text-muted-foreground text-xs">
 				<div className="font-medium">
 					{formatToLocal(reservation.start_time, restaurantTimezone, "HH:mm")} -{" "}
 					{formatToLocal(reservation.end_time, restaurantTimezone, "HH:mm")}
 				</div>
 				<div className="flex items-center gap-1.5">
-					<span className="font-semibold text-foreground bg-muted px-1.5 py-0.5 rounded text-[10px]">
+					<span className="rounded bg-muted px-1.5 py-0.5 font-semibold text-[10px] text-foreground">
 						Table: {reservation.tables.map((t) => t.table_number).join(", ")}
 					</span>
 					<span>{reservation.party_size} pax</span>
@@ -99,20 +99,20 @@ export function ReservationCardVertical({
 			</div>
 
 			{reservation.notes ? (
-				<div className="text-[11px] text-muted-foreground italic border-t pt-2 mt-1">
+				<div className="mt-1 border-t pt-2 text-[11px] text-muted-foreground italic">
 					{reservation.notes}
 				</div>
 			) : null}
 
 			{!isTerminal ? (
-				<div className="flex items-center gap-1.5 pt-1 flex-wrap">
+				<div className="flex flex-wrap items-center gap-1.5 pt-1">
 					{permissions.canUpdateReservations ? (
 						<>
 							{!isSeated ? (
 								<Button
 									size="sm"
 									variant="outline"
-									className="h-7 text-xs px-2.5 flex-1"
+									className="h-7 flex-1 px-2.5 text-xs"
 									disabled={isPending}
 									onClick={() =>
 										handleAction(() =>
@@ -128,7 +128,7 @@ export function ReservationCardVertical({
 									<Button
 										size="sm"
 										variant="outline"
-										className="h-7 text-xs px-2.5 flex-1"
+										className="h-7 flex-1 px-2.5 text-xs"
 										disabled={isPending}
 										onClick={() =>
 											handleAction(() =>
@@ -141,7 +141,7 @@ export function ReservationCardVertical({
 									<Button
 										size="sm"
 										variant="outline"
-										className="h-7 text-xs px-2.5 flex-1 border-rose-200 hover:bg-rose-50 text-rose-600"
+										className="h-7 flex-1 border-rose-200 px-2.5 text-rose-600 text-xs hover:bg-rose-50"
 										disabled={isPending}
 										onClick={() => openExtendDurationModal(reservation)}
 									>
@@ -152,7 +152,7 @@ export function ReservationCardVertical({
 							<Button
 								size="sm"
 								variant="ghost"
-								className="h-7 text-xs px-2.5"
+								className="h-7 px-2.5 text-xs"
 								disabled={isPending}
 								onClick={() => openEditReservationModal(reservation)}
 							>
@@ -164,7 +164,7 @@ export function ReservationCardVertical({
 						<Button
 							size="sm"
 							variant="ghost"
-							className="h-7 text-xs px-2.5 text-destructive hover:text-destructive hover:bg-destructive/10"
+							className="h-7 px-2.5 text-destructive text-xs hover:bg-destructive/10 hover:text-destructive"
 							disabled={isPending}
 							onClick={() =>
 								handleAction(() => handleCancelReservation(reservation))

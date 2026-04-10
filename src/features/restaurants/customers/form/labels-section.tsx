@@ -39,25 +39,25 @@ export const LabelsSection = withForm({
 												if (subField.state.value?._destroy) return null;
 
 												return (
-													<div className="group relative flex flex-col gap-3 rounded-xl border bg-card/50 p-4 transition-all hover:bg-card hover:shadow-xl hover:shadow-primary/5 hover:border-primary/30 animate-in fade-in slide-in-from-top-2 duration-300">
+													<div className="group fade-in slide-in-from-top-2 relative flex animate-in flex-col gap-3 rounded-xl border bg-card/50 p-4 transition-all duration-300 hover:border-primary/30 hover:bg-card hover:shadow-primary/5 hover:shadow-xl">
 														<div className="flex items-center justify-between">
 															<div className="flex flex-col gap-0.5">
 																<div className="flex items-center gap-2">
 																	<div className="flex size-5 items-center justify-center rounded-md bg-primary/10 text-primary">
 																		<Hash className="size-3" />
 																	</div>
-																	<Label className="text-sm font-semibold truncate max-w-[150px]">
+																	<Label className="max-w-[150px] truncate font-semibold text-sm">
 																		{al.label}
 																	</Label>
 																</div>
-																<p className="text-[10px] font-mono text-muted-foreground/60 italic px-7">
+																<p className="px-7 font-mono text-[10px] text-muted-foreground/60 italic">
 																	{al.payload}
 																</p>
 															</div>
 														</div>
 
 														<div className="space-y-1.5">
-															<Label className="text-[10px] text-muted-foreground px-0.5">
+															<Label className="px-0.5 text-[10px] text-muted-foreground">
 																Value
 															</Label>
 															<Input
@@ -71,12 +71,12 @@ export const LabelsSection = withForm({
 																	}
 																}}
 																placeholder={`Enter ${al.label}...`}
-																className="h-9 shadow-none border-muted-foreground/20 focus-visible:ring-primary/30"
+																className="h-9 border-muted-foreground/20 shadow-none focus-visible:ring-primary/30"
 															/>
 														</div>
 
 														{subField.state.meta.errors ? (
-															<p className="text-[10px] text-destructive font-medium px-0.5 leading-tight">
+															<p className="px-0.5 font-medium text-[10px] text-destructive leading-tight">
 																{subField.state.meta.errors.join(", ")}
 															</p>
 														) : null}
@@ -88,12 +88,12 @@ export const LabelsSection = withForm({
 								})}
 
 								{availableLabels.length === 0 && (
-									<div className="col-span-full flex flex-col items-center justify-center py-10 text-center border-2 border-dashed rounded-2xl border-muted/40 bg-muted/5">
-										<Hash className="size-8 text-muted-foreground/40 mb-2" />
-										<h4 className="text-sm font-semibold text-muted-foreground">
+									<div className="col-span-full flex flex-col items-center justify-center rounded-2xl border-2 border-muted/40 border-dashed bg-muted/5 py-10 text-center">
+										<Hash className="mb-2 size-8 text-muted-foreground/40" />
+										<h4 className="font-semibold text-muted-foreground text-sm">
 											No additional fields defined
 										</h4>
-										<p className="text-xs text-muted-foreground/60 mt-1 max-w-[250px]">
+										<p className="mt-1 max-w-[250px] text-muted-foreground/60 text-xs">
 											Custom labels can be added in the restaurant settings to
 											track more customer data.
 										</p>

@@ -31,8 +31,8 @@ function CustomerVoucherRowBase({
 			/>
 			<div className="flex min-w-0 flex-1 items-center justify-between gap-2">
 				<div className="min-w-0">
-					<p className="truncate text-sm font-medium">{cell.voucher.name}</p>
-					<p className="truncate font-mono text-xs text-muted-foreground">
+					<p className="truncate font-medium text-sm">{cell.voucher.name}</p>
+					<p className="truncate font-mono text-muted-foreground text-xs">
 						{cell.voucher.code}
 					</p>
 				</div>

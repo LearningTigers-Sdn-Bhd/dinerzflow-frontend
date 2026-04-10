@@ -16,16 +16,16 @@ export function MetricCard({
 	return (
 		<div className="rounded-xl border border-border bg-card shadow-xs">
 			<div className="flex flex-row items-center justify-between p-3 pb-1.5">
-				<h3 className="text-muted-foreground text-[10px] font-bold uppercase tracking-wider">
+				<h3 className="font-bold text-[10px] text-muted-foreground uppercase tracking-wider">
 					{title}
 				</h3>
-				<Icon className="text-primary size-3.5" />
+				<Icon className="size-3.5 text-primary" />
 			</div>
 			<div className="p-3 pt-0">
-				<div className="text-foreground text-xl font-black tracking-tight">
+				<div className="font-black text-foreground text-xl tracking-tight">
 					{numberFormatter.format(value)}
 				</div>
-				<p className="text-muted-foreground mt-0.5 line-clamp-1 text-[10px] font-medium">
+				<p className="mt-0.5 line-clamp-1 font-medium text-[10px] text-muted-foreground">
 					{description}
 				</p>
 			</div>

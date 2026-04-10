@@ -104,22 +104,22 @@ export const Route = createFileRoute(
 	}),
 	component: ReservationsRouteComponent,
 	errorComponent: ({ error, reset }) => (
-		<div className="p-10 text-center space-y-4">
-			<h2 className="text-xl font-bold">Failed to load reservations</h2>
+		<div className="space-y-4 p-10 text-center">
+			<h2 className="font-bold text-xl">Failed to load reservations</h2>
 			<p className="text-muted-foreground">{error.message}</p>
 			<button
 				type="button"
 				onClick={reset}
-				className="px-4 py-2 bg-rose-600 text-white rounded-md"
+				className="rounded-md bg-rose-600 px-4 py-2 text-white"
 			>
 				Try again
 			</button>
 		</div>
 	),
 	pendingComponent: () => (
-		<div className="h-full flex flex-col items-center justify-center gap-4 py-20">
-			<div className="size-10 rounded-full border-4 border-rose-600 border-t-transparent animate-spin" />
-			<p className="text-sm font-medium text-muted-foreground">
+		<div className="flex h-full flex-col items-center justify-center gap-4 py-20">
+			<div className="size-10 animate-spin rounded-full border-4 border-rose-600 border-t-transparent" />
+			<p className="font-medium text-muted-foreground text-sm">
 				Preparing reservations dashboard...
 			</p>
 		</div>

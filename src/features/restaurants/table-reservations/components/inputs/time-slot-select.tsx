@@ -48,12 +48,12 @@ export function TimeSlotSelect({
 						<Select.ScrollUpArrow className="flex h-6.25 cursor-default items-center justify-center bg-popover">
 							<ChevronUp className="h-4 w-4" />
 						</Select.ScrollUpArrow>
-						<Select.List className="p-1 max-h-60 overflow-y-auto">
+						<Select.List className="max-h-60 overflow-y-auto p-1">
 							{slots.map((slot) => (
 								<Select.Item
 									key={slot}
 									value={slot}
-									className="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-50"
+									className="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pr-2 pl-8 text-sm outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-50"
 								>
 									<Select.ItemIndicator className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
 										<Check className="h-4 w-4" />

@@ -32,21 +32,21 @@ export function AnalyticsLayout({
 	];
 
 	return (
-		<div className="flex flex-col h-full gap-8 w-full max-w-7xl">
+		<div className="flex h-full w-full max-w-7xl flex-col gap-8">
 			<Heading
 				title="Analytics"
 				description="Monitor your restaurant's performance and marketing campaigns."
 				icon={BarChart2}
 			/>
 
-			<div className="border-b border-border/60">
+			<div className="border-border/60 border-b">
 				<nav className="-mb-px flex space-x-8" aria-label="Tabs">
 					{tabs.map((tab) => (
 						<Link
 							key={tab.name}
 							to={tab.href}
 							className={cn(
-								"whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-all duration-200",
+								"whitespace-nowrap border-b-2 px-1 py-4 font-medium text-sm transition-all duration-200",
 								tab.isActive
 									? "border-primary text-primary shadow-[0_1px_0_0_currentColor]"
 									: "border-transparent text-muted-foreground hover:border-border hover:text-foreground",

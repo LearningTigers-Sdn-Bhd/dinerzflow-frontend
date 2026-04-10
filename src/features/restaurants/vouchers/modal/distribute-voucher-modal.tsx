@@ -89,23 +89,23 @@ export function DistributeVoucherModal({
 				{/* Status alert */}
 				{isError ? (
 					<div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3">
-						<XCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+						<XCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
 						<div>
-							<p className="text-sm font-semibold text-foreground">
+							<p className="font-semibold text-foreground text-sm">
 								Distribution failed
 							</p>
-							<p className="text-xs text-muted-foreground">{result.message}</p>
+							<p className="text-muted-foreground text-xs">{result.message}</p>
 						</div>
 					</div>
 				) : hasSkipped ? (
 					<div className="flex flex-col gap-3">
-						<div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-950/20 px-4 py-3">
-							<AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+						<div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/40 dark:bg-amber-950/20">
+							<AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
 							<div>
-								<p className="text-sm font-semibold text-foreground">
+								<p className="font-semibold text-foreground text-sm">
 									Partially distributed
 								</p>
-								<p className="text-xs text-muted-foreground">
+								<p className="text-muted-foreground text-xs">
 									{result.inserted_count ?? 0} assigned
 									{" · "}
 									{result.skipped_count} skipped — voucher at capacity
@@ -119,7 +119,7 @@ export function DistributeVoucherModal({
 								<div className="flex flex-col gap-2">
 									<div className="flex items-center gap-2 px-1">
 										<AlertCircle className="h-3.5 w-3.5 text-amber-500" />
-										<span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+										<span className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
 											Skipped customers
 										</span>
 									</div>
@@ -128,16 +128,16 @@ export function DistributeVoucherModal({
 											{result.skipped_customers.map((entry) => (
 												<div
 													key={entry.voucher_code}
-													className="rounded-lg border bg-card overflow-hidden"
+													className="overflow-hidden rounded-lg border bg-card"
 												>
-													<div className="flex items-center gap-2 px-3 py-2 bg-muted/50 border-b">
-														<Ticket className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-														<span className="text-xs font-medium truncate">
+													<div className="flex items-center gap-2 border-b bg-muted/50 px-3 py-2">
+														<Ticket className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+														<span className="truncate font-medium text-xs">
 															{entry.voucher_name}
 														</span>
 														<Badge
 															variant="outline"
-															className="font-mono text-xs shrink-0"
+															className="shrink-0 font-mono text-xs"
 														>
 															{entry.voucher_code}
 														</Badge>
@@ -152,10 +152,10 @@ export function DistributeVoucherModal({
 																	<Users className="h-3 w-3 text-muted-foreground" />
 																</div>
 																<div className="min-w-0">
-																	<p className="text-sm font-medium truncate">
+																	<p className="truncate font-medium text-sm">
 																		{c.name}
 																	</p>
-																	<p className="text-xs text-muted-foreground truncate">
+																	<p className="truncate text-muted-foreground text-xs">
 																		{c.email ?? c.phone ?? "—"}
 																	</p>
 																</div>
@@ -170,13 +170,13 @@ export function DistributeVoucherModal({
 							)}
 					</div>
 				) : (
-					<div className="flex items-start gap-3 rounded-lg border border-green-200 bg-green-50 dark:border-green-900/40 dark:bg-green-950/20 px-4 py-3">
-						<CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400 shrink-0 mt-0.5" />
+					<div className="flex items-start gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 dark:border-green-900/40 dark:bg-green-950/20">
+						<CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600 dark:text-green-400" />
 						<div>
-							<p className="text-sm font-semibold text-foreground">
+							<p className="font-semibold text-foreground text-sm">
 								Distributed successfully
 							</p>
-							<p className="text-xs text-muted-foreground">
+							<p className="text-muted-foreground text-xs">
 								{result.inserted_count ?? 0} customer
 								{(result.inserted_count ?? 0) !== 1 ? "s" : ""} assigned to{" "}
 								<span className="font-medium">{voucher.name}</span>

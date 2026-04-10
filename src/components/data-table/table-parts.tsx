@@ -18,7 +18,7 @@ export function DataTableHeader<TData>() {
 								key={header.id}
 								className={cn(
 									sticky &&
-										"sticky z-20 bg-muted/95 backdrop-blur-sm shadow-[0_1px_0_0_hsl(var(--border))]",
+										"sticky z-20 bg-muted/95 shadow-[0_1px_0_0_hsl(var(--border))] backdrop-blur-sm",
 									sticky === "left" && "left-0",
 									sticky === "right" && "right-0",
 								)}

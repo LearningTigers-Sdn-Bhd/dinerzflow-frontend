@@ -29,10 +29,10 @@ export function RestaurantMemberCard({
 		<Card className={cn("overflow-hidden bg-card", className)} {...props}>
 			<CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
 				<div className="space-y-1">
-					<CardTitle className="text-base font-bold">
+					<CardTitle className="font-bold text-base">
 						{member.user_details.name}
 					</CardTitle>
-					<p className="text-xs text-muted-foreground">
+					<p className="text-muted-foreground text-xs">
 						{member.user_details.email}
 					</p>
 				</div>

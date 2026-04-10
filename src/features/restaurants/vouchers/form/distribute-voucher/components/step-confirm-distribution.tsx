@@ -35,9 +35,9 @@ export function StepConfirmDistribution({
 			<div className="flex items-center justify-between gap-3 px-1">
 				<div className="flex items-center gap-2">
 					<Users className="h-4 w-4 text-muted-foreground" />
-					<span className="text-sm font-semibold">Per-customer checklist</span>
+					<span className="font-semibold text-sm">Per-customer checklist</span>
 				</div>
-				<span className="text-xs text-muted-foreground">
+				<span className="text-muted-foreground text-xs">
 					{voucherCount} voucher{voucherCount !== 1 ? "s" : ""}, {customerCount}{" "}
 					customer
 					{customerCount !== 1 ? "s" : ""}

@@ -24,7 +24,7 @@ export const getRestaurantTeamColumns = (
 		cell: ({ row }) => (
 			<div className="flex flex-col">
 				<span className="font-medium">{row.original.user_details.name}</span>
-				<span className="text-xs text-muted-foreground">
+				<span className="text-muted-foreground text-xs">
 					{row.original.user_details.email}
 				</span>
 			</div>

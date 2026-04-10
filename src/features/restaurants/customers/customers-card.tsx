@@ -38,18 +38,18 @@ export function CustomerCard({
 	return (
 		<Card className={cn("overflow-hidden bg-card", className)} {...props}>
 			<CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
-				<div className="space-y-1 min-w-0 flex-1">
-					<CardTitle className="text-base font-bold truncate">
+				<div className="min-w-0 flex-1 space-y-1">
+					<CardTitle className="truncate font-bold text-base">
 						{customer.name}
 					</CardTitle>
-					<div className="flex flex-col gap-0.5 mt-1">
+					<div className="mt-1 flex flex-col gap-0.5">
 						{customer.email && (
-							<p className="text-xs text-muted-foreground truncate">
+							<p className="truncate text-muted-foreground text-xs">
 								{customer.email}
 							</p>
 						)}
 						{customer.phone && (
-							<p className="text-xs text-muted-foreground truncate">
+							<p className="truncate text-muted-foreground text-xs">
 								{customer.phone}
 							</p>
 						)}

@@ -29,7 +29,7 @@ export function DataTableLayout<TData>({
 			<DataTableToolbar />
 
 			<DataTableView mode="desktop">
-				<div className="rounded-md border bg-card overflow-hidden">
+				<div className="overflow-hidden rounded-md border bg-card">
 					<Table>
 						<TableHeader className="bg-muted/50">
 							<DataTableHeader<TData> />

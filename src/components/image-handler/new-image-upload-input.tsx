@@ -51,8 +51,8 @@ export function NewImageUploadInput({
 	const isProcessing = loading;
 
 	return (
-		<div className={cn("flex flex-col gap-3 w-full", className)}>
-			<div className="relative group w-full aspect-[21/9] rounded-xl overflow-hidden border-2 border-dashed border-muted-foreground/20 bg-muted/30 hover:bg-muted/50 transition-colors">
+		<div className={cn("flex w-full flex-col gap-3", className)}>
+			<div className="group relative aspect-[21/9] w-full overflow-hidden rounded-xl border-2 border-muted-foreground/20 border-dashed bg-muted/30 transition-colors hover:bg-muted/50">
 				<input
 					id="cover-upload"
 					type="file"
@@ -63,7 +63,7 @@ export function NewImageUploadInput({
 				/>
 
 				{hasImage ? (
-					<div className="relative w-full h-full">
+					<div className="relative h-full w-full">
 						{previewUrl ? (
 							<img
 								src={previewUrl}
@@ -83,7 +83,7 @@ export function NewImageUploadInput({
 							htmlFor="cover-upload"
 							className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100"
 						>
-							<span className="text-sm font-medium text-white px-4 py-2 rounded-lg border border-white/40 backdrop-blur-sm">
+							<span className="rounded-lg border border-white/40 px-4 py-2 font-medium text-sm text-white backdrop-blur-sm">
 								Click to change
 							</span>
 						</Label>
@@ -93,10 +93,10 @@ export function NewImageUploadInput({
 						htmlFor="cover-upload"
 						className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
 					>
-						<div className="p-3 bg-background/50 rounded-full border border-muted-foreground/10 group-hover:scale-110 transition-transform">
+						<div className="rounded-full border border-muted-foreground/10 bg-background/50 p-3 transition-transform group-hover:scale-110">
 							<ImagePlus className="h-6 w-6" />
 						</div>
-						<span className="text-sm font-medium">Add cover image</span>
+						<span className="font-medium text-sm">Add cover image</span>
 					</Label>
 				)}
 
@@ -111,7 +111,7 @@ export function NewImageUploadInput({
 				<button
 					type="button"
 					onClick={handleRemove}
-					className="flex items-center gap-1.5 text-destructive hover:text-destructive/80 transition-colors text-sm font-medium self-start px-1"
+					className="flex items-center gap-1.5 self-start px-1 font-medium text-destructive text-sm transition-colors hover:text-destructive/80"
 				>
 					<X className="h-4 w-4" />
 					Remove cover

@@ -41,7 +41,7 @@ export function CustomerVoucherConfirmationList({
 
 	if (customers.length === 0 || vouchers.length === 0) {
 		return (
-			<div className="rounded-lg border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+			<div className="rounded-lg border bg-card px-4 py-6 text-center text-muted-foreground text-sm">
 				Select vouchers and customers to preview confirmation details.
 			</div>
 		);

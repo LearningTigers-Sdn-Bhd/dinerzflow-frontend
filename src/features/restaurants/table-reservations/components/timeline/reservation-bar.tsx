@@ -68,20 +68,20 @@ export function ReservationBar({
 	return (
 		<div
 			className={cn(
-				"group absolute top-2 bottom-2 rounded-md border px-1 py-1 text-left text-[10px] font-medium shadow-sm z-20",
+				"group absolute top-2 bottom-2 z-20 rounded-md border px-1 py-1 text-left font-medium text-[10px] shadow-sm",
 				isSeated &&
-					"bg-red-500/15 border-red-500 text-red-700 dark:text-red-400",
+					"border-red-500 bg-red-500/15 text-red-700 dark:text-red-400",
 				isPending &&
-					"bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-400",
+					"border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-400",
 				isMoved &&
-					"bg-blue-500/15 border-blue-500 text-blue-700 dark:text-blue-400",
+					"border-blue-500 bg-blue-500/15 text-blue-700 dark:text-blue-400",
 			)}
 			style={{
 				left: `${offset}px`,
 				width: `${width - 4}px`,
 			}}
 		>
-			<div className="truncate font-bold pr-4">{reservation.customer.name}</div>
+			<div className="truncate pr-4 font-bold">{reservation.customer.name}</div>
 			<div className="truncate opacity-80">{reservation.party_size}p</div>
 
 			<DropdownMenu>
@@ -91,7 +91,7 @@ export function ReservationBar({
 							type="button"
 							variant="ghost"
 							size="icon"
-							className="absolute right-0.5 top-1/2 -translate-y-1/2 h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity"
+							className="absolute top-1/2 right-0.5 h-5 w-5 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100"
 							onClick={(e) => e.stopPropagation()}
 						>
 							<HugeiconsIcon icon={MoreHorizontalIcon} className="h-3 w-3" />

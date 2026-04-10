@@ -23,20 +23,20 @@ export function SelectedTableSidebar() {
 	return (
 		<div className="flex h-full flex-col">
 			{/* Header */}
-			<div className="flex items-center gap-2 px-4 py-3 border-b bg-muted/30 sticky top-0 z-10">
+			<div className="sticky top-0 z-10 flex items-center gap-2 border-b bg-muted/30 px-4 py-3">
 				<Button
 					variant="ghost"
 					size="icon"
-					className="size-8 -ml-2"
+					className="-ml-2 size-8"
 					onClick={() => setOpenTableId(null)}
 				>
 					<ChevronLeft className="size-4" />
 				</Button>
-				<div className="flex-1 min-w-0">
-					<h3 className="text-sm font-bold truncate">
+				<div className="min-w-0 flex-1">
+					<h3 className="truncate font-bold text-sm">
 						Table {table.table_number}
 					</h3>
-					<p className="text-[10px] text-muted-foreground uppercase font-semibold">
+					<p className="font-semibold text-[10px] text-muted-foreground uppercase">
 						{table.capacity} Seats • {table.shape}
 					</p>
 				</div>
@@ -48,11 +48,11 @@ export function SelectedTableSidebar() {
 			</div>
 
 			{/* Actions */}
-			<div className="p-4 grid grid-cols-2 gap-2 border-b bg-background">
+			<div className="grid grid-cols-2 gap-2 border-b bg-background p-4">
 				<Button
 					size="sm"
 					variant="outline"
-					className="h-9 text-xs gap-1.5"
+					className="h-9 gap-1.5 text-xs"
 					disabled={
 						!permissions.canCreateReservations || table.maintenance_status
 					}
@@ -63,7 +63,7 @@ export function SelectedTableSidebar() {
 				</Button>
 				<Button
 					size="sm"
-					className="h-9 text-xs gap-1.5 bg-rose-600 hover:bg-rose-700 text-white"
+					className="h-9 gap-1.5 bg-rose-600 text-white text-xs hover:bg-rose-700"
 					disabled={
 						!permissions.canCreateReservations || table.maintenance_status
 					}
@@ -76,17 +76,17 @@ export function SelectedTableSidebar() {
 
 			{/* Reservations List */}
 			<div className="flex-1 overflow-y-auto">
-				<div className="p-4 space-y-4">
+				<div className="space-y-4 p-4">
 					<div className="flex items-center gap-2">
 						<Info className="size-3.5 text-muted-foreground" />
-						<span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+						<span className="font-bold text-[11px] text-muted-foreground uppercase tracking-wider">
 							Bookings for today
 						</span>
 					</div>
 
 					{tableReservations.length === 0 ? (
-						<div className="py-10 text-center border-2 border-dashed rounded-xl bg-muted/5">
-							<p className="text-xs text-muted-foreground">
+						<div className="rounded-xl border-2 border-dashed bg-muted/5 py-10 text-center">
+							<p className="text-muted-foreground text-xs">
 								No upcoming reservations for this table
 							</p>
 						</div>

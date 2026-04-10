@@ -31,7 +31,7 @@ function DialogOverlay({
 		<DialogPrimitive.Backdrop
 			data-slot="dialog-overlay"
 			className={cn(
-				"data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 isolate z-50",
+				"data-closed:fade-out-0 data-open:fade-in-0 fixed inset-0 isolate z-50 bg-black/10 duration-100 data-closed:animate-out data-open:animate-in supports-backdrop-filter:backdrop-blur-xs",
 				className,
 			)}
 			{...props}
@@ -56,11 +56,11 @@ function DialogContent({
 				data-slot="dialog-content"
 				data-variant={variant}
 				className={cn(
-					"bg-background data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 text-sm duration-100 fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none group",
+					"data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 group fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 bg-background text-sm outline-none duration-100 data-closed:animate-out data-open:animate-in",
 					variant === "default" &&
-						"grid gap-4 ring-foreground/10 max-w-[calc(100%-2rem)] rounded-xl p-4 ring-1 sm:max-w-sm",
+						"grid max-w-[calc(100%-2rem)] gap-4 rounded-xl p-4 ring-1 ring-foreground/10 sm:max-w-sm",
 					variant === "fullscreen" &&
-						"flex flex-col inset-0 h-dvh max-w-none translate-x-0 translate-y-0 p-0",
+						"inset-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col p-0",
 					className,
 				)}
 				{...props}
@@ -94,7 +94,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 		<div
 			data-slot="dialog-header"
 			className={cn(
-				"gap-1 flex flex-col",
+				"flex flex-col gap-1",
 				"group-data-[variant=fullscreen]:px-8 group-data-[variant=fullscreen]:pt-6 group-data-[variant=fullscreen]:pb-0",
 				className,
 			)}
@@ -115,8 +115,8 @@ function DialogFooter({
 		<div
 			data-slot="dialog-footer"
 			className={cn(
-				"bg-muted/50 -mx-4 -mb-4 rounded-b-xl border-t p-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-				"group-data-[variant=fullscreen]:m-0 group-data-[variant=fullscreen]:rounded-none group-data-[variant=fullscreen]:px-8 group-data-[variant=fullscreen]:py-8 group-data-[variant=fullscreen]:md:pb-16 group-data-[variant=fullscreen]:sm:justify-between",
+				"-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+				"group-data-[variant=fullscreen]:m-0 group-data-[variant=fullscreen]:rounded-none group-data-[variant=fullscreen]:px-8 group-data-[variant=fullscreen]:py-8 group-data-[variant=fullscreen]:sm:justify-between group-data-[variant=fullscreen]:md:pb-16",
 				className,
 			)}
 			{...props}
@@ -135,7 +135,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
 	return (
 		<DialogPrimitive.Title
 			data-slot="dialog-title"
-			className={cn("text-base leading-none font-medium", className)}
+			className={cn("font-medium text-base leading-none", className)}
 			{...props}
 		/>
 	);
@@ -149,7 +149,7 @@ function DialogDescription({
 		<DialogPrimitive.Description
 			data-slot="dialog-description"
 			className={cn(
-				"text-muted-foreground *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3",
+				"text-muted-foreground text-sm *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
 				className,
 			)}
 			{...props}

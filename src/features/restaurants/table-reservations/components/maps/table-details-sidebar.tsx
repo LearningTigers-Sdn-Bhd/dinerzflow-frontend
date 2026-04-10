@@ -19,17 +19,17 @@ export function TableDetailsSidebar() {
 
 	return (
 		<div className="flex h-full flex-col overflow-hidden">
-			<div className="flex items-center justify-between gap-2 px-4 py-3 border-b bg-background shadow-sm sticky top-0 z-10">
+			<div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b bg-background px-4 py-3 shadow-sm">
 				<div className="flex items-center gap-2">
-					<span className="text-sm font-bold tracking-tight">Reservations</span>
-					<span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+					<span className="font-bold text-sm tracking-tight">Reservations</span>
+					<span className="rounded-full bg-muted px-2 py-0.5 font-medium text-muted-foreground text-xs">
 						{activeReservationsCount}
 					</span>
 				</div>
 				{permissions.canCreateReservations ? (
 					<Button
 						size="sm"
-						className="h-8 bg-rose-600 hover:bg-rose-700 text-white shadow-sm"
+						className="h-8 bg-rose-600 text-white shadow-sm hover:bg-rose-700"
 						onClick={() => onReserve()}
 					>
 						<Plus className="mr-1 size-3.5" />
@@ -38,7 +38,7 @@ export function TableDetailsSidebar() {
 				) : null}
 			</div>
 
-			<ScrollArea className="flex-1 h-0">
+			<ScrollArea className="h-0 flex-1">
 				<ReservationListByTime />
 			</ScrollArea>
 		</div>
