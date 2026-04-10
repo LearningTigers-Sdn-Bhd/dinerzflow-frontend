@@ -1,7 +1,6 @@
 import { LayoutGrid, Power, PowerOff } from "lucide-react";
 import {
 	type DataTableConfig,
-	DataTableEmpty,
 	DataTableLayout,
 	DataTableProvider,
 	DataTableSkeleton,
@@ -9,6 +8,7 @@ import {
 import type { Voucher } from "@/server/api/vouchers/schema";
 import { voucherColumns } from "./columns";
 import { useVoucherTableState } from "./context-provider";
+import { VoucherPickerMobileList } from "./mobile-list";
 
 const voucherTableConfig: DataTableConfig<Voucher> = {
 	search: {
@@ -82,7 +82,7 @@ export function VoucherPickerTable({
 			}}
 		>
 			<DataTableLayout<Voucher>
-				mobileList={<DataTableEmpty />}
+				mobileList={<VoucherPickerMobileList />}
 				showBulkActions={false}
 			/>
 		</DataTableProvider>
