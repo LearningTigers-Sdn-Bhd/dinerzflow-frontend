@@ -23,16 +23,16 @@ export function ParametersTable({
 	if (!hasParams) return null;
 
 	return (
-		<div className="rounded-lg border bg-card/30 overflow-hidden">
+		<div className="overflow-hidden rounded-lg border bg-card/30">
 			<Table>
 				<TableHeader className="bg-muted/50">
-					<TableRow className="hover:bg-transparent border-b">
-						<TableHead className="w-[200px] font-bold py-4">
+					<TableRow className="border-b hover:bg-transparent">
+						<TableHead className="w-[200px] py-4 font-bold">
 							Parameter
 						</TableHead>
-						<TableHead className="w-[120px] font-bold py-4">Required</TableHead>
-						<TableHead className="font-bold py-4">Description</TableHead>
-						<TableHead className="w-[180px] font-bold py-4 text-right">
+						<TableHead className="w-[120px] py-4 font-bold">Required</TableHead>
+						<TableHead className="py-4 font-bold">Description</TableHead>
+						<TableHead className="w-[180px] py-4 text-right font-bold">
 							Example
 						</TableHead>
 					</TableRow>
@@ -61,14 +61,14 @@ function ParameterRow({
 	isPath?: boolean;
 }) {
 	return (
-		<TableRow className="hover:bg-muted/20 border-b last:border-0">
+		<TableRow className="border-b last:border-0 hover:bg-muted/20">
 			<TableCell className="py-4">
 				<div className="flex flex-col gap-1">
-					<span className="font-mono font-bold text-primary">
+					<span className="font-bold font-mono text-primary">
 						{isPath ? ":" : ""}
 						{param.name}
 					</span>
-					<span className="text-xs text-muted-foreground font-mono">
+					<span className="font-mono text-muted-foreground text-xs">
 						{param.type}
 					</span>
 				</div>
@@ -77,14 +77,14 @@ function ParameterRow({
 				{param.required ? (
 					<Badge
 						variant="default"
-						className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/10"
+						className="border-primary/20 bg-primary/10 text-primary hover:bg-primary/10"
 					>
 						Required
 					</Badge>
 				) : (
 					<Badge
 						variant="outline"
-						className="text-muted-foreground border-muted-foreground/20"
+						className="border-muted-foreground/20 text-muted-foreground"
 					>
 						Optional
 					</Badge>
@@ -92,18 +92,18 @@ function ParameterRow({
 			</TableCell>
 			<TableCell className="py-4">
 				<div className="space-y-1.5">
-					<p className="text-sm text-foreground leading-relaxed">
+					<p className="text-foreground text-sm leading-relaxed">
 						{param.description}
 					</p>
 					{param.enum && (
-						<div className="flex flex-wrap gap-1.5 items-center">
-							<span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+						<div className="flex flex-wrap items-center gap-1.5">
+							<span className="font-bold text-[10px] text-muted-foreground uppercase tracking-wider">
 								Allowed:
 							</span>
 							{param.enum.map((val) => (
 								<code
 									key={val}
-									className="bg-muted px-1.5 py-0.5 rounded text-[11px] font-mono border"
+									className="rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px]"
 								>
 									{val}
 								</code>
@@ -112,10 +112,10 @@ function ParameterRow({
 					)}
 					{param.default !== undefined && (
 						<div className="flex items-center gap-1.5">
-							<span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+							<span className="font-bold text-[10px] text-muted-foreground uppercase tracking-wider">
 								Default:
 							</span>
-							<code className="bg-muted px-1.5 py-0.5 rounded text-[11px] font-mono border italic">
+							<code className="rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px] italic">
 								{String(param.default)}
 							</code>
 						</div>
@@ -124,11 +124,11 @@ function ParameterRow({
 			</TableCell>
 			<TableCell className="py-4 text-right">
 				{param.example ? (
-					<code className="bg-primary/5 px-2 py-1 rounded text-xs font-mono text-primary border border-primary/10">
+					<code className="rounded border border-primary/10 bg-primary/5 px-2 py-1 font-mono text-primary text-xs">
 						{String(param.example)}
 					</code>
 				) : (
-					<span className="text-xs text-muted-foreground italic">—</span>
+					<span className="text-muted-foreground text-xs italic">—</span>
 				)}
 			</TableCell>
 		</TableRow>

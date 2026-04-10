@@ -46,7 +46,7 @@ export function OutboundEndpointsPage({ publicId }: { publicId: string }) {
 				return (
 					<section key={category.id} className="space-y-6">
 						<div className="flex items-center gap-4">
-							<h3 className="text-lg font-semibold capitalize tracking-tight">
+							<h3 className="font-semibold text-lg capitalize tracking-tight">
 								{category.label}
 							</h3>
 							<div className="h-px flex-1 bg-border" />

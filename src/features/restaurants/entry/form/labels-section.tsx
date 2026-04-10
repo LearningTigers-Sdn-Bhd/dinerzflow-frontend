@@ -33,13 +33,13 @@ export const LabelsSection = withForm({
 											const labelValue = subField.state.value?.label ?? "";
 
 											return (
-												<div className="group relative flex flex-col gap-3 rounded-xl border bg-card/50 p-4 transition-all hover:bg-card hover:shadow-xl hover:shadow-primary/5 hover:border-primary/30 animate-in fade-in slide-in-from-top-2 duration-300">
+												<div className="group fade-in slide-in-from-top-2 relative flex animate-in flex-col gap-3 rounded-xl border bg-card/50 p-4 transition-all duration-300 hover:border-primary/30 hover:bg-card hover:shadow-primary/5 hover:shadow-xl">
 													<div className="flex items-center justify-between">
 														<div className="flex items-center gap-2">
 															<div className="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary">
 																<Hash className="size-3.5" />
 															</div>
-															<Label className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/80">
+															<Label className="font-bold text-[11px] text-muted-foreground/80 uppercase tracking-widest">
 																Label {i + 1}
 															</Label>
 														</div>
@@ -48,7 +48,7 @@ export const LabelsSection = withForm({
 															type="button"
 															variant="ghost"
 															size="icon"
-															className="size-7 text-muted-foreground/50 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive"
+															className="size-7 text-muted-foreground/50 opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
 															onClick={() => {
 																if (subField.state.value?.id) {
 																	subField.handleChange({
@@ -77,20 +77,20 @@ export const LabelsSection = withForm({
 															}}
 															placeholder="e.g. VIP Member"
 															className={cn(
-																"h-9 font-medium shadow-none border-muted-foreground/20 focus-visible:ring-primary/30",
+																"h-9 border-muted-foreground/20 font-medium shadow-none focus-visible:ring-primary/30",
 																subField.state.meta.errors &&
 																	"border-destructive focus-visible:ring-destructive",
 															)}
 														/>
 
 														<div className="flex items-center justify-between px-0.5">
-															<p className="text-[10px] font-mono text-muted-foreground/60 italic truncate max-w-[80%]">
+															<p className="max-w-[80%] truncate font-mono text-[10px] text-muted-foreground/60 italic">
 																{labelValue
 																	? `payload: ${previewSlug(labelValue)}`
 																	: "waiting for input..."}
 															</p>
 															{subField.state.meta.errors && (
-																<span className="text-[10px] font-bold text-destructive animate-pulse">
+																<span className="animate-pulse font-bold text-[10px] text-destructive">
 																	Error
 																</span>
 															)}
@@ -98,7 +98,7 @@ export const LabelsSection = withForm({
 													</div>
 
 													{subField.state.meta.errors ? (
-														<p className="text-[10px] text-destructive font-medium px-0.5 leading-tight">
+														<p className="px-0.5 font-medium text-[10px] text-destructive leading-tight">
 															{subField.state.meta.errors.join(", ")}
 														</p>
 													) : null}
@@ -110,14 +110,14 @@ export const LabelsSection = withForm({
 
 								{(field.state.value?.filter((v) => !v._destroy).length ?? 0) ===
 									0 && (
-									<div className="col-span-full flex flex-col items-center justify-center py-20 text-center border-2 border-dashed rounded-2xl border-muted/40 bg-muted/5 transition-colors hover:bg-muted/10">
-										<div className="rounded-full bg-muted/20 p-4 mb-4">
+									<div className="col-span-full flex flex-col items-center justify-center rounded-2xl border-2 border-muted/40 border-dashed bg-muted/5 py-20 text-center transition-colors hover:bg-muted/10">
+										<div className="mb-4 rounded-full bg-muted/20 p-4">
 											<Hash className="size-8 text-muted-foreground/40" />
 										</div>
-										<h4 className="text-sm font-semibold text-muted-foreground">
+										<h4 className="font-semibold text-muted-foreground text-sm">
 											No custom labels
 										</h4>
-										<p className="text-xs text-muted-foreground/60 max-w-[200px] mt-1">
+										<p className="mt-1 max-w-[200px] text-muted-foreground/60 text-xs">
 											Click the "Add Label" button above to start categorizing
 											your customers.
 										</p>

@@ -60,7 +60,7 @@ export function RevealApiKeyModal({
 					}}
 				>
 					<DialogHeader>
-						<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 mb-2">
+						<div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
 							<Eye className="h-6 w-6 text-amber-600" />
 						</div>
 						<DialogTitle>Verify your Identity</DialogTitle>
@@ -123,7 +123,7 @@ export function RevealApiKeyModal({
 
 					<div className="rounded-lg border bg-muted p-4">
 						<div className="flex items-center justify-between gap-2">
-							<code className="break-all font-mono text-sm font-semibold">
+							<code className="break-all font-mono font-semibold text-sm">
 								{revealedToken}
 							</code>
 							<Button

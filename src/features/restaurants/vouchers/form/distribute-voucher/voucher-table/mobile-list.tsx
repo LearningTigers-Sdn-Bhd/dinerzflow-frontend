@@ -41,10 +41,10 @@ export function VoucherPickerMobileList() {
 						<CardContent className="p-4">
 							<div className="flex items-start justify-between gap-3">
 								<div className="min-w-0">
-									<p className="truncate text-sm font-semibold">
+									<p className="truncate font-semibold text-sm">
 										{voucher.name}
 									</p>
-									<p className="truncate font-mono text-xs text-muted-foreground">
+									<p className="truncate font-mono text-muted-foreground text-xs">
 										{voucher.code}
 									</p>
 								</div>

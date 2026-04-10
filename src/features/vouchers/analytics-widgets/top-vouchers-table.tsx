@@ -23,7 +23,7 @@ export function TopVouchersTable({ vouchers }: TopVouchersTableProps) {
 			</CardHeader>
 			<CardContent>
 				{vouchers.length === 0 ? (
-					<div className="flex items-center justify-center py-8 text-sm text-muted-foreground border border-dashed rounded-md">
+					<div className="flex items-center justify-center rounded-md border border-dashed py-8 text-muted-foreground text-sm">
 						No voucher data available.
 					</div>
 				) : (
@@ -31,15 +31,15 @@ export function TopVouchersTable({ vouchers }: TopVouchersTableProps) {
 						{vouchers.map((voucher) => (
 							<div
 								key={voucher.code}
-								className="flex items-center justify-between gap-3 pb-3 border-b last:border-0 last:pb-0"
+								className="flex items-center justify-between gap-3 border-b pb-3 last:border-0 last:pb-0"
 							>
 								<div className="min-w-0 flex-1">
-									<p className="text-sm font-medium truncate">{voucher.name}</p>
-									<div className="flex items-center gap-2 mt-1">
-										<Badge variant="secondary" className="text-[10px] shrink-0">
+									<p className="truncate font-medium text-sm">{voucher.name}</p>
+									<div className="mt-1 flex items-center gap-2">
+										<Badge variant="secondary" className="shrink-0 text-[10px]">
 											{voucher.code}
 										</Badge>
-										<span className="text-xs text-muted-foreground">
+										<span className="text-muted-foreground text-xs">
 											{voucher.distributions} distributed
 										</span>
 									</div>
@@ -48,8 +48,8 @@ export function TopVouchersTable({ vouchers }: TopVouchersTableProps) {
 									<p
 										className={
 											voucher.rate > 0
-												? "text-sm font-semibold text-primary"
-												: "text-sm font-semibold text-muted-foreground"
+												? "font-semibold text-primary text-sm"
+												: "font-semibold text-muted-foreground text-sm"
 										}
 									>
 										{voucher.rate.toFixed(1)}%

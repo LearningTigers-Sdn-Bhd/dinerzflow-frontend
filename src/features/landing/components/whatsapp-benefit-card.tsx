@@ -26,12 +26,12 @@ export function WhatsappBenefitCard({
 			>
 				<div className="flex flex-col gap-6">
 					<Icon className="h-8 w-8 text-emerald-300" strokeWidth={1.8} />
-					<h3 className="h-16 pb-3 text-xl font-black uppercase tracking-tight text-emerald-300">
+					<h3 className="h-16 pb-3 font-black text-emerald-300 text-xl uppercase tracking-tight">
 						{title}
 					</h3>
 				</div>
 
-				<ul className="space-y-2 text-sm leading-relaxed text-stone-200">
+				<ul className="space-y-2 text-sm text-stone-200 leading-relaxed">
 					{points.map((point) => (
 						<li key={point} className="flex items-start gap-2.5">
 							<span className="mt-2 h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -50,7 +50,7 @@ export function WhatsappBenefitCard({
 							<div className="rounded-lg border border-emerald-300/25 bg-emerald-500/15 p-2 text-emerald-300">
 								<Icon className="h-5 w-5" strokeWidth={1.8} />
 							</div>
-							<p className="text-sm font-black uppercase tracking-tight text-white">
+							<p className="font-black text-sm text-white uppercase tracking-tight">
 								{title}
 							</p>
 						</div>
@@ -58,7 +58,7 @@ export function WhatsappBenefitCard({
 					</CollapsibleTrigger>
 
 					<CollapsibleContent className="px-4 pb-4">
-						<ul className="space-y-2 text-sm leading-relaxed text-stone-200">
+						<ul className="space-y-2 text-sm text-stone-200 leading-relaxed">
 							{points.map((point) => (
 								<li key={point} className="flex items-start gap-2.5">
 									<span className="mt-2 h-1.5 w-1.5 rounded-full bg-emerald-400" />

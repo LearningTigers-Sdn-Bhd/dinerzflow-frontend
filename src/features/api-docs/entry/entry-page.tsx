@@ -13,7 +13,7 @@ export function ApiDocsEntryPage({ publicId }: ApiDocsEntryPageProps) {
 		<div className="space-y-10">
 			<ApiDocsEntryHeading />
 
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+			<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 				{domains.map((domain) => (
 					<ApiDocsCard
 						key={domain.id}
@@ -27,7 +27,7 @@ export function ApiDocsEntryPage({ publicId }: ApiDocsEntryPageProps) {
 			</div>
 
 			{domains.length === 0 && (
-				<div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
+				<div className="flex flex-col items-center justify-center space-y-4 py-20 text-center">
 					<p className="text-muted-foreground italic">
 						No documentation domains are currently available for this
 						restaurant.

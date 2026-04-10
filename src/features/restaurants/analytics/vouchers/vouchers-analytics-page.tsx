@@ -40,7 +40,7 @@ export function VouchersAnalyticsPage({
 			/>
 
 			{/* Row 3: 3-col grid — recent redemptions (2/3) + top vouchers (1/3) */}
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+			<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
 				<div className="lg:col-span-2">
 					<RecentActivityList
 						activities={data.recent_activity}

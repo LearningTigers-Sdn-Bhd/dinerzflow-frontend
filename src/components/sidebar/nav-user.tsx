@@ -94,13 +94,13 @@ export function UserInfo({ user, className }: UserInfoProps) {
 		<div
 			className={
 				className ??
-				"bg-sidebar-accent/40 rounded-lg px-2 py-2 flex items-center gap-2"
+				"flex items-center gap-2 rounded-lg bg-sidebar-accent/40 px-2 py-2"
 			}
 		>
 			<UserAvatar user={user} />
 			<div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
 				<span className="truncate font-medium">{user.name}</span>
-				<span className="truncate text-xs text-muted-foreground">
+				<span className="truncate text-muted-foreground text-xs">
 					{user.email}
 				</span>
 			</div>
@@ -176,7 +176,7 @@ export function NavUser({ user, mode = "dropdown" }: UserProps) {
 							<DropdownMenuLabel className="p-0 font-normal">
 								<UserInfo
 									user={user}
-									className="px-1 py-1.5 flex items-center gap-2"
+									className="flex items-center gap-2 px-1 py-1.5"
 								/>
 							</DropdownMenuLabel>
 						</DropdownMenuGroup>

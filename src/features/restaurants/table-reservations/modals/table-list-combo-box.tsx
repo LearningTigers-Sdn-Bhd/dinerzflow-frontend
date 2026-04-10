@@ -79,7 +79,7 @@ export function TableListComboBox({
 	);
 
 	return (
-		<div className="space-y-1 w-full">
+		<div className="w-full space-y-1">
 			<div className="flex items-center justify-between">
 				<Label htmlFor={id}>
 					Tables <span className="text-destructive">*</span>
@@ -89,7 +89,7 @@ export function TableListComboBox({
 						type="button"
 						variant="ghost"
 						size="sm"
-						className="h-7 px-2 text-rose-600 hover:text-rose-700 hover:bg-rose-50 gap-1.5 font-medium"
+						className="h-7 gap-1.5 px-2 font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700"
 						onClick={onAutoAssign}
 						disabled={isSuggesting}
 					>
@@ -108,11 +108,11 @@ export function TableListComboBox({
 								variant="outline"
 								role="combobox"
 								aria-expanded={open}
-								className="h-auto min-h-9 w-full flex! justify-between hover:bg-transparent px-3 py-1.5"
+								className="flex! h-auto min-h-9 w-full justify-between px-3 py-1.5 hover:bg-transparent"
 							/>
 						}
 					>
-						<div className="flex flex-wrap items-center gap-1 pr-2.5 flex-1 text-left">
+						<div className="flex flex-1 flex-wrap items-center gap-1 pr-2.5 text-left">
 							{selectedIds.length > 0 ? (
 								<>
 									{visibleItems.map((tableId) => {
@@ -121,13 +121,13 @@ export function TableListComboBox({
 											<Badge
 												key={tableId}
 												variant="secondary"
-												className="rounded-sm font-medium pr-1"
+												className="rounded-sm pr-1 font-medium"
 											>
 												T{table?.table_number || tableId}
 												<Button
 													variant="ghost"
 													size="icon"
-													className="size-4 ml-1 hover:bg-transparent"
+													className="ml-1 size-4 hover:bg-transparent"
 													onClick={(e) => {
 														e.stopPropagation();
 														removeSelection(tableId);
@@ -146,7 +146,7 @@ export function TableListComboBox({
 												e.stopPropagation();
 												setExpanded((prev) => !prev);
 											}}
-											className="rounded-sm cursor-pointer hover:bg-accent"
+											className="cursor-pointer rounded-sm hover:bg-accent"
 										>
 											{expanded ? "Show Less" : `+${hiddenCount} more`}
 										</Badge>
@@ -157,7 +157,7 @@ export function TableListComboBox({
 							)}
 						</div>
 						<ChevronsUpDownIcon
-							className="text-muted-foreground/80 shrink-0 size-4"
+							className="size-4 shrink-0 text-muted-foreground/80"
 							aria-hidden="true"
 						/>
 					</PopoverTrigger>
@@ -173,12 +173,12 @@ export function TableListComboBox({
 											value={String(table.id)}
 											onSelect={() => toggleSelection(table.id)}
 										>
-											<div className="flex items-center gap-2 flex-1">
+											<div className="flex flex-1 items-center gap-2">
 												<span className="truncate">
 													Table T{table.table_number}
 												</span>
 												{table.capacity > 0 && (
-													<span className="text-xs text-muted-foreground">
+													<span className="text-muted-foreground text-xs">
 														({table.capacity} seats)
 													</span>
 												)}
@@ -196,7 +196,7 @@ export function TableListComboBox({
 			</div>
 
 			{visibleErrors.length > 0 && (
-				<p className="text-xs text-destructive">{visibleErrors.join(", ")}</p>
+				<p className="text-destructive text-xs">{visibleErrors.join(", ")}</p>
 			)}
 		</div>
 	);

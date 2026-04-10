@@ -98,24 +98,24 @@ export function RedemptionTrendsChart({
 	return (
 		<Card className="h-full">
 			<CardHeader>
-				<div className="flex items-start justify-between gap-4 flex-wrap">
+				<div className="flex flex-wrap items-start justify-between gap-4">
 					<div>
 						<CardTitle>Redemption Trends</CardTitle>
 						<CardDescription className="mt-1">{periodLabel}</CardDescription>
 					</div>
 
 					<div className="flex items-center gap-2">
-						<div className="flex rounded-lg border border-border overflow-hidden">
+						<div className="flex overflow-hidden rounded-lg border border-border">
 							{PERIODS.map((p) => (
 								<button
 									key={p.value}
 									type="button"
 									onClick={() => onPeriodChange(p.value)}
 									className={cn(
-										"px-3 h-8 text-sm font-medium transition-colors border-r border-border last:border-r-0",
+										"h-8 border-border border-r px-3 font-medium text-sm transition-colors last:border-r-0",
 										period === p.value
 											? "bg-primary text-primary-foreground"
-											: "bg-background hover:bg-muted text-foreground",
+											: "bg-background text-foreground hover:bg-muted",
 									)}
 								>
 									{p.label}
@@ -129,7 +129,7 @@ export function RedemptionTrendsChart({
 									<Button
 										variant="outline"
 										size="sm"
-										className="gap-1.5 text-sm font-normal"
+										className="gap-1.5 font-normal text-sm"
 									/>
 								}
 							>
@@ -154,13 +154,13 @@ export function RedemptionTrendsChart({
 
 			<CardContent>
 				{!isMounted || trends.length === 0 ? (
-					<div className="flex items-center justify-center h-[300px] text-sm text-muted-foreground border border-dashed rounded-md">
+					<div className="flex h-[300px] items-center justify-center rounded-md border border-dashed text-muted-foreground text-sm">
 						{!isMounted ? "Loading chart..." : "No trend data available."}
 					</div>
 				) : (
 					<ChartContainer
 						config={chartConfig}
-						className="h-[300px] w-full min-w-0 aspect-auto"
+						className="aspect-auto h-[300px] w-full min-w-0"
 					>
 						<BarChart
 							accessibilityLayer

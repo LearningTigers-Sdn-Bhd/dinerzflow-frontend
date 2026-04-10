@@ -23,7 +23,7 @@ export function StepSelectCustomers({
 			<div className="mb-4">
 				<Heading icon={Users} title="Select Customers">
 					{customerCount > 0 ? (
-						<span className="text-xs font-medium text-muted-foreground">
+						<span className="font-medium text-muted-foreground text-xs">
 							{customerCount} selected
 						</span>
 					) : null}

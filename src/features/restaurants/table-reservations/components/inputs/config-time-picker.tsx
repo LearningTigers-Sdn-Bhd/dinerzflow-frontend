@@ -76,7 +76,7 @@ export function ConfigTimePicker({
 				>
 					{hour}
 				</DropdownMenuTrigger>
-				<DropdownMenuContent className="min-w-[60px] max-h-60 overflow-y-auto">
+				<DropdownMenuContent className="max-h-60 min-w-[60px] overflow-y-auto">
 					<DropdownMenuRadioGroup
 						value={hour}
 						onValueChange={(val) => handleUpdate({ hour: val })}
@@ -98,7 +98,7 @@ export function ConfigTimePicker({
 				>
 					{minute}
 				</DropdownMenuTrigger>
-				<DropdownMenuContent className="min-w-[60px] max-h-60 overflow-y-auto">
+				<DropdownMenuContent className="max-h-60 min-w-[60px] overflow-y-auto">
 					<DropdownMenuRadioGroup
 						value={minute}
 						onValueChange={(val) => handleUpdate({ minute: val })}
@@ -117,7 +117,7 @@ export function ConfigTimePicker({
 				<DropdownMenuTrigger
 					className={cn(
 						triggerBaseClassName,
-						"min-w-[45px] border-l-0! rounded-r-lg",
+						"min-w-[45px] rounded-r-lg border-l-0!",
 					)}
 					disabled={disabled}
 				>

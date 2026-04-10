@@ -10,10 +10,10 @@ export function RestaurantDetailsModal({
 	return (
 		<div className="space-y-6 py-2">
 			<div className="space-y-2">
-				<h2 className="text-2xl font-bold tracking-tight text-primary">
+				<h2 className="font-bold text-2xl text-primary tracking-tight">
 					{restaurant.name}
 				</h2>
-				<p className="text-sm text-accent leading-relaxed italic">
+				<p className="text-accent text-sm italic leading-relaxed">
 					{restaurant.description || "No description provided."}
 				</p>
 			</div>
@@ -30,10 +30,10 @@ export function RestaurantDetailsModal({
 				/>
 			</div>
 
-			<div className="bg-primary/5 p-4 rounded-xl border border-primary/10 flex items-start gap-3 mt-4">
-				<Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+			<div className="mt-4 flex items-start gap-3 rounded-xl border border-primary/10 bg-primary/5 p-4">
+				<Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
 				<div className="space-y-1">
-					<p className="text-xs font-bold text-primary uppercase tracking-wider">
+					<p className="font-bold text-primary text-xs uppercase tracking-wider">
 						Technical Metadata
 					</p>
 					<p className="text-[11px] text-muted-foreground leading-normal">

@@ -18,7 +18,7 @@ export function HowItWorksSection() {
 	return (
 		<section
 			id="how-it-works"
-			className="py-24 pt-20 sm:py-32 bg-white border-t border-slate-50"
+			className="border-slate-50 border-t bg-white py-24 pt-20 sm:py-32"
 		>
 			<div className="mx-auto max-w-7xl px-6 lg:px-8">
 				<div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-3 lg:items-stretch lg:gap-20">
@@ -39,13 +39,13 @@ export function HowItWorksSection() {
 					</FadeIn>
 
 					{/* Column 2-3: Title + Placeholder (Col Span 2) */}
-					<div className="order-1 lg:order-2 lg:col-span-2 space-y-10">
+					<div className="order-1 space-y-10 lg:order-2 lg:col-span-2">
 						<FadeIn direction="up" delay={0.1} viewportOnce={false}>
-							<h2 className="text-4xl sm:text-5xl font-black tracking-tighter text-slate-900 uppercase leading-[1.1] text-balance mb-4">
+							<h2 className="mb-4 text-balance font-black text-4xl text-slate-900 uppercase leading-[1.1] tracking-tighter sm:text-5xl">
 								From First Visit <br />
 								to <span className="text-rose-600">Repeat Customer.</span>
 							</h2>
-							<p className="text-lg text-slate-600 font-medium">
+							<p className="font-medium text-lg text-slate-600">
 								You build a growing customer base — on autopilot.
 							</p>
 						</FadeIn>
@@ -109,8 +109,8 @@ export function HowItWorksSection() {
 							transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
 							className="absolute inset-0 flex flex-col bg-slate-900"
 						>
-							<div className="flex items-center justify-between border-b border-white/10 p-6">
-								<h3 className="text-xl font-black uppercase tracking-tighter text-white">
+							<div className="flex items-center justify-between border-white/10 border-b p-6">
+								<h3 className="font-black text-white text-xl uppercase tracking-tighter">
 									In Action
 								</h3>
 								<button
@@ -126,7 +126,7 @@ export function HowItWorksSection() {
 									<div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-rose-600 shadow-2xl shadow-rose-600/40">
 										<Play className="h-10 w-10 fill-current text-white" />
 									</div>
-									<p className="mx-auto max-w-xs text-lg font-medium text-white">
+									<p className="mx-auto max-w-xs font-medium text-lg text-white">
 										Demo video/interface showing the WhatsApp flow will play
 										here.
 									</p>

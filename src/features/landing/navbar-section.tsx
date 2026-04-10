@@ -4,7 +4,7 @@ import { AppIcon } from "@/components/app-icon";
 
 export function NavbarSection() {
 	return (
-		<header className="sticky top-0 z-50 w-full border-b border-slate-100 bg-white/70 backdrop-blur-xl">
+		<header className="sticky top-0 z-50 w-full border-slate-100 border-b bg-white/70 backdrop-blur-xl">
 			<div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
 				<div className="flex items-center gap-12">
 					<Link
@@ -14,7 +14,7 @@ export function NavbarSection() {
 						<AppIcon forceTheme="light" />
 					</Link>
 
-					<nav className="hidden lg:flex items-center gap-8">
+					<nav className="hidden items-center gap-8 lg:flex">
 						{[
 							["Problem", "#problem"],
 							["Solution", "#solution"],
@@ -25,7 +25,7 @@ export function NavbarSection() {
 							<a
 								key={name}
 								href={href}
-								className="text-sm font-bold uppercase tracking-widest text-slate-500 hover:text-rose-600 transition-colors"
+								className="font-bold text-slate-500 text-sm uppercase tracking-widest transition-colors hover:text-rose-600"
 							>
 								{name}
 							</a>
@@ -36,12 +36,12 @@ export function NavbarSection() {
 				<div className="flex items-center gap-6">
 					<Link
 						to="/dashboard"
-						className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-xs font-black uppercase tracking-[0.2em] text-white shadow-lg shadow-slate-900/10 hover:bg-rose-600 transition-all duration-300 group"
+						className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 font-black text-white text-xs uppercase tracking-[0.2em] shadow-lg shadow-slate-900/10 transition-all duration-300 hover:bg-rose-600"
 					>
 						Get Started
 						<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
 					</Link>
-					<button type="button" className="lg:hidden text-slate-900">
+					<button type="button" className="text-slate-900 lg:hidden">
 						<Menu className="size-6" />
 					</button>
 				</div>

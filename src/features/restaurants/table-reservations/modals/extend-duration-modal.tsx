@@ -79,7 +79,7 @@ export function ExtendDurationModal({
 			}}
 			className="space-y-4 pt-4"
 		>
-			<div className="bg-muted/30 p-4 rounded-xl border space-y-3">
+			<div className="space-y-3 rounded-xl border bg-muted/30 p-4">
 				<form.Field name="additional_minutes">
 					{(field) => (
 						<Field>

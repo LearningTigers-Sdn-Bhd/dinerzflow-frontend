@@ -47,9 +47,9 @@ function TimeField({ label, disabled }: { label: string; disabled?: boolean }) {
 function DurationField({ label }: { label: string }) {
 	const field = useReservationConfigFieldContext<number>();
 	return (
-		<div className="bg-muted/20 p-3 rounded-lg border flex items-center justify-between gap-4">
+		<div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/20 p-3">
 			<div className="space-y-0.5">
-				<Label className="text-[11px] font-bold uppercase text-muted-foreground">
+				<Label className="font-bold text-[11px] text-muted-foreground uppercase">
 					{label}
 				</Label>
 				<p className="text-[10px] text-muted-foreground leading-none">
@@ -63,7 +63,7 @@ function DurationField({ label }: { label: string }) {
 				step={15}
 				value={field.state.value}
 				onChange={(v) => field.handleChange(v)}
-				className="bg-background w-24 h-8 text-xs"
+				className="h-8 w-24 bg-background text-xs"
 			/>
 		</div>
 	);
@@ -75,7 +75,7 @@ function DurationField({ label }: { label: string }) {
 function ToggleField({ label }: { label: string }) {
 	const field = useReservationConfigFieldContext<boolean>();
 	return (
-		<div className="flex items-center gap-2 bg-muted/50 px-2 py-1 rounded-md border">
+		<div className="flex items-center gap-2 rounded-md border bg-muted/50 px-2 py-1">
 			<Checkbox
 				id={field.name}
 				checked={field.state.value}
@@ -84,7 +84,7 @@ function ToggleField({ label }: { label: string }) {
 			/>
 			<Label
 				htmlFor={field.name}
-				className="text-[10px] font-semibold cursor-pointer uppercase"
+				className="cursor-pointer font-semibold text-[10px] uppercase"
 			>
 				{label}
 			</Label>

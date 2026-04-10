@@ -36,7 +36,7 @@ export function ProgressStepper({ step }: ProgressStepperProps) {
 						<div
 							key={stage.label}
 							className={cn(
-								"flex items-center justify-center gap-2 rounded-md border px-2 py-2 text-xs font-semibold",
+								"flex items-center justify-center gap-2 rounded-md border px-2 py-2 font-semibold text-xs",
 								isActive && "border-primary bg-primary/10 text-primary",
 								isCompleted && "border-primary/40 bg-primary/5 text-primary",
 								!isActive && !isCompleted && "text-muted-foreground",

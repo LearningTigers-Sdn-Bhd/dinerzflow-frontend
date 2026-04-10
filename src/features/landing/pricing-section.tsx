@@ -46,7 +46,7 @@ export function PricingSection() {
 				<div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
 					<div className="mx-auto max-w-2xl text-left md:text-center lg:mx-0 lg:text-left">
 						<FadeIn direction="up" viewportOnce={false}>
-							<h2 className="text-balance text-3xl font-black uppercase leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+							<h2 className="text-balance font-black text-3xl text-white uppercase leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
 								Simple Pricing.
 								<br />
 								<span className="bg-gradient-to-r from-emerald-300 via-rose-300 to-orange-300 bg-clip-text text-transparent">
@@ -56,7 +56,7 @@ export function PricingSection() {
 						</FadeIn>
 
 						<FadeIn direction="up" delay={0.1} viewportOnce={false}>
-							<p className="mt-5 text-balance text-base font-medium leading-relaxed text-slate-200 sm:mt-6 sm:text-lg">
+							<p className="mt-5 text-balance font-medium text-base text-slate-200 leading-relaxed sm:mt-6 sm:text-lg">
 								DinerzFlow is designed to grow with your business. Whether you
 								are a small cafe or a multi-outlet restaurant, we tailor the
 								system to fit your operations and growth goals.
@@ -66,7 +66,7 @@ export function PricingSection() {
 
 					<div className="mx-auto w-full max-w-md text-center md:max-w-xl md:text-left lg:ml-auto lg:max-w-md lg:text-left">
 						<FadeIn direction="up" delay={0.15} viewportOnce={false}>
-							<p className="text-sm font-semibold tracking-wide text-slate-300">
+							<p className="font-semibold text-slate-300 text-sm tracking-wide">
 								Pricing depends on:
 							</p>
 						</FadeIn>
@@ -75,17 +75,17 @@ export function PricingSection() {
 							stagger={0.08}
 							delay={0.2}
 							viewportOnce={false}
-							className="mt-4 divide-y divide-white/10 border-y border-white/10 text-center md:text-left lg:text-left"
+							className="mt-4 divide-y divide-white/10 border-white/10 border-y text-center md:text-left lg:text-left"
 						>
 							{pricingDrivers.map((item) => (
 								<StaggeredItem key={item.title} direction="up" className="py-4">
 									<div className="flex items-start justify-center gap-3 md:justify-start lg:justify-start">
 										<item.icon className={`mt-0.5 h-6 w-6 ${item.iconColor}`} />
 										<div>
-											<h3 className="text-base font-bold text-white">
+											<h3 className="font-bold text-base text-white">
 												{item.title}
 											</h3>
-											<p className="mt-1 text-balance text-sm leading-relaxed text-slate-300">
+											<p className="mt-1 text-balance text-slate-300 text-sm leading-relaxed">
 												{item.description}
 											</p>
 										</div>
@@ -103,13 +103,13 @@ export function PricingSection() {
 							<Interactive>
 								<Link
 									to="/dashboard"
-									className="inline-flex w-full max-w-sm self-center items-center justify-center rounded-full bg-orange-500 px-6 py-3.5 text-balance text-sm font-bold text-white shadow-[0_18px_40px_rgba(249,115,22,0.3)] transition-all duration-300 hover:bg-orange-400 hover:-translate-y-0.5 sm:w-auto sm:px-9 sm:py-4 sm:text-base"
+									className="inline-flex w-full max-w-sm items-center justify-center self-center text-balance rounded-full bg-orange-500 px-6 py-3.5 font-bold text-sm text-white shadow-[0_18px_40px_rgba(249,115,22,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-400 sm:w-auto sm:px-9 sm:py-4 sm:text-base"
 								>
 									Book a Demo to Get Your Custom Plan
 									<ArrowRight className="ml-2 h-5 w-5" />
 								</Link>
 							</Interactive>
-							<p className="mt-3 w-full max-w-sm text-center text-xs text-slate-400">
+							<p className="mt-3 w-full max-w-sm text-center text-slate-400 text-xs">
 								Limited onboarding slots available for early restaurants.
 							</p>
 						</FadeIn>

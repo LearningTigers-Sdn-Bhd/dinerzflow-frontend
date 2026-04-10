@@ -13,7 +13,7 @@ function FooterSummary({
 	onClear?: () => void;
 }) {
 	return (
-		<div className="hidden min-w-0 items-center gap-3 text-xs font-medium text-muted-foreground md:flex">
+		<div className="hidden min-w-0 items-center gap-3 font-medium text-muted-foreground text-xs md:flex">
 			<span>
 				<span className="font-semibold text-foreground">{count}</span> {label}
 			</span>
@@ -56,7 +56,7 @@ export function DistributeVoucherFooter({
 }) {
 	if (step === 1) {
 		return (
-			<DialogFooter className="shrink-0 flex items-center justify-between border-t bg-muted/30 p-4">
+			<DialogFooter className="flex shrink-0 items-center justify-between border-t bg-muted/30 p-4">
 				<FooterSummary
 					count={voucherCount}
 					label={`voucher${voucherCount !== 1 ? "s" : ""} selected`}
@@ -81,7 +81,7 @@ export function DistributeVoucherFooter({
 
 	if (step === 2) {
 		return (
-			<DialogFooter className="shrink-0 flex items-center justify-between border-t bg-muted/30 p-4">
+			<DialogFooter className="flex shrink-0 items-center justify-between border-t bg-muted/30 p-4">
 				<FooterSummary
 					count={customerCount}
 					label={`customer${customerCount !== 1 ? "s" : ""} selected`}
@@ -110,8 +110,8 @@ export function DistributeVoucherFooter({
 	}
 
 	return (
-		<DialogFooter className="shrink-0 flex items-center justify-between border-t bg-muted/30 p-4">
-			<div className="hidden min-w-0 items-center gap-3 text-xs font-medium text-muted-foreground md:flex">
+		<DialogFooter className="flex shrink-0 items-center justify-between border-t bg-muted/30 p-4">
+			<div className="hidden min-w-0 items-center gap-3 font-medium text-muted-foreground text-xs md:flex">
 				<span>
 					<span className="font-semibold text-foreground">{voucherCount}</span>{" "}
 					voucher

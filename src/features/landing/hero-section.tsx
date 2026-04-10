@@ -5,7 +5,7 @@ import { FadeIn, Interactive } from "@/components/motion";
 
 export function HeroSection() {
 	return (
-		<section className="relative overflow-hidden bg-white min-h-screen flex flex-col justify-center pt-20 pb-20 lg:pt-0">
+		<section className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-white pt-20 pb-20 lg:pt-0">
 			<div className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80">
 				<div
 					className="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-rose-200 to-rose-400 opacity-20 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem]"
@@ -17,24 +17,24 @@ export function HeroSection() {
 			</div>
 
 			<div className="mx-auto max-w-7xl px-6 lg:px-8">
-				<div className="lg:grid lg:grid-cols-12 lg:gap-16 items-center">
-					<div className="lg:col-span-6 text-center lg:text-left">
+				<div className="items-center lg:grid lg:grid-cols-12 lg:gap-16">
+					<div className="text-center lg:col-span-6 lg:text-left">
 						<FadeIn
 							direction="down"
 							distance={10}
-							className="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold text-rose-600 bg-rose-50 ring-1 ring-inset ring-rose-600/20 mb-6"
+							className="mb-6 inline-flex items-center rounded-full bg-rose-50 px-3 py-1 font-semibold text-rose-600 text-sm ring-1 ring-rose-600/20 ring-inset"
 						>
-							<span className="flex h-2 w-2 rounded-full bg-rose-600 mr-2 animate-pulse" />
+							<span className="mr-2 flex h-2 w-2 animate-pulse rounded-full bg-rose-600" />
 							Revenue Growth Engine for Restaurants
 						</FadeIn>
 						<FadeIn
 							direction="up"
 							delay={0.1}
-							className="text-5xl font-extrabold tracking-tight text-slate-900 sm:text-7xl lg:text-6xl xl:text-7xl block"
+							className="block font-extrabold text-5xl text-slate-900 tracking-tight sm:text-7xl lg:text-6xl xl:text-7xl"
 						>
 							<h1>
 								Stop Losing Customers After{" "}
-								<span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-600 to-orange-500">
+								<span className="bg-gradient-to-r from-rose-600 to-orange-500 bg-clip-text text-transparent">
 									Their First Visit
 								</span>
 							</h1>
@@ -42,7 +42,7 @@ export function HeroSection() {
 						<FadeIn
 							direction="up"
 							delay={0.2}
-							className="mt-6 text-lg leading-8 text-slate-600 max-w-2xl mx-auto lg:mx-0 font-medium"
+							className="mx-auto mt-6 max-w-2xl font-medium text-lg text-slate-600 leading-8 lg:mx-0"
 						>
 							<p>
 								DinerzFlow helps you capture every diner, fill your tables, and
@@ -51,27 +51,27 @@ export function HeroSection() {
 							</p>
 						</FadeIn>
 
-						<div className="mt-10 flex flex-col items-center lg:items-start gap-4">
+						<div className="mt-10 flex flex-col items-center gap-4 lg:items-start">
 							<FadeIn
 								direction="up"
 								delay={0.3}
-								className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"
+								className="flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start"
 							>
 								<Interactive className="w-full sm:w-auto">
 									<Link
 										to="/dashboard"
-										className="inline-flex w-full items-center justify-center rounded-full bg-rose-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-rose-600/20 hover:bg-rose-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 transition-all group"
+										className="group inline-flex w-full items-center justify-center rounded-full bg-rose-600 px-8 py-4 font-semibold text-base text-white shadow-lg shadow-rose-600/20 transition-all hover:bg-rose-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600 focus-visible:outline-offset-2"
 									>
 										Book a Free Demo
-										<ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+										<ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
 									</Link>
 								</Interactive>
 								<Interactive className="w-full sm:w-auto">
 									<a
 										href="#see-in-action"
-										className="inline-flex w-full items-center justify-center px-8 py-4 text-base font-semibold text-slate-900 hover:text-rose-600 bg-white border border-slate-200 rounded-full hover:border-rose-200 hover:bg-rose-50 transition-all group"
+										className="group inline-flex w-full items-center justify-center rounded-full border border-slate-200 bg-white px-8 py-4 font-semibold text-base text-slate-900 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
 									>
-										<PlayCircle className="mr-2 h-5 w-5 text-slate-400 group-hover:text-rose-600 transition-colors" />
+										<PlayCircle className="mr-2 h-5 w-5 text-slate-400 transition-colors group-hover:text-rose-600" />
 										See How It Works
 									</a>
 								</Interactive>
@@ -79,7 +79,7 @@ export function HeroSection() {
 							<FadeIn
 								direction="up"
 								delay={0.4}
-								className="mt-2 text-sm font-bold text-slate-400 uppercase tracking-tight"
+								className="mt-2 font-bold text-slate-400 text-sm uppercase tracking-tight"
 							>
 								No more missed enquiries • No more empty weekdays • No more
 								guessing
@@ -87,7 +87,7 @@ export function HeroSection() {
 						</div>
 
 						<FadeIn direction="up" delay={0.5} className="mt-10">
-							<div className="flex items-center justify-center lg:justify-start gap-x-6 text-sm text-slate-500">
+							<div className="flex items-center justify-center gap-x-6 text-slate-500 text-sm lg:justify-start">
 								<div className="flex -space-x-2">
 									<img
 										className="inline-block h-8 w-8 rounded-full ring-2 ring-white"
@@ -110,15 +110,15 @@ export function HeroSection() {
 						</FadeIn>
 					</div>
 
-					<div className="lg:col-span-6 mt-16 lg:mt-0 relative">
+					<div className="relative mt-16 lg:col-span-6 lg:mt-0">
 						<FadeIn direction="none" delay={0.3} distance={0} duration={1}>
-							<div className="absolute -inset-2 bg-gradient-to-r from-rose-100 to-orange-100 rounded-[2.5rem] blur-2xl opacity-50" />
-							<div className="relative rounded-[2rem] overflow-hidden shadow-2xl ring-1 ring-slate-900/10 bg-white">
+							<div className="absolute -inset-2 rounded-[2.5rem] bg-gradient-to-r from-rose-100 to-orange-100 opacity-50 blur-2xl" />
+							<div className="relative overflow-hidden rounded-[2rem] bg-white shadow-2xl ring-1 ring-slate-900/10">
 								<Image
 									src="https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=2000&auto=format&fit=crop"
 									layout="fullWidth"
 									alt="Restaurant staff managing orders"
-									className="w-full object-cover rounded-[2rem]"
+									className="w-full rounded-[2rem] object-cover"
 									priority
 								/>
 								{/* Floating UI element */}
@@ -126,16 +126,16 @@ export function HeroSection() {
 									direction="up"
 									delay={1}
 									distance={20}
-									className="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-white/50 flex items-center gap-4 z-20"
+									className="absolute right-6 bottom-6 left-6 z-20 flex items-center gap-4 rounded-2xl border border-white/50 bg-white/90 p-4 shadow-xl backdrop-blur-md"
 								>
-									<div className="h-12 w-12 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0">
+									<div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-rose-100">
 										<HeartHandshake className="h-6 w-6 text-rose-600" />
 									</div>
 									<div>
-										<p className="text-sm font-semibold text-slate-900">
+										<p className="font-semibold text-slate-900 text-sm">
 											New customer captured!
 										</p>
-										<p className="text-xs text-slate-500">
+										<p className="text-slate-500 text-xs">
 											Automated welcome voucher sent via WhatsApp
 										</p>
 									</div>

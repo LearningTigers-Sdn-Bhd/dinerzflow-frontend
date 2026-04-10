@@ -216,7 +216,7 @@ function VoucherEndpointDetailModalContent({
 							type="button"
 							variant="ghost"
 							size="sm"
-							className="gap-2 text-muted-foreground hover:text-foreground -ml-2"
+							className="-ml-2 gap-2 text-muted-foreground hover:text-foreground"
 							onClick={close}
 						>
 							<ArrowLeft className="h-4 w-4" />
@@ -226,15 +226,15 @@ function VoucherEndpointDetailModalContent({
 							<div className="flex items-center gap-3">
 								<Badge
 									variant="outline"
-									className="font-bold border-primary text-primary px-3 py-0.5"
+									className="border-primary px-3 py-0.5 font-bold text-primary"
 								>
 									{endpoint.method}
 								</Badge>
-								<h2 className="text-3xl font-bold tracking-tight text-foreground">
+								<h2 className="font-bold text-3xl text-foreground tracking-tight">
 									{endpoint.name}
 								</h2>
 							</div>
-							<p className="text-base text-muted-foreground leading-relaxed max-w-3xl">
+							<p className="max-w-3xl text-base text-muted-foreground leading-relaxed">
 								{endpoint.description}
 							</p>
 						</div>
@@ -251,7 +251,7 @@ function VoucherEndpointDetailModalContent({
 					{(endpoint.path_params?.length || endpoint.query_params?.length) && (
 						<div className="space-y-6">
 							<div className="flex items-center gap-4">
-								<h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+								<h3 className="flex items-center gap-2 font-bold text-muted-foreground text-sm uppercase tracking-widest">
 									<ListFilter className="h-4 w-4" />
 									Endpoint Parameters
 								</h3>
@@ -267,7 +267,7 @@ function VoucherEndpointDetailModalContent({
 					{/* Authorization */}
 					<div className="space-y-6">
 						<div className="flex items-center gap-4">
-							<h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+							<h3 className="flex items-center gap-2 font-bold text-muted-foreground text-sm uppercase tracking-widest">
 								<KeyRound className="h-4 w-4" />
 								Authorization
 							</h3>
@@ -279,14 +279,14 @@ function VoucherEndpointDetailModalContent({
 					{/* Request Playground */}
 					<div className="space-y-12">
 						<div className="flex items-center gap-4">
-							<h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+							<h3 className="flex items-center gap-2 font-bold text-muted-foreground text-sm uppercase tracking-widest">
 								<Play className="h-4 w-4" />
 								Request Playground
 							</h3>
 							<div className="h-px flex-1 bg-border/60" />
 						</div>
 
-						<div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:min-h-[320px]">
+						<div className="grid grid-cols-1 gap-8 lg:min-h-[320px] lg:grid-cols-2">
 							<TerminalBlock
 								variant="json"
 								title="Sample Preview"
@@ -318,7 +318,7 @@ function VoucherEndpointDetailModalContent({
 						</div>
 
 						{payload_example && (
-							<div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+							<div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
 								<FieldList
 									payloadExample={payload_example}
 									optionalFields={optional_fields || []}
@@ -336,7 +336,7 @@ function VoucherEndpointDetailModalContent({
 					{/* Expected Response */}
 					<div className="space-y-6">
 						<div className="flex items-center gap-4">
-							<h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+							<h3 className="flex items-center gap-2 font-bold text-muted-foreground text-sm uppercase tracking-widest">
 								<Server className="h-4 w-4" />
 								Expected Response
 							</h3>
@@ -383,8 +383,8 @@ function VoucherEndpointDetailModalContent({
 				</div>
 			</div>
 
-			<DialogFooter className="shrink-0 flex items-center justify-between border-t bg-muted/30 p-4">
-				<p className="hidden text-xs text-muted-foreground md:block font-medium italic opacity-70">
+			<DialogFooter className="flex shrink-0 items-center justify-between border-t bg-muted/30 p-4">
+				<p className="hidden font-medium text-muted-foreground text-xs italic opacity-70 md:block">
 					Use the JWT token from your active session or a valid API key.
 				</p>
 				<div className="flex w-full items-center justify-end gap-3 md:w-auto">

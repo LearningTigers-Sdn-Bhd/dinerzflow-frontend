@@ -54,7 +54,7 @@ export function DataTablePagination({ className }: DataTablePaginationProps) {
 			)}
 			style={{ overflowClipMargin: 1 }}
 		>
-			<div className="order-1 text-sm font-medium md:order-2">
+			<div className="order-1 font-medium text-sm md:order-2">
 				Page {currentPage} of {totalPages}
 			</div>
 
@@ -198,7 +198,7 @@ export function DataTablePagination({ className }: DataTablePaginationProps) {
 						))}
 					</SelectContent>
 				</Select>
-				<p className="text-sm font-medium">per page</p>
+				<p className="font-medium text-sm">per page</p>
 			</div>
 		</div>
 	);

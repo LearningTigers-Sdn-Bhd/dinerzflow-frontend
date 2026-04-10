@@ -16,7 +16,7 @@ export function DataTableTimestampCell({
 }: TimestampCellProps) {
 	if (!value) {
 		return (
-			<span className="text-muted-foreground italic text-xs">{emptyLabel}</span>
+			<span className="text-muted-foreground text-xs italic">{emptyLabel}</span>
 		);
 	}
 
@@ -25,7 +25,7 @@ export function DataTableTimestampCell({
 
 	if (!time || !date) {
 		return (
-			<span className="text-muted-foreground italic text-xs">
+			<span className="text-muted-foreground text-xs italic">
 				{invalidLabel}
 			</span>
 		);
@@ -34,7 +34,7 @@ export function DataTableTimestampCell({
 	return (
 		<div className={cn("flex flex-col leading-tight", className)}>
 			<span className="font-semibold text-sm">{time}</span>
-			<span className="text-xs text-muted-foreground">{date}</span>
+			<span className="text-muted-foreground text-xs">{date}</span>
 		</div>
 	);
 }

@@ -50,7 +50,7 @@ const DateSection = memo(() => {
 
 	return (
 		<div className="flex flex-col items-center gap-4">
-			<div className="flex items-center gap-4 md:gap-8 w-full justify-center">
+			<div className="flex w-full items-center justify-center gap-4 md:gap-8">
 				<Link
 					to="."
 					search={(prev) => ({ ...prev, date: prevDate })}
@@ -65,7 +65,7 @@ const DateSection = memo(() => {
 					<PopoverTrigger>
 						<button
 							type="button"
-							className="text-xl md:text-2xl font-bold tracking-tight text-center text-foreground min-w-max hover:text-rose-600 transition-colors cursor-pointer outline-none"
+							className="min-w-max cursor-pointer text-center font-bold text-foreground text-xl tracking-tight outline-none transition-colors hover:text-rose-600 md:text-2xl"
 						>
 							{formatToLocal(displayDate, restaurantTimezone, "dd MMM yyyy")}
 						</button>
@@ -103,15 +103,15 @@ const ViewSwitcher = memo(() => {
 
 	const getBtnClass = (view: "timeline" | "map") =>
 		cn(
-			"flex-1 lg:flex-none px-4 h-8 text-xs font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2",
+			"flex h-8 flex-1 items-center justify-center gap-2 rounded-lg px-4 font-medium text-xs transition-all duration-200 lg:flex-none",
 			search.view === view
 				? "bg-rose-600 text-white shadow-sm hover:bg-rose-700"
-				: "text-muted-foreground hover:text-foreground hover:bg-muted",
+				: "text-muted-foreground hover:bg-muted hover:text-foreground",
 		);
 
 	return (
-		<div className="flex justify-center lg:justify-start w-full lg:w-auto">
-			<div className="flex items-center gap-1 bg-muted/50 rounded-xl p-1 border w-full max-w-md lg:max-w-none lg:w-auto overflow-x-auto no-scrollbar">
+		<div className="flex w-full justify-center lg:w-auto lg:justify-start">
+			<div className="no-scrollbar flex w-full max-w-md items-center gap-1 overflow-x-auto rounded-xl border bg-muted/50 p-1 lg:w-auto lg:max-w-none">
 				<Link
 					to="."
 					search={(prev) => ({ ...prev, view: "timeline" })}
@@ -141,15 +141,15 @@ const ShiftSwitcher = memo(() => {
 
 	const getBtnClass = (shift: "breakfast" | "lunch" | "dinner") =>
 		cn(
-			"flex-1 lg:flex-none px-4 h-8 text-xs font-medium rounded-lg transition-all duration-200 flex items-center justify-center",
+			"flex h-8 flex-1 items-center justify-center rounded-lg px-4 font-medium text-xs transition-all duration-200 lg:flex-none",
 			search.shift === shift
 				? "bg-rose-600 text-white shadow-sm hover:bg-rose-700"
-				: "text-muted-foreground hover:text-foreground hover:bg-muted",
+				: "text-muted-foreground hover:bg-muted hover:text-foreground",
 		);
 
 	return (
-		<div className="flex justify-center w-full lg:w-auto">
-			<div className="flex items-center gap-1 bg-muted/50 rounded-xl p-1 border w-full max-w-md lg:max-w-none lg:w-auto overflow-x-auto no-scrollbar">
+		<div className="flex w-full justify-center lg:w-auto">
+			<div className="no-scrollbar flex w-full max-w-md items-center gap-1 overflow-x-auto rounded-xl border bg-muted/50 p-1 lg:w-auto lg:max-w-none">
 				{isBreakfastEnabled ? (
 					<Link
 						to="."
@@ -192,13 +192,13 @@ const ToolbarActions = memo(() => {
 	} = useReservations();
 
 	return (
-		<div className="flex justify-center lg:justify-end items-center w-full lg:w-auto">
-			<div className="flex items-center gap-2 w-full max-w-md lg:max-w-none lg:w-auto">
+		<div className="flex w-full items-center justify-center lg:w-auto lg:justify-end">
+			<div className="flex w-full max-w-md items-center gap-2 lg:w-auto lg:max-w-none">
 				<Button
 					size="sm"
 					onClick={() => onReserve()}
 					disabled={!permissions.canCreateReservations}
-					className="bg-rose-600 hover:bg-rose-700 text-white font-semibold shadow-sm flex-1 lg:flex-none h-9 px-4"
+					className="h-9 flex-1 bg-rose-600 px-4 font-semibold text-white shadow-sm hover:bg-rose-700 lg:flex-none"
 				>
 					<Plus className="mr-1 size-4" />
 					Reserve
@@ -208,7 +208,7 @@ const ToolbarActions = memo(() => {
 					variant="outline"
 					size="sm"
 					onClick={() => setIsDrawerOpen(!isDrawerOpen)}
-					className="flex items-center gap-2 bg-background flex-1 lg:flex-none h-9 px-4 border-muted-foreground/20"
+					className="flex h-9 flex-1 items-center gap-2 border-muted-foreground/20 bg-background px-4 lg:flex-none"
 				>
 					<History className="size-4" />
 					<span>
@@ -231,9 +231,9 @@ const ToolbarActions = memo(() => {
 
 export function ReservationsToolbar() {
 	return (
-		<div className="flex flex-col gap-3 md:gap-6 bg-background p-3 md:p-6 rounded-2xl border shadow-sm">
+		<div className="flex flex-col gap-3 rounded-2xl border bg-background p-3 shadow-sm md:gap-6 md:p-6">
 			<DateSection />
-			<div className="flex flex-col lg:grid lg:grid-cols-3 items-center gap-3 lg:gap-2">
+			<div className="flex flex-col items-center gap-3 lg:grid lg:grid-cols-3 lg:gap-2">
 				<ViewSwitcher />
 				<ShiftSwitcher />
 				<ToolbarActions />

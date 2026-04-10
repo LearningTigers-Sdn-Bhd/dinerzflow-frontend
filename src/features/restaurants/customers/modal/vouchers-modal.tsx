@@ -70,7 +70,7 @@ export function VouchersModal({
 	if (error) {
 		return (
 			<div className="flex h-48 flex-col items-center justify-center gap-2 text-destructive">
-				<p className="text-sm font-medium">Failed to load vouchers</p>
+				<p className="font-medium text-sm">Failed to load vouchers</p>
 				<Button variant="outline" size="sm" onClick={close}>
 					Close
 				</Button>
@@ -90,7 +90,7 @@ export function VouchersModal({
 	}
 
 	return (
-		<ScrollArea className="max-h-[60vh] w-full pr-4 py-2">
+		<ScrollArea className="max-h-[60vh] w-full py-2 pr-4">
 			<ItemGroup>
 				{vouchers.map((cv) => {
 					let displayValue = "";
@@ -110,7 +110,7 @@ export function VouchersModal({
 									<div className="flex items-center gap-1">
 										<Badge
 											variant="default"
-											className="font-mono text-[10px] bg-primary/10 text-primary hover:bg-primary/10 border-none"
+											className="border-none bg-primary/10 font-mono text-[10px] text-primary hover:bg-primary/10"
 										>
 											{cv.code.slice(0, 4)}-{cv.code.slice(4)}
 										</Badge>

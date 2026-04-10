@@ -65,7 +65,7 @@ export function CreateCustomerMiniModal({
 							placeholder="Full name"
 						/>
 						{field.state.meta.errors.length > 0 && (
-							<p className="text-xs text-destructive">
+							<p className="text-destructive text-xs">
 								{field.state.meta.errors
 									.map((e) => (typeof e === "string" ? e : e?.message))
 									.filter(Boolean)
@@ -89,7 +89,7 @@ export function CreateCustomerMiniModal({
 							placeholder="+60 12-345 6789"
 						/>
 						{field.state.meta.errors.length > 0 && (
-							<p className="text-xs text-destructive">
+							<p className="text-destructive text-xs">
 								{field.state.meta.errors
 									.map((e) => (typeof e === "string" ? e : e?.message))
 									.filter(Boolean)
@@ -114,7 +114,7 @@ export function CreateCustomerMiniModal({
 							placeholder="customer@example.com"
 						/>
 						{field.state.meta.errors.length > 0 && (
-							<p className="text-xs text-destructive">
+							<p className="text-destructive text-xs">
 								{field.state.meta.errors
 									.map((e) => (typeof e === "string" ? e : e?.message))
 									.filter(Boolean)

@@ -26,37 +26,37 @@ export const DetailsStep = withForm({
 
 		return (
 			<div className={cn("space-y-6", variant === "inline" && "p-4 sm:p-5")}>
-				<Card className="p-5 bg-muted/30 border-dashed shadow-none">
+				<Card className="border-dashed bg-muted/30 p-5 shadow-none">
 					<div className="flex items-start gap-4">
-						<div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+						<div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
 							<User className="h-6 w-6" />
 						</div>
-						<div className="flex-1 min-w-0">
-							<p className="text-base font-bold truncate">
+						<div className="min-w-0 flex-1">
+							<p className="truncate font-bold text-base">
 								{voucherInfo.customer.name}
 							</p>
-							<p className="text-sm text-muted-foreground">
+							<p className="text-muted-foreground text-sm">
 								{voucherInfo.customer.phone}
 							</p>
 						</div>
 					</div>
-					<div className="mt-4 pt-4 border-t border-dashed flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+					<div className="mt-4 flex flex-col justify-between gap-3 border-t border-dashed pt-4 sm:flex-row sm:items-center">
 						<div className="flex flex-col">
-							<span className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">
+							<span className="font-bold text-[10px] text-muted-foreground uppercase tracking-wider">
 								Voucher Name
 							</span>
-							<span className="text-sm font-semibold text-primary">
+							<span className="font-semibold text-primary text-sm">
 								{voucherInfo.voucher.name}
 							</span>
 						</div>
-						<div className="flex flex-col sm:items-end gap-1">
+						<div className="flex flex-col gap-1 sm:items-end">
 							<Badge
 								variant="secondary"
-								className="font-mono text-xs px-2 py-0"
+								className="px-2 py-0 font-mono text-xs"
 							>
 								{voucherInfo.voucher.code}
 							</Badge>
-							<span className="text-[10px] font-mono text-muted-foreground uppercase">
+							<span className="font-mono text-[10px] text-muted-foreground uppercase">
 								ID: {voucherInfo.code.slice(0, 4)}-{voucherInfo.code.slice(4)}
 							</span>
 						</div>
@@ -65,7 +65,7 @@ export const DetailsStep = withForm({
 
 				<div className="space-y-4">
 					<div className="space-y-2">
-						<Label htmlFor="ota" className="text-sm font-bold">
+						<Label htmlFor="ota" className="font-bold text-sm">
 							Original Transaction Amount (RM)
 						</Label>
 						<NumberInput
@@ -78,10 +78,10 @@ export const DetailsStep = withForm({
 							value={isFreeItem ? 0 : undefined}
 							onChange={(val) => onCalculate(val ?? 0)}
 							placeholder={isFreeItem ? "N/A" : "0.00"}
-							className="h-12 text-lg font-medium"
+							className="h-12 font-medium text-lg"
 						/>
 						{isFreeItem && (
-							<p className="text-xs text-muted-foreground italic">
+							<p className="text-muted-foreground text-xs italic">
 								For free item redemptions, transaction amount is not required.
 							</p>
 						)}
@@ -103,20 +103,20 @@ export const DetailsStep = withForm({
 								)}
 							>
 								<div className="space-y-1.5">
-									<Label className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
+									<Label className="font-bold text-muted-foreground text-xs uppercase tracking-wider">
 										Discount Applied
 									</Label>
-									<div className="h-12 flex items-center px-4 rounded-md bg-destructive/5 border border-destructive/10 font-bold text-destructive text-lg">
+									<div className="flex h-12 items-center rounded-md border border-destructive/10 bg-destructive/5 px-4 font-bold text-destructive text-lg">
 										{voucherInfo.voucher.voucher_type === "free_items"
 											? "FREE ITEM"
 											: `- RM${discount}`}
 									</div>
 								</div>
 								<div className="space-y-1.5">
-									<Label className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
+									<Label className="font-bold text-muted-foreground text-xs uppercase tracking-wider">
 										Final Payable
 									</Label>
-									<div className="h-12 flex items-center px-4 rounded-md bg-primary/10 border border-primary/20 font-bold text-primary text-lg">
+									<div className="flex h-12 items-center rounded-md border border-primary/20 bg-primary/10 px-4 font-bold text-lg text-primary">
 										RM{final}
 									</div>
 								</div>

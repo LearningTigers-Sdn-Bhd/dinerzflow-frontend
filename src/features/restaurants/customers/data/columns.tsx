@@ -30,11 +30,11 @@ export const getCustomerColumns = (
 				const phone = row.original.phone;
 				return (
 					<div className="min-w-0">
-						<span className="font-medium truncate block">
+						<span className="block truncate font-medium">
 							{row.original.name}
 						</span>
 						{phone ? (
-							<span className="text-xs text-muted-foreground font-mono truncate block">
+							<span className="block truncate font-mono text-muted-foreground text-xs">
 								{phone}
 							</span>
 						) : null}
@@ -52,7 +52,7 @@ export const getCustomerColumns = (
 				return email ? (
 					<span className="text-sm">{email}</span>
 				) : (
-					<span className="text-muted-foreground italic text-xs">—</span>
+					<span className="text-muted-foreground text-xs italic">—</span>
 				);
 			},
 		},
@@ -77,7 +77,7 @@ export const getCustomerColumns = (
 				return age !== null && age !== undefined ? (
 					<span className="text-sm">{age}</span>
 				) : (
-					<span className="text-muted-foreground italic text-xs">Not Set</span>
+					<span className="text-muted-foreground text-xs italic">Not Set</span>
 				);
 			},
 		},

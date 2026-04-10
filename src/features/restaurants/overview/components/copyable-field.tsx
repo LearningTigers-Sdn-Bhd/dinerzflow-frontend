@@ -35,24 +35,24 @@ export function CopyableField({
 
 	return (
 		<div className="space-y-2">
-			<Label className="text-xs text-muted-foreground uppercase tracking-wider font-bold">
+			<Label className="font-bold text-muted-foreground text-xs uppercase tracking-wider">
 				{label}
 			</Label>
 
-			<InputGroup className="h-11 bg-muted/20 border-border/50 rounded-xl overflow-hidden transition-colors has-data-[slot=input-group-control]:focus-visible:border-primary/50">
+			<InputGroup className="h-11 overflow-hidden rounded-xl border-border/50 bg-muted/20 transition-colors has-data-[slot=input-group-control]:focus-visible:border-primary/50">
 				<InputGroupAddon className="pl-3">
 					<Icon className="h-4 w-4 text-muted-foreground" />
 				</InputGroupAddon>
 				<InputGroupInput
 					value={value}
 					readOnly
-					className="text-sm font-medium font-mono px-2"
+					className="px-2 font-medium font-mono text-sm"
 				/>
 				<InputGroupAddon align="inline-end" className="pr-1">
 					<InputGroupButton
 						variant="ghost"
 						size="icon-xs"
-						className="h-8 w-8 text-muted-foreground hover:text-primary transition-colors"
+						className="h-8 w-8 text-muted-foreground transition-colors hover:text-primary"
 						onClick={handleCopy}
 					>
 						{copied ? (

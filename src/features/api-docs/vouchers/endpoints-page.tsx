@@ -27,11 +27,11 @@ function VoucherEndpointCard({ endpoint }: VoucherEndpointCardProps) {
 	const { openDetails } = useVoucherEndpointsActions();
 
 	return (
-		<Card className="h-full flex flex-col justify-between">
+		<Card className="flex h-full flex-col justify-between">
 			<CardHeader>
 				<div className="flex items-center justify-between gap-2">
 					<CardTitle className="line-clamp-1">{endpoint.name}</CardTitle>
-					<div className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-muted text-muted-foreground border shrink-0">
+					<div className="shrink-0 rounded-full border bg-muted px-2 py-0.5 font-bold text-[10px] text-muted-foreground uppercase tracking-wider">
 						{endpoint.method}
 					</div>
 				</div>
@@ -46,7 +46,7 @@ function VoucherEndpointCard({ endpoint }: VoucherEndpointCardProps) {
 					className="w-full gap-2"
 					onClick={() => openDetails(endpoint.slug)}
 				>
-					<Info className="w-4 h-4" />
+					<Info className="h-4 w-4" />
 					Endpoint Details
 				</Button>
 			</CardFooter>
@@ -86,20 +86,20 @@ function VoucherEndpointsList({
 			{Object.entries(groupedEndpoints).map(([category, items]) => (
 				<section key={category} className="space-y-6">
 					<div className="flex items-center gap-4">
-						<h3 className="text-lg font-semibold capitalize tracking-tight">
+						<h3 className="font-semibold text-lg capitalize tracking-tight">
 							{category}
 						</h3>
 						<div className="h-px flex-1 bg-border" />
 					</div>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+					<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 						{items.map((endpoint) => (
 							<VoucherEndpointCard key={endpoint.slug} endpoint={endpoint} />
 						))}
 					</div>
 
 					{items.length === 0 && (
-						<p className="text-sm text-muted-foreground italic py-4">
+						<p className="py-4 text-muted-foreground text-sm italic">
 							No endpoints available for this category.
 						</p>
 					)}

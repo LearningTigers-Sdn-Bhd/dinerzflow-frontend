@@ -225,7 +225,7 @@ export function VoucherForm({
 									)}
 								</form.Field>
 							) : (
-								<div className="h-8 flex items-center text-sm text-muted-foreground px-3 border rounded-lg bg-muted/50 cursor-not-allowed border-input">
+								<div className="flex h-8 cursor-not-allowed items-center rounded-lg border border-input bg-muted/50 px-3 text-muted-foreground text-sm">
 									Not applicable
 								</div>
 							)}
@@ -266,10 +266,10 @@ export function VoucherForm({
 			</div>
 
 			{/* Redemption Limits Section */}
-			<div className="space-y-4 border-t pt-4 mt-4">
+			<div className="mt-4 space-y-4 border-t pt-4">
 				<form.Field name="is_limited">
 					{(field) => (
-						<div className="flex items-center gap-2 h-9">
+						<div className="flex h-9 items-center gap-2">
 							<Switch
 								id={field.name}
 								checked={!field.state.value}
@@ -323,7 +323,7 @@ export function VoucherForm({
 			{/* Public Status */}
 			<form.Field name="is_public">
 				{(field) => (
-					<div className="flex items-center gap-2 pt-2 border-t mt-4 pt-4">
+					<div className="mt-4 flex items-center gap-2 border-t pt-2 pt-4">
 						<Switch
 							id={field.name}
 							checked={field.state.value}
@@ -337,7 +337,7 @@ export function VoucherForm({
 			{/* Active Status */}
 			<form.Field name="active_status">
 				{(field) => (
-					<div className="flex items-center gap-2 pt-2 border-t mt-4 pt-4">
+					<div className="mt-4 flex items-center gap-2 border-t pt-2 pt-4">
 						<Switch
 							id={field.name}
 							checked={field.state.value}

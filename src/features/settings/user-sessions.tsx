@@ -78,10 +78,10 @@ export default function UserSessionsFeature() {
 								<DeviceIcon userAgent={session.user_agent} />
 							</div>
 							<div className="grid gap-1">
-								<h4 className="font-medium tracking-tight text-foreground">
+								<h4 className="font-medium text-foreground tracking-tight">
 									{parseUserAgent(session.user_agent)} on {session.ip_address}
 								</h4>
-								<p className="text-sm text-muted-foreground">
+								<p className="text-muted-foreground text-sm">
 									Last active{" "}
 									{formatDistanceToNow(new Date(session.last_active_at))} ago
 								</p>
@@ -92,7 +92,7 @@ export default function UserSessionsFeature() {
 							{session.is_current ? (
 								<Badge
 									variant="outline"
-									className="border-primary/20 bg-primary/10 text-primary font-normal"
+									className="border-primary/20 bg-primary/10 font-normal text-primary"
 								>
 									Current Session
 								</Badge>

@@ -41,8 +41,8 @@ export function ImageUploadInput({
 
 	return (
 		<div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-			<div className="relative group">
-				<div className="h-24 w-24 overflow-hidden rounded-full border-2 border-muted bg-muted flex items-center justify-center">
+			<div className="group relative">
+				<div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-muted bg-muted">
 					{previewUrl ? (
 						<img
 							src={previewUrl}
@@ -61,7 +61,7 @@ export function ImageUploadInput({
 						<User className="h-12 w-12 text-muted-foreground" />
 					)}
 					{isProcessing && (
-						<div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded-full">
+						<div className="absolute inset-0 flex items-center justify-center rounded-full bg-background/50">
 							<Spinner className="h-6 w-6" />
 						</div>
 					)}
@@ -70,7 +70,7 @@ export function ImageUploadInput({
 					htmlFor="avatar-upload"
 					className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100"
 				>
-					<span className="text-xs font-medium text-white">Change</span>
+					<span className="font-medium text-white text-xs">Change</span>
 				</Label>
 				<input
 					id="avatar-upload"
@@ -82,8 +82,8 @@ export function ImageUploadInput({
 				/>
 			</div>
 			<div className="space-y-1">
-				<h4 className="text-sm font-medium">{label}</h4>
-				<p className="text-xs text-muted-foreground">
+				<h4 className="font-medium text-sm">{label}</h4>
+				<p className="text-muted-foreground text-xs">
 					JPG, PNG or WebP. Max 2MB.
 				</p>
 			</div>

@@ -78,13 +78,13 @@ export function EarlyTestimonySection() {
 	return (
 		<section
 			id="testimonials"
-			className="min-h-screen bg-white py-24 pt-20 sm:py-32 relative overflow-hidden"
+			className="relative min-h-screen overflow-hidden bg-white py-24 pt-20 sm:py-32"
 		>
-			<div className="absolute top-0 right-0 -translate-y-12 translate-x-1/4">
-				<div className="w-96 h-96 bg-rose-50 rounded-full blur-3xl opacity-50" />
+			<div className="absolute top-0 right-0 translate-x-1/4 -translate-y-12">
+				<div className="h-96 w-96 rounded-full bg-rose-50 opacity-50 blur-3xl" />
 			</div>
 
-			<div className="mx-auto px-6 py-12 sm:py-14 relative z-10">
+			<div className="relative z-10 mx-auto px-6 py-12 sm:py-14">
 				<FadeIn
 					direction="up"
 					viewportOnce={false}
@@ -93,17 +93,17 @@ export function EarlyTestimonySection() {
 					<div className="text-left">
 						<Badge
 							variant="outline"
-							className="h-auto border-rose-200 bg-rose-50 px-3 py-1 text-xs font-black uppercase tracking-[0.2em] text-rose-600"
+							className="h-auto border-rose-200 bg-rose-50 px-3 py-1 font-black text-rose-600 text-xs uppercase tracking-[0.2em]"
 						>
 							Early Partner Results
 						</Badge>
-						<p className="mt-4 text-4xl font-black tracking-tighter text-slate-900 sm:text-5xl uppercase leading-[1.1]">
+						<p className="mt-4 font-black text-4xl text-slate-900 uppercase leading-[1.1] tracking-tighter sm:text-5xl">
 							Built for Real <br />
 							<span className="text-rose-600">Restaurant Challenges</span>
 						</p>
 					</div>
-					<div className="lg:pl-12 lg:flex lg:justify-end lg:items-end">
-						<p className="w-auto text-left text-lg leading-8 text-slate-600 font-medium lg:max-w-md lg:text-right">
+					<div className="lg:flex lg:items-end lg:justify-end lg:pl-12">
+						<p className="w-auto text-left font-medium text-lg text-slate-600 leading-8 lg:max-w-md lg:text-right">
 							DinerzFlow is working with early partner restaurants to capture
 							more customer contacts, improve response times, and drive repeat
 							visits through targeted WhatsApp offers.
@@ -118,7 +118,7 @@ export function EarlyTestimonySection() {
 						viewportOnce={false}
 						className="space-y-4"
 					>
-						<p className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-amber-600">
+						<p className="inline-flex items-center gap-2 font-black text-amber-600 text-xs uppercase tracking-[0.2em]">
 							<span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
 							Disclaimer
 						</p>
@@ -140,7 +140,7 @@ export function EarlyTestimonySection() {
 						viewportOnce={false}
 						className="space-y-4"
 					>
-						<p className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-amber-600">
+						<p className="inline-flex items-center gap-2 font-black text-amber-600 text-xs uppercase tracking-[0.2em]">
 							<span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
 							Early Results
 						</p>

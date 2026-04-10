@@ -39,24 +39,24 @@ export function FaqsSection() {
 	return (
 		<section
 			id="faqs"
-			className="min-h-screen bg-white py-24 pt-20 sm:py-32 relative overflow-hidden"
+			className="relative min-h-screen overflow-hidden bg-white py-24 pt-20 sm:py-32"
 		>
 			{/* Background Decorative Blur */}
-			<div className="absolute bottom-0 right-0 -translate-y-1/2 translate-x-1/2 w-[600px] h-[600px] bg-rose-200/20 blur-[100px] rounded-full" />
+			<div className="absolute right-0 bottom-0 h-[600px] w-[600px] translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-200/20 blur-[100px]" />
 
-			<div className="mx-auto max-w-7xl px-6 lg:px-8 relative z-10">
-				<div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24">
+			<div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
+				<div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-24">
 					{/* Left Column: Header */}
 					<FadeIn direction="up" viewportOnce={false} className="lg:col-span-5">
 						<div className="sticky top-32">
-							<h2 className="text-base font-semibold leading-7 text-rose-600 uppercase tracking-widest">
+							<h2 className="font-semibold text-base text-rose-600 uppercase leading-7 tracking-widest">
 								Support
 							</h2>
-							<p className="mt-2 text-4xl font-black tracking-tighter text-slate-900 sm:text-5xl uppercase leading-tight">
+							<p className="mt-2 font-black text-4xl text-slate-900 uppercase leading-tight tracking-tighter sm:text-5xl">
 								Frequently Asked <br />
 								<span className="text-rose-600">Questions.</span>
 							</p>
-							<p className="mt-6 text-lg leading-8 text-slate-600 font-medium max-w-md">
+							<p className="mt-6 max-w-md font-medium text-lg text-slate-600 leading-8">
 								Everything you need to know about DinerzFlow. Can't find the
 								answer you're looking for? Reach out to our 24/7 support team.
 							</p>
@@ -78,7 +78,7 @@ export function FaqsSection() {
 									</p>
 									<a
 										href="#contact"
-										className="text-rose-600 font-semibold hover:text-rose-700 transition-colors"
+										className="font-semibold text-rose-600 transition-colors hover:text-rose-700"
 									>
 										Chat with our team &rarr;
 									</a>
@@ -94,7 +94,7 @@ export function FaqsSection() {
 						viewportOnce={false}
 						className="lg:col-span-7"
 					>
-						<Accordion.Root className="flex flex-col w-full divide-y divide-slate-100 bg-white rounded-3xl px-8 shadow-sm border border-slate-100">
+						<Accordion.Root className="flex w-full flex-col divide-y divide-slate-100 rounded-3xl border border-slate-100 bg-white px-8 shadow-sm">
 							{faqs.map((faq, idx) => (
 								<FaqItem
 									key={faq.question}

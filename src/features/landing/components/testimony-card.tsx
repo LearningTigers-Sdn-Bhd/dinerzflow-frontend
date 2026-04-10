@@ -22,12 +22,12 @@ export function TestimonyCard({
 }: TestimonyCardProps) {
 	return (
 		<div
-			className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-white p-8 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-2 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.08)] ${
+			className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-100 bg-white p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-2 hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.08)] ${
 				featured ? "md:col-span-2 md:row-span-2" : ""
 			} ${className}`}
 		>
 			{/* Background Quote Icon */}
-			<div className="absolute -right-6 -top-6 text-slate-50 opacity-10 transition-transform duration-700 group-hover:scale-110 group-hover:-rotate-12 select-none pointer-events-none">
+			<div className="pointer-events-none absolute -top-6 -right-6 select-none text-slate-50 opacity-10 transition-transform duration-700 group-hover:-rotate-12 group-hover:scale-110">
 				<svg
 					width="160"
 					height="160"
@@ -44,7 +44,7 @@ export function TestimonyCard({
 
 			<div className="relative z-10">
 				{/* Rating */}
-				<div className="flex gap-1 text-rose-500 mb-6">
+				<div className="mb-6 flex gap-1 text-rose-500">
 					{[...Array(rating)].map((_, i) => (
 						<Star
 							// biome-ignore lint/suspicious/noArrayIndexKey: Stars are static and order-dependent
@@ -57,8 +57,8 @@ export function TestimonyCard({
 
 				{/* Body */}
 				<blockquote
-					className={`text-slate-900 font-medium leading-relaxed mb-8 ${
-						featured ? "text-2xl sm:text-3xl tracking-tight" : "text-lg"
+					className={`mb-8 font-medium text-slate-900 leading-relaxed ${
+						featured ? "text-2xl tracking-tight sm:text-3xl" : "text-lg"
 					}`}
 				>
 					"{body}"
@@ -66,7 +66,7 @@ export function TestimonyCard({
 			</div>
 
 			{/* Author */}
-			<div className="relative z-10 mt-auto flex items-center gap-4 pt-6 border-t border-slate-50">
+			<div className="relative z-10 mt-auto flex items-center gap-4 border-slate-50 border-t pt-6">
 				<div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-full ring-2 ring-rose-50 transition-transform duration-500 group-hover:scale-110">
 					<Image
 						src={author.imageUrl}
@@ -74,12 +74,12 @@ export function TestimonyCard({
 						width={48}
 						height={48}
 						alt={author.name}
-						className="object-cover h-full w-full"
+						className="h-full w-full object-cover"
 					/>
 				</div>
 				<div>
 					<div className="font-bold text-slate-900">{author.name}</div>
-					<div className="text-sm font-medium text-rose-600">
+					<div className="font-medium text-rose-600 text-sm">
 						{author.handle}
 					</div>
 				</div>

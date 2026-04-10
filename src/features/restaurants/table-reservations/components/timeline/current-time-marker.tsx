@@ -34,7 +34,7 @@ export function CurrentTimeMarker({
 
 	return (
 		<div
-			className="absolute top-0 bottom-0 pointer-events-none"
+			className="pointer-events-none absolute top-0 bottom-0"
 			style={{ left: `${offset}px`, zIndex: 60 }}
 		>
 			{/* The Line */}
@@ -42,10 +42,10 @@ export function CurrentTimeMarker({
 
 			{/* The Label */}
 			<div
-				className="absolute -translate-x-1/2 px-1 py-0.5 bg-indigo-500 text-white text-[7px] font-black rounded uppercase tracking-tighter shadow-md flex items-center gap-1"
+				className="absolute flex -translate-x-1/2 items-center gap-1 rounded bg-indigo-500 px-1 py-0.5 font-black text-[7px] text-white uppercase tracking-tighter shadow-md"
 				style={{ top: "8px" }}
 			>
-				<div className="size-1 bg-white rounded-full animate-pulse" />
+				<div className="size-1 animate-pulse rounded-full bg-white" />
 				NOW ({now})
 			</div>
 		</div>

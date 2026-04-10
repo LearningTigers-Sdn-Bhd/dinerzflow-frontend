@@ -53,7 +53,7 @@ function DistributeVoucherFormContent({
 	});
 
 	return (
-		<div className="flex flex-col h-full min-h-0">
+		<div className="flex h-full min-h-0 flex-col">
 			<DistributeVoucherStepIndicator step={state.step} />
 
 			{/* Scrollable body */}

@@ -15,14 +15,14 @@ export function ReadyToDistributeSummary({
 				<ChevronRight className="h-4 w-4 text-primary" />
 			</div>
 			<div className="min-w-0 flex-1">
-				<p className="text-sm font-semibold text-foreground">
+				<p className="font-semibold text-foreground text-sm">
 					Ready to distribute
 				</p>
 				<div className="mt-1 space-y-1">
 					{summary.map((item) => (
 						<div
 							key={item.voucher.public_id}
-							className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+							className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm"
 						>
 							<Badge variant="outline" className="rounded-md font-medium">
 								{item.voucher.name}

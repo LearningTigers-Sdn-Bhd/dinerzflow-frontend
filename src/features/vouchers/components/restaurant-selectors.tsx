@@ -78,12 +78,12 @@ export function RestaurantSelector({
 
 				<ComboboxContent
 					anchor={triggerRef}
-					className="p-1 w-[var(--anchor-width)]"
+					className="w-[var(--anchor-width)] p-1"
 				>
 					<ComboboxInput
 						placeholder="Search restaurant..."
 						showTrigger={false}
-						className="m-1 rounded-sm border shadow-none w-full"
+						className="m-1 w-full rounded-sm border shadow-none"
 					/>
 					<ComboboxSeparator className="mt-1.5" />
 					<ComboboxList className="max-h-none overflow-visible pt-1">
@@ -103,7 +103,7 @@ export function RestaurantSelector({
 								</ComboboxItem>
 							))}
 							{showEmpty && (
-								<div className="p-3 text-sm text-center text-muted-foreground">
+								<div className="p-3 text-center text-muted-foreground text-sm">
 									No restaurant found.
 								</div>
 							)}

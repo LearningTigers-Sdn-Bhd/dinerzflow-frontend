@@ -356,11 +356,11 @@ export function PlanningCanvas({
 	return (
 		<div
 			ref={containerRef}
-			className="w-full h-full min-h-[400px] sm:min-h-[600px] bg-white dark:bg-zinc-950 relative overflow-hidden"
+			className="relative h-full min-h-[400px] w-full overflow-hidden bg-white sm:min-h-[600px] dark:bg-zinc-950"
 		>
 			{!activeSectionId ? (
-				<div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground bg-muted/5">
-					<p className="text-lg font-medium">Please create a section first</p>
+				<div className="absolute inset-0 flex flex-col items-center justify-center bg-muted/5 text-muted-foreground">
+					<p className="font-medium text-lg">Please create a section first</p>
 					<p className="text-sm">
 						Click "+ Add Section" in the toolbar to begin.
 					</p>

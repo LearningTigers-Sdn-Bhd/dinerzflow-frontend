@@ -81,7 +81,7 @@ export function OutboundCard({ publicId, webhook }: OutboundCardProps) {
 	});
 
 	return (
-		<Card className="flex flex-col w-full shadow-sm transition-all hover:shadow-md border-border/60">
+		<Card className="flex w-full flex-col border-border/60 shadow-sm transition-all hover:shadow-md">
 			<CardHeader className="pb-4">
 				<CardTitle className="text-lg">
 					{FEATURE_LABELS[webhook.feature]} Webhook
@@ -103,7 +103,7 @@ export function OutboundCard({ publicId, webhook }: OutboundCardProps) {
 					<form.Field name="webhook_url">
 						{(field) => (
 							<div className="space-y-2">
-								<InputGroup className="bg-muted/20 border-border/50 shadow-none h-10 group-hover:border-border transition-all">
+								<InputGroup className="h-10 border-border/50 bg-muted/20 shadow-none transition-all group-hover:border-border">
 									<InputGroupAddon align="inline-start" className="pl-3">
 										<Globe className="h-4 w-4 text-muted-foreground/60" />
 									</InputGroupAddon>
@@ -114,7 +114,7 @@ export function OutboundCard({ publicId, webhook }: OutboundCardProps) {
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
 										placeholder="https://api.example.com/webhook"
-										className="text-sm font-mono text-muted-foreground/80 px-2"
+										className="px-2 font-mono text-muted-foreground/80 text-sm"
 										readOnly={!isEditing}
 										autoFocus={isEditing}
 									/>
@@ -124,7 +124,7 @@ export function OutboundCard({ publicId, webhook }: OutboundCardProps) {
 												variant="ghost"
 												size="icon-xs"
 												onClick={handleCopy}
-												className="h-7 w-7 hover:bg-background transition-colors"
+												className="h-7 w-7 transition-colors hover:bg-background"
 											>
 												{copied ? (
 													<Check className="h-3.5 w-3.5 text-green-600" />
@@ -136,7 +136,7 @@ export function OutboundCard({ publicId, webhook }: OutboundCardProps) {
 									)}
 								</InputGroup>
 								{isEditing && field.state.meta.errors ? (
-									<p className="text-[11px] text-destructive font-medium pl-1">
+									<p className="pl-1 font-medium text-[11px] text-destructive">
 										{field.state.meta.errors.join(", ")}
 									</p>
 								) : null}
@@ -159,7 +159,7 @@ export function OutboundCard({ publicId, webhook }: OutboundCardProps) {
 						{webhook.webhook_url ? "Edit URL" : "Configure URL"}
 					</Button>
 				) : (
-					<div className="grid grid-cols-2 gap-3 w-full">
+					<div className="grid w-full grid-cols-2 gap-3">
 						<form.Subscribe
 							selector={(state) => [state.canSubmit, state.isSubmitting]}
 						>

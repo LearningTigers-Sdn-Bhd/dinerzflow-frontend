@@ -15,18 +15,18 @@ export function ImpactCard({
 }: ImpactCardProps) {
 	return (
 		<div
-			className={`group relative h-[360px] sm:h-[380px] lg:h-[400px] bg-white px-6 pt-6 pb-10 rounded-none flex flex-col justify-between items-start ${className ?? ""}`}
+			className={`group relative flex h-[360px] flex-col items-start justify-between rounded-none bg-white px-6 pt-6 pb-10 sm:h-[380px] lg:h-[400px] ${className ?? ""}`}
 		>
 			<div>
 				<Icon className="h-16 w-16 text-rose-600" strokeWidth={1.5} />
 			</div>
 
 			<div className="w-full">
-				<h3 className="text-2xl font-black uppercase tracking-tighter text-slate-900 mb-4 leading-none">
+				<h3 className="mb-4 font-black text-2xl text-slate-900 uppercase leading-none tracking-tighter">
 					{title}
 				</h3>
 
-				<ul className="w-full space-y-2 text-slate-600 font-medium">
+				<ul className="w-full space-y-2 font-medium text-slate-600">
 					{points.map((point) => (
 						<li key={point} className="flex items-start gap-3 leading-relaxed">
 							<span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-rose-500" />
@@ -36,7 +36,7 @@ export function ImpactCard({
 				</ul>
 			</div>
 
-			<div className="pointer-events-none absolute inset-0 ring-2 ring-inset ring-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+			<div className="pointer-events-none absolute inset-0 opacity-0 ring-2 ring-primary ring-inset transition-opacity duration-300 group-hover:opacity-100" />
 		</div>
 	);
 }

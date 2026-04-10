@@ -127,7 +127,7 @@ export default function ProfileFeature() {
 										className="rounded-lg"
 									/>
 									{field.state.meta.errors ? (
-										<p className="text-xs text-destructive">
+										<p className="text-destructive text-xs">
 											{field.state.meta.errors.join(", ")}
 										</p>
 									) : null}

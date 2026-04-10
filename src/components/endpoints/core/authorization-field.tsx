@@ -22,14 +22,14 @@ export function AuthorizationField({
 
 	return (
 		<div className="space-y-2">
-			<InputGroup className="bg-muted/20 border-border/50 shadow-none h-9 group-hover:border-border transition-all">
+			<InputGroup className="h-9 border-border/50 bg-muted/20 shadow-none transition-all group-hover:border-border">
 				<InputGroupAddon align="inline-start" className="pl-3">
 					<KeyRound className="h-3.5 w-3.5 text-muted-foreground/60" />
 				</InputGroupAddon>
 				<InputGroupInput
 					value={authHeader}
 					readOnly
-					className="text-[11px] font-mono text-muted-foreground/80 px-2"
+					className="px-2 font-mono text-[11px] text-muted-foreground/80"
 				/>
 				{showApiKeyInfo && (
 					<InputGroupAddon align="inline-end" className="pr-1">
@@ -40,7 +40,7 @@ export function AuthorizationField({
 									className={buttonVariants({
 										variant: "link",
 										size: "xs",
-										className: "text-xs h-auto p-0",
+										className: "h-auto p-0 text-xs",
 									})}
 								>
 									Where do I get my API key?
@@ -66,7 +66,7 @@ export function AuthorizationField({
 					</InputGroupAddon>
 				)}
 			</InputGroup>
-			<p className="text-xs text-muted-foreground/70 italic pl-1">
+			<p className="pl-1 text-muted-foreground/70 text-xs italic">
 				Requires a valid <code>{authHeader}</code> header.
 			</p>
 		</div>

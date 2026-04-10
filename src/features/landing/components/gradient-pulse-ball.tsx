@@ -22,7 +22,7 @@ export function GradientPulseBall({
 
 	return (
 		<div
-			className={`pointer-events-none absolute rounded-full animate-pulse ${colorClassName} ${className}`}
+			className={`pointer-events-none absolute animate-pulse rounded-full ${colorClassName} ${className}`}
 			style={style}
 		/>
 	);

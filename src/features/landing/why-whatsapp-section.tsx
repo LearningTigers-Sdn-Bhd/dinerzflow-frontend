@@ -81,14 +81,14 @@ export function WhyWhatsappSection() {
 							viewportOnce={false}
 							className="order-2 text-left lg:order-1 lg:ml-auto lg:text-right"
 						>
-							<h2 className="text-5xl font-black uppercase leading-[1.05] tracking-tight text-white">
+							<h2 className="font-black text-5xl text-white uppercase leading-[1.05] tracking-tight">
 								Why WhatsApp Works
 								<br />
 								<span className="text-emerald-300">
 									Better Than Anything Else
 								</span>
 							</h2>
-							<p className="mt-6 max-w-xl text-lg font-medium leading-relaxed text-stone-200 lg:text-right">
+							<p className="mt-6 max-w-xl font-medium text-lg text-stone-200 leading-relaxed lg:text-right">
 								No need to force customers onto unfamiliar platforms. DinerzFlow
 								uses the channel your diners already open first, making every
 								booking message and follow-up feel natural.

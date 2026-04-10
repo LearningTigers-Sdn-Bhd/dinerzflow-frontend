@@ -43,7 +43,7 @@ function PlanningPageInner({ publicId }: { publicId: string }) {
 	})();
 
 	return (
-		<div className="space-y-6 flex flex-col h-full relative">
+		<div className="relative flex h-full flex-col space-y-6">
 			<Heading
 				title="Table Planning"
 				description="Design and manage your restaurant floor plans and table layouts."
@@ -52,8 +52,8 @@ function PlanningPageInner({ publicId }: { publicId: string }) {
 
 			<PlanningToolbar />
 
-			<div className="flex-1 relative flex overflow-hidden border-2 rounded-xl bg-muted/5 min-h-[400px] sm:min-h-[600px]">
-				<div className="flex-1 relative">
+			<div className="relative flex min-h-[400px] flex-1 overflow-hidden rounded-xl border-2 bg-muted/5 sm:min-h-[600px]">
+				<div className="relative flex-1">
 					<PlanningCanvas publicId={publicId} activeSection={activeSection} />
 				</div>
 			</div>

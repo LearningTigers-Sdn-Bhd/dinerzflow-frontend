@@ -53,11 +53,11 @@ export function ReservationsFloorMap() {
 		containerDimensions.width > 0 && containerDimensions.height > 0;
 
 	return (
-		<div className="grid grid-cols-3 w-full h-150 overflow-hidden rounded-xl border bg-background shadow-sm">
+		<div className="grid h-150 w-full grid-cols-3 overflow-hidden rounded-xl border bg-background shadow-sm">
 			{/* Left: Map (Col Span 2) */}
 			<div
 				ref={containerRef}
-				className="col-span-2 relative bg-muted/5 overflow-hidden"
+				className="relative col-span-2 overflow-hidden bg-muted/5"
 			>
 				<FloorMapLegend />
 
@@ -71,7 +71,7 @@ export function ReservationsFloorMap() {
 				) : null}
 
 				{!section ? (
-					<div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
+					<div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm">
 						No section selected
 					</div>
 				) : canvasReady ? (
@@ -91,7 +91,7 @@ export function ReservationsFloorMap() {
 			</div>
 
 			{/* Right: Sidebar (Col Span 1) */}
-			<div className="col-span-1 border-l h-full overflow-hidden">
+			<div className="col-span-1 h-full overflow-hidden border-l">
 				<TableDetailsSidebar />
 			</div>
 		</div>

@@ -245,7 +245,7 @@ export function FloorMapCanvas({
 	);
 
 	return (
-		<div ref={containerRef} className="w-full h-full overflow-hidden">
+		<div ref={containerRef} className="h-full w-full overflow-hidden">
 			<Stage
 				width={containerWidth}
 				height={containerHeight}

@@ -121,7 +121,7 @@ export function AddTableModal({
 							placeholder="e.g. T1"
 						/>
 						{field.state.meta.errors.length > 0 && (
-							<p className="text-xs text-destructive">
+							<p className="text-destructive text-xs">
 								{field.state.meta.errors.join(", ")}
 							</p>
 						)}
@@ -141,7 +141,7 @@ export function AddTableModal({
 							onChange={field.handleChange}
 						/>
 						{field.state.meta.errors.length > 0 && (
-							<p className="text-xs text-destructive">
+							<p className="text-destructive text-xs">
 								{field.state.meta.errors.join(", ")}
 							</p>
 						)}
@@ -166,15 +166,15 @@ export function AddTableModal({
 									key={shape.value}
 									value={shape.value}
 									aria-label={shape.label}
-									className="group/shape-radio flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-border bg-background px-3 py-3 text-muted-foreground outline-none transition-colors hover:border-ring hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-checked:border-primary data-checked:bg-primary/5 data-checked:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+									className="group/shape-radio flex flex-1 cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-border bg-background px-3 py-3 text-muted-foreground outline-none transition-colors hover:border-ring hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-primary data-checked:bg-primary/5 data-checked:text-primary"
 								>
 									{shape.icon}
-									<span className="text-xs font-medium">{shape.label}</span>
+									<span className="font-medium text-xs">{shape.label}</span>
 								</RadioPrimitive.Root>
 							))}
 						</RadioGroupPrimitive>
 						{field.state.meta.errors.length > 0 && (
-							<p className="text-xs text-destructive">
+							<p className="text-destructive text-xs">
 								{field.state.meta.errors.join(", ")}
 							</p>
 						)}
@@ -186,10 +186,10 @@ export function AddTableModal({
 				{(field) => (
 					<div className="flex items-center justify-between rounded-lg border p-3">
 						<div className="space-y-0.5">
-							<Label htmlFor={field.name} className="text-sm font-medium">
+							<Label htmlFor={field.name} className="font-medium text-sm">
 								Maintenance Mode
 							</Label>
-							<p className="text-xs text-muted-foreground">
+							<p className="text-muted-foreground text-xs">
 								Mark this table as under maintenance
 							</p>
 						</div>

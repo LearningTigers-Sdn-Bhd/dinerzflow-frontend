@@ -126,7 +126,7 @@ export function RestaurantsLayout({
 			{/* Mobile Nav */}
 			<div className="md:hidden">
 				<DropdownMenu>
-					<DropdownMenuTrigger className="border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs inline-flex h-9 w-full items-center justify-between rounded-md border px-2.5 text-sm font-medium">
+					<DropdownMenuTrigger className="inline-flex h-9 w-full items-center justify-between rounded-md border border-border bg-background px-2.5 font-medium text-sm shadow-xs hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50">
 						<span className="flex items-center gap-2">
 							<activeItem.icon className="size-4" />
 							{activeItem.title}
@@ -134,7 +134,7 @@ export function RestaurantsLayout({
 						<ChevronDown className="size-4 opacity-50" />
 					</DropdownMenuTrigger>
 					<DropdownMenuContent
-						className="w-(--anchor-width) p-1 flex flex-col gap-1"
+						className="flex w-(--anchor-width) flex-col gap-1 p-1"
 						sideOffset={8}
 					>
 						{navItems.map((item) => (
@@ -142,7 +142,7 @@ export function RestaurantsLayout({
 								<Link
 									to={item.href}
 									className={cn(
-										"flex w-full items-center px-3 py-2 cursor-pointer rounded-md transition-colors",
+										"flex w-full cursor-pointer items-center rounded-md px-3 py-2 transition-colors",
 										matchRoute({ to: item.href, fuzzy: true })
 											? "bg-primary text-primary-foreground"
 											: "hover:bg-accent",
@@ -160,7 +160,7 @@ export function RestaurantsLayout({
 			{/* md+ layout */}
 			<div className="grid grid-cols-1 gap-10 md:grid-cols-[auto_1fr]">
 				{/* Sidebar Nav */}
-				<aside className="hidden md:block sticky top-[calc(3.5rem+1.5rem)] self-start">
+				<aside className="sticky top-[calc(3.5rem+1.5rem)] hidden self-start md:block">
 					<TooltipProvider delay={300}>
 						<nav className="flex flex-col gap-1">
 							{navItems.map((item) => (
@@ -173,9 +173,9 @@ export function RestaurantsLayout({
 													exact: item.href === `/restaurants/${publicId}`,
 												}}
 												className={cn(
-													"group flex items-center rounded-lg py-1.5 text-sm font-medium transition-all duration-200",
+													"group flex items-center rounded-lg py-1.5 font-medium text-sm transition-all duration-200",
 													"xl:gap-3 xl:px-3",
-													"px-2 justify-center xl:justify-start",
+													"justify-center px-2 xl:justify-start",
 												)}
 												activeProps={{
 													className:

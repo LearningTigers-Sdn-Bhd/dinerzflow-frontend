@@ -84,7 +84,7 @@ export function SignUpFeature() {
 											placeholder="John Doe"
 										/>
 										{field.state.meta.errors ? (
-											<p className="text-xs text-destructive">
+											<p className="text-destructive text-xs">
 												{field.state.meta.errors.join(", ")}
 											</p>
 										) : null}
@@ -107,7 +107,7 @@ export function SignUpFeature() {
 											placeholder="m@example.com"
 										/>
 										{field.state.meta.errors ? (
-											<p className="text-xs text-destructive">
+											<p className="text-destructive text-xs">
 												{field.state.meta.errors.join(", ")}
 											</p>
 										) : null}
@@ -128,7 +128,7 @@ export function SignUpFeature() {
 											onChange={(e) => field.handleChange(e.target.value)}
 										/>
 										{field.state.meta.errors ? (
-											<p className="text-xs text-destructive">
+											<p className="text-destructive text-xs">
 												{field.state.meta.errors.join(", ")}
 											</p>
 										) : null}
@@ -149,7 +149,7 @@ export function SignUpFeature() {
 											onChange={(e) => field.handleChange(e.target.value)}
 										/>
 										{field.state.meta.errors ? (
-											<p className="text-xs text-destructive">
+											<p className="text-destructive text-xs">
 												{field.state.meta.errors.join(", ")}
 											</p>
 										) : null}
@@ -159,7 +159,7 @@ export function SignUpFeature() {
 						</div>
 
 						{error && (
-							<div className="flex items-center gap-2 text-sm text-destructive">
+							<div className="flex items-center gap-2 text-destructive text-sm">
 								<AlertCircle className="h-4 w-4" />
 								<span>{error}</span>
 							</div>
@@ -185,7 +185,7 @@ export function SignUpFeature() {
 					</form>
 				</CardContent>
 				<CardFooter className="flex flex-col space-y-4">
-					<div className="text-sm text-center text-muted-foreground">
+					<div className="text-center text-muted-foreground text-sm">
 						Already have an account?{" "}
 						<Link to="/sign-in" className="font-medium underline">
 							Sign in

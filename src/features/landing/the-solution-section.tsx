@@ -88,28 +88,28 @@ export function TheSolutionSection() {
 	return (
 		<section
 			id="solution"
-			className="min-h-screen py-24 pt-20 sm:py-32 bg-white relative overflow-hidden"
+			className="relative min-h-screen overflow-hidden bg-white py-24 pt-20 sm:py-32"
 		>
 			{/* Decorative background blur */}
-			<div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-rose-200/20 blur-[120px] rounded-full pointer-events-none" />
+			<div className="pointer-events-none absolute top-0 left-1/2 h-[400px] w-[800px] -translate-x-1/2 rounded-full bg-rose-200/20 blur-[120px]" />
 
-			<div className="mx-auto max-w-7xl px-6 lg:px-8 relative z-10">
+			<div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
 				{/* Section Header: Section 3 Content */}
-				<div className="mb-16 md:mb-24 flex flex-col items-center text-center">
+				<div className="mb-16 flex flex-col items-center text-center md:mb-24">
 					<FadeIn
 						direction="none"
 						distance={0}
-						className="mb-6 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 sm:px-4 sm:py-2 ring-1 ring-slate-900/5 shadow-sm"
+						className="mb-6 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-900/5 sm:px-4 sm:py-2"
 					>
-						<span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-rose-500 animate-pulse" />
-						<span className="text-xs sm:text-sm font-semibold tracking-wide text-slate-800 uppercase">
+						<span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-500 sm:h-2 sm:w-2" />
+						<span className="font-semibold text-slate-800 text-xs uppercase tracking-wide sm:text-sm">
 							The Solution
 						</span>
 					</FadeIn>
 					<FadeIn
 						direction="up"
 						delay={0.1}
-						className="text-4xl sm:text-6xl font-black tracking-tighter text-slate-900 uppercase leading-[1.1] text-balance"
+						className="text-balance font-black text-4xl text-slate-900 uppercase leading-[1.1] tracking-tighter sm:text-6xl"
 					>
 						Meet DinerzFlow — Your <br />
 						<span className="text-rose-600">Restaurant Growth Engine.</span>
@@ -117,11 +117,11 @@ export function TheSolutionSection() {
 					<FadeIn
 						direction="up"
 						delay={0.2}
-						className="mt-6 max-w-2xl text-lg sm:text-xl text-slate-600 font-medium"
+						className="mt-6 max-w-2xl font-medium text-lg text-slate-600 sm:text-xl"
 					>
 						DinerzFlow is an all-in-one system designed to help restaurants
 						scale through the platform your customers already use daily:{" "}
-						<span className="text-slate-900 font-bold">WhatsApp.</span>
+						<span className="font-bold text-slate-900">WhatsApp.</span>
 					</FadeIn>
 
 					<div className="mt-10 flex flex-wrap justify-center gap-3 sm:gap-6">
@@ -130,10 +130,10 @@ export function TheSolutionSection() {
 								key={benefit}
 								direction="up"
 								delay={0.3 + idx * 0.1}
-								className="flex items-center gap-2 sm:gap-3 bg-slate-50 px-3.5 py-2 sm:px-5 sm:py-3 rounded-full border border-slate-100 shadow-sm"
+								className="flex items-center gap-2 rounded-full border border-slate-100 bg-slate-50 px-3.5 py-2 shadow-sm sm:gap-3 sm:px-5 sm:py-3"
 							>
-								<CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-rose-600" />
-								<span className="text-slate-900 font-bold uppercase tracking-tight text-[10px] sm:text-sm">
+								<CheckCircle2 className="h-4 w-4 text-rose-600 sm:h-5 sm:w-5" />
+								<span className="font-bold text-[10px] text-slate-900 uppercase tracking-tight sm:text-sm">
 									{benefit}
 								</span>
 							</FadeIn>
@@ -179,7 +179,7 @@ export function TheSolutionSection() {
 				{/* Bento Grid: Section 4 Content (Subsections) */}
 				<StaggeredList
 					stagger={0.15}
-					className="hidden lg:grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
+					className="hidden grid-cols-1 items-stretch gap-6 md:grid-cols-3 lg:grid"
 				>
 					{solutionCards.map((card) => (
 						<StaggeredItem

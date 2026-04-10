@@ -415,7 +415,7 @@ function VouchersPageComponent() {
 			{permissions.canRedeemVouchers && (
 				<Button
 					aria-label="Scan Voucher"
-					className="fixed bottom-6 right-6 h-16 w-16 rounded-xl p-2 shadow-2xl transition-transform hover:scale-110 active:scale-95 z-50"
+					className="fixed right-6 bottom-6 z-50 h-16 w-16 rounded-xl p-2 shadow-2xl transition-transform hover:scale-110 active:scale-95"
 					onClick={voucherActions.openScanModal}
 				>
 					<QrCode className="size-10" />

@@ -39,7 +39,7 @@ export const GeneralSection = withForm({
 								placeholder="John Doe"
 							/>
 							{field.state.meta.errors.length > 0 && (
-								<p className="text-xs text-destructive">
+								<p className="text-destructive text-xs">
 									{field.state.meta.errors.join(", ")}
 								</p>
 							)}
@@ -62,7 +62,7 @@ export const GeneralSection = withForm({
 								placeholder="customer@example.com"
 							/>
 							{field.state.meta.errors.length > 0 && (
-								<p className="text-xs text-destructive">
+								<p className="text-destructive text-xs">
 									{field.state.meta.errors.join(", ")}
 								</p>
 							)}
@@ -85,7 +85,7 @@ export const GeneralSection = withForm({
 								placeholder="+60 12-345 6789"
 							/>
 							{field.state.meta.errors.length > 0 && (
-								<p className="text-xs text-destructive">
+								<p className="text-destructive text-xs">
 									{field.state.meta.errors.join(", ")}
 								</p>
 							)}
@@ -126,7 +126,7 @@ export const GeneralSection = withForm({
 									</SelectContent>
 								</Select>
 								{field.state.meta.errors.length > 0 && (
-									<p className="text-xs text-destructive">
+									<p className="text-destructive text-xs">
 										{field.state.meta.errors.join(", ")}
 									</p>
 								)}
@@ -148,7 +148,7 @@ export const GeneralSection = withForm({
 									onChange={(v) => field.handleChange(v || null)}
 								/>
 								{field.state.meta.errors.length > 0 && (
-									<p className="text-xs text-destructive">
+									<p className="text-destructive text-xs">
 										{field.state.meta.errors.join(", ")}
 									</p>
 								)}

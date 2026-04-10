@@ -20,50 +20,50 @@ export const ConfirmStep = withForm({
 			<div
 				className={variant === "inline" ? "space-y-6 p-4 sm:p-5" : "space-y-6"}
 			>
-				<div className="text-center space-y-2">
-					<div className="mx-auto h-12 w-12 rounded-full bg-green-500/10 flex items-center justify-center text-green-600">
+				<div className="space-y-2 text-center">
+					<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-500/10 text-green-600">
 						<Check className="h-6 w-6" />
 					</div>
-					<h3 className="text-lg font-bold">Confirm Redemption</h3>
-					<p className="text-sm text-muted-foreground px-6">
+					<h3 className="font-bold text-lg">Confirm Redemption</h3>
+					<p className="px-6 text-muted-foreground text-sm">
 						Please confirm the transaction details before finalizing the
 						redemption.
 					</p>
 				</div>
 
-				<div className="rounded-lg border shadow-sm overflow-hidden bg-background">
-					<div className="bg-muted/50 p-3 border-b flex justify-between items-center">
-						<span className="text-xs font-bold uppercase text-muted-foreground tracking-wider">
+				<div className="overflow-hidden rounded-lg border bg-background shadow-sm">
+					<div className="flex items-center justify-between border-b bg-muted/50 p-3">
+						<span className="font-bold text-muted-foreground text-xs uppercase tracking-wider">
 							Summary
 						</span>
 						<Badge variant="outline" className="font-mono">
 							{voucherInfo.voucher.code}
 						</Badge>
 					</div>
-					<div className="p-4 space-y-3">
+					<div className="space-y-3 p-4">
 						<div className="flex justify-between text-sm">
-							<span className="text-muted-foreground font-medium">
+							<span className="font-medium text-muted-foreground">
 								Customer
 							</span>
 							<span className="font-semibold">{voucherInfo.customer.name}</span>
 						</div>
 						<div className="flex justify-between text-sm">
-							<span className="text-muted-foreground font-medium">
+							<span className="font-medium text-muted-foreground">
 								Voucher Code
 							</span>
-							<span className="font-mono font-bold text-primary">
+							<span className="font-bold font-mono text-primary">
 								{voucherInfo.code.slice(0, 4)}-{voucherInfo.code.slice(4)}
 							</span>
 						</div>
 						<div className="flex justify-between text-sm">
-							<span className="text-muted-foreground font-medium">
+							<span className="font-medium text-muted-foreground">
 								Subtotal
 							</span>
 							<span className="font-semibold">
 								RM{form.getFieldValue("originalPrice")}
 							</span>
 						</div>
-						<div className="flex justify-between text-sm text-destructive">
+						<div className="flex justify-between text-destructive text-sm">
 							<span className="font-medium">Redemption</span>
 							<span className="font-bold">
 								{voucherInfo.voucher.voucher_type === "free_items"
@@ -71,9 +71,9 @@ export const ConfirmStep = withForm({
 									: `- RM${form.getFieldValue("discountedPrice")}`}
 							</span>
 						</div>
-						<div className="pt-3 mt-1 border-t flex justify-between items-center">
+						<div className="mt-1 flex items-center justify-between border-t pt-3">
 							<span className="font-bold text-base">Total Payable</span>
-							<span className="text-2xl font-extrabold text-primary">
+							<span className="font-extrabold text-2xl text-primary">
 								RM{form.getFieldValue("finalPrice")}
 							</span>
 						</div>

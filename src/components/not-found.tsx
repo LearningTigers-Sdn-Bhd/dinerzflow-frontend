@@ -3,11 +3,11 @@ import { Link } from "@tanstack/react-router";
 export function NotFound() {
 	return (
 		<div className="flex min-h-svh flex-col items-center justify-center gap-4 text-center">
-			<p className="text-muted-foreground text-sm font-medium uppercase tracking-widest">
+			<p className="font-medium text-muted-foreground text-sm uppercase tracking-widest">
 				404
 			</p>
-			<h1 className="text-3xl font-bold tracking-tight">Page not found</h1>
-			<p className="text-muted-foreground max-w-sm text-sm">
+			<h1 className="font-bold text-3xl tracking-tight">Page not found</h1>
+			<p className="max-w-sm text-muted-foreground text-sm">
 				The page you're looking for doesn't exist or has been moved.
 			</p>
 			<Link

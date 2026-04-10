@@ -65,11 +65,11 @@ function SurpriseMechanicsPlaceholder() {
 			/>
 
 			<div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-muted/5 py-24 text-center">
-				<div className="rounded-full bg-primary/10 p-6 mb-4">
+				<div className="mb-4 rounded-full bg-primary/10 p-6">
 					<Sparkles className="size-12 text-primary" />
 				</div>
-				<h3 className="text-xl font-bold">Coming Soon</h3>
-				<p className="mt-2 text-muted-foreground max-w-sm">
+				<h3 className="font-bold text-xl">Coming Soon</h3>
+				<p className="mt-2 max-w-sm text-muted-foreground">
 					The lucky draw and customer engagement system is under development.
 					Engage your customers with exciting rewards and surprise events soon.
 				</p>
