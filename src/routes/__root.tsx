@@ -175,39 +175,12 @@ const themeScript = `
 `;
 
 function RootComponent() {
-	const { queryClient } = Route.useRouteContext();
-
-	return (
-		<RootProvider queryClient={queryClient}>
-			<AuthProvider>
-				<Suspense>
-					<ThemeProvider defaultTheme="system" storageKey="dinerzflow-theme">
-						<ModalProvider>
-							<TooltipProvider>
-								<AppToaster />
-								<NavigationProgress />
-								<Outlet />
-							</TooltipProvider>
-						</ModalProvider>
-					</ThemeProvider>
-				</Suspense>
-			</AuthProvider>
-			<TanStackDevtools
-				config={{
-					position: "bottom-right",
-				}}
-				plugins={[
-					{
-						name: "Tanstack Router",
-						render: <TanStackRouterDevtoolsPanel />,
-					},
-				]}
-			/>
-		</RootProvider>
-	);
+	return <Outlet />;
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+	const { queryClient } = Route.useRouteContext();
+
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
@@ -216,7 +189,35 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body>
-				{children}
+				<RootProvider queryClient={queryClient}>
+					<AuthProvider>
+						<Suspense>
+							<ThemeProvider
+								defaultTheme="system"
+								storageKey="dinerzflow-theme"
+							>
+								<ModalProvider>
+									<TooltipProvider>
+										<AppToaster />
+										<NavigationProgress />
+										{children}
+									</TooltipProvider>
+								</ModalProvider>
+							</ThemeProvider>
+						</Suspense>
+					</AuthProvider>
+					<TanStackDevtools
+						config={{
+							position: "bottom-right",
+						}}
+						plugins={[
+							{
+								name: "Tanstack Router",
+								render: <TanStackRouterDevtoolsPanel />,
+							},
+						]}
+					/>
+				</RootProvider>
 				<Scripts />
 			</body>
 		</html>
