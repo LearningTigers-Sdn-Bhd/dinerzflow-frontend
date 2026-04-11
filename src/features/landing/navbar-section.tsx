@@ -2,6 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Menu } from "lucide-react";
 import { AppIcon } from "@/components/app-icon";
 
+const LANDING_SECTIONS = [
+	["Problem", "problem"],
+	["Solution", "solution"],
+	["Impact", "business-impact"],
+	["Testimonials", "testimonials"],
+	["Pricing", "pricing"],
+] as const;
+
 export function NavbarSection() {
 	return (
 		<header className="sticky top-0 z-50 w-full border-slate-100 border-b bg-white/70 backdrop-blur-xl">
@@ -15,20 +23,17 @@ export function NavbarSection() {
 					</Link>
 
 					<nav className="hidden items-center gap-8 lg:flex">
-						{[
-							["Problem", "#problem"],
-							["Solution", "#solution"],
-							["Impact", "#business-impact"],
-							["Testimonials", "#testimonials"],
-							["FAQs", "#faqs"],
-						].map(([name, href]) => (
-							<a
+						{LANDING_SECTIONS.map(([name, hash]) => (
+							<Link
 								key={name}
-								href={href}
+								to="/"
+								hash={hash}
+								resetScroll={false}
+								hashScrollIntoView={false}
 								className="font-bold text-slate-500 text-sm uppercase tracking-widest transition-colors hover:text-rose-600"
 							>
 								{name}
-							</a>
+							</Link>
 						))}
 					</nav>
 				</div>

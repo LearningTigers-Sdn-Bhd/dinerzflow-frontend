@@ -1,3 +1,4 @@
+import contentCollections from "@content-collections/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -18,6 +19,7 @@ const config = defineConfig({
 		external: ["@resvg/resvg-js", "satori", "html5-qrcode"],
 	},
 	plugins: [
+		contentCollections(),
 		devtools(),
 		nitro({
 			traceDeps: ["@resvg/resvg-js"],

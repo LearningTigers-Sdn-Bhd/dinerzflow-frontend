@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ApiDocsRouteRouteImport } from './routes/api-docs/route'
 import { Route as ApiRouteRouteImport } from './routes/api/route'
+import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -21,6 +22,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as ApiDocsRestaurantsRouteRouteImport } from './routes/api-docs/restaurants/route'
+import { Route as PublicDisclosureRouteRouteImport } from './routes/_public/disclosure/route'
 import { Route as AuthenticatedVouchersRouteRouteImport } from './routes/_authenticated/vouchers/route'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
 import { Route as AuthenticatedRestaurantsRouteRouteImport } from './routes/_authenticated/restaurants/route'
@@ -28,6 +30,7 @@ import { Route as ApiDocsRestaurantsIndexRouteImport } from './routes/api-docs/r
 import { Route as AuthenticatedVouchersIndexRouteImport } from './routes/_authenticated/vouchers/index'
 import { Route as AuthenticatedRestaurantsIndexRouteImport } from './routes/_authenticated/restaurants/index'
 import { Route as ApiImageOgRouteImport } from './routes/api/image/og'
+import { Route as PublicDisclosureSlugRouteImport } from './routes/_public/disclosure/$slug'
 import { Route as AuthenticatedSettingsUserSessionsRouteImport } from './routes/_authenticated/settings/user-sessions'
 import { Route as AuthenticatedSettingsProfileRouteImport } from './routes/_authenticated/settings/profile'
 import { Route as AuthenticatedSettingsPreferencesRouteImport } from './routes/_authenticated/settings/preferences'
@@ -63,6 +66,10 @@ const ApiDocsRouteRoute = ApiDocsRouteRouteImport.update({
 const ApiRouteRoute = ApiRouteRouteImport.update({
   id: '/api',
   path: '/api',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublicRouteRoute = PublicRouteRouteImport.update({
+  id: '/_public',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -113,6 +120,11 @@ const ApiDocsRestaurantsRouteRoute = ApiDocsRestaurantsRouteRouteImport.update({
   path: '/restaurants',
   getParentRoute: () => ApiDocsRouteRoute,
 } as any)
+const PublicDisclosureRouteRoute = PublicDisclosureRouteRouteImport.update({
+  id: '/disclosure',
+  path: '/disclosure',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
 const AuthenticatedVouchersRouteRoute =
   AuthenticatedVouchersRouteRouteImport.update({
     id: '/vouchers',
@@ -152,6 +164,11 @@ const ApiImageOgRoute = ApiImageOgRouteImport.update({
   id: '/image/og',
   path: '/image/og',
   getParentRoute: () => ApiRouteRoute,
+} as any)
+const PublicDisclosureSlugRoute = PublicDisclosureSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => PublicDisclosureRouteRoute,
 } as any)
 const AuthenticatedSettingsUserSessionsRoute =
   AuthenticatedSettingsUserSessionsRouteImport.update({
@@ -321,6 +338,7 @@ export interface FileRoutesByFullPath {
   '/restaurants': typeof AuthenticatedRestaurantsRouteRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/vouchers': typeof AuthenticatedVouchersRouteRouteWithChildren
+  '/disclosure': typeof PublicDisclosureRouteRouteWithChildren
   '/api-docs/restaurants': typeof ApiDocsRestaurantsRouteRouteWithChildren
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
@@ -334,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
+  '/disclosure/$slug': typeof PublicDisclosureSlugRoute
   '/api/image/og': typeof ApiImageOgRoute
   '/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
   '/vouchers/': typeof AuthenticatedVouchersIndexRoute
@@ -362,6 +381,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
+  '/disclosure': typeof PublicDisclosureRouteRouteWithChildren
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -372,6 +392,7 @@ export interface FileRoutesByTo {
   '/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
+  '/disclosure/$slug': typeof PublicDisclosureSlugRoute
   '/api/image/og': typeof ApiImageOgRoute
   '/restaurants': typeof AuthenticatedRestaurantsIndexRoute
   '/vouchers': typeof AuthenticatedVouchersIndexRoute
@@ -399,11 +420,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_public': typeof PublicRouteRouteWithChildren
   '/api': typeof ApiRouteRouteWithChildren
   '/api-docs': typeof ApiDocsRouteRouteWithChildren
   '/_authenticated/restaurants': typeof AuthenticatedRestaurantsRouteRouteWithChildren
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/_authenticated/vouchers': typeof AuthenticatedVouchersRouteRouteWithChildren
+  '/_public/disclosure': typeof PublicDisclosureRouteRouteWithChildren
   '/api-docs/restaurants': typeof ApiDocsRestaurantsRouteRouteWithChildren
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
@@ -417,6 +440,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/preferences': typeof AuthenticatedSettingsPreferencesRoute
   '/_authenticated/settings/profile': typeof AuthenticatedSettingsProfileRoute
   '/_authenticated/settings/user-sessions': typeof AuthenticatedSettingsUserSessionsRoute
+  '/_public/disclosure/$slug': typeof PublicDisclosureSlugRoute
   '/api/image/og': typeof ApiImageOgRoute
   '/_authenticated/restaurants/': typeof AuthenticatedRestaurantsIndexRoute
   '/_authenticated/vouchers/': typeof AuthenticatedVouchersIndexRoute
@@ -451,6 +475,7 @@ export interface FileRouteTypes {
     | '/restaurants'
     | '/settings'
     | '/vouchers'
+    | '/disclosure'
     | '/api-docs/restaurants'
     | '/sign-in'
     | '/sign-up'
@@ -464,6 +489,7 @@ export interface FileRouteTypes {
     | '/settings/preferences'
     | '/settings/profile'
     | '/settings/user-sessions'
+    | '/disclosure/$slug'
     | '/api/image/og'
     | '/restaurants/'
     | '/vouchers/'
@@ -492,6 +518,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/settings'
+    | '/disclosure'
     | '/sign-in'
     | '/sign-up'
     | '/dashboard'
@@ -502,6 +529,7 @@ export interface FileRouteTypes {
     | '/settings/preferences'
     | '/settings/profile'
     | '/settings/user-sessions'
+    | '/disclosure/$slug'
     | '/api/image/og'
     | '/restaurants'
     | '/vouchers'
@@ -528,11 +556,13 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/_authenticated'
+    | '/_public'
     | '/api'
     | '/api-docs'
     | '/_authenticated/restaurants'
     | '/_authenticated/settings'
     | '/_authenticated/vouchers'
+    | '/_public/disclosure'
     | '/api-docs/restaurants'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
@@ -546,6 +576,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/preferences'
     | '/_authenticated/settings/profile'
     | '/_authenticated/settings/user-sessions'
+    | '/_public/disclosure/$slug'
     | '/api/image/og'
     | '/_authenticated/restaurants/'
     | '/_authenticated/vouchers/'
@@ -576,6 +607,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  PublicRouteRoute: typeof PublicRouteRouteWithChildren
   ApiRouteRoute: typeof ApiRouteRouteWithChildren
   ApiDocsRouteRoute: typeof ApiDocsRouteRouteWithChildren
 }
@@ -594,6 +626,13 @@ declare module '@tanstack/react-router' {
       path: '/api'
       fullPath: '/api'
       preLoaderRoute: typeof ApiRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_public': {
+      id: '/_public'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PublicRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -666,6 +705,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDocsRestaurantsRouteRouteImport
       parentRoute: typeof ApiDocsRouteRoute
     }
+    '/_public/disclosure': {
+      id: '/_public/disclosure'
+      path: '/disclosure'
+      fullPath: '/disclosure'
+      preLoaderRoute: typeof PublicDisclosureRouteRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
     '/_authenticated/vouchers': {
       id: '/_authenticated/vouchers'
       path: '/vouchers'
@@ -714,6 +760,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/image/og'
       preLoaderRoute: typeof ApiImageOgRouteImport
       parentRoute: typeof ApiRouteRoute
+    }
+    '/_public/disclosure/$slug': {
+      id: '/_public/disclosure/$slug'
+      path: '/$slug'
+      fullPath: '/disclosure/$slug'
+      preLoaderRoute: typeof PublicDisclosureSlugRouteImport
+      parentRoute: typeof PublicDisclosureRouteRoute
     }
     '/_authenticated/settings/user-sessions': {
       id: '/_authenticated/settings/user-sessions'
@@ -1083,6 +1136,31 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface PublicDisclosureRouteRouteChildren {
+  PublicDisclosureSlugRoute: typeof PublicDisclosureSlugRoute
+}
+
+const PublicDisclosureRouteRouteChildren: PublicDisclosureRouteRouteChildren = {
+  PublicDisclosureSlugRoute: PublicDisclosureSlugRoute,
+}
+
+const PublicDisclosureRouteRouteWithChildren =
+  PublicDisclosureRouteRoute._addFileChildren(
+    PublicDisclosureRouteRouteChildren,
+  )
+
+interface PublicRouteRouteChildren {
+  PublicDisclosureRouteRoute: typeof PublicDisclosureRouteRouteWithChildren
+}
+
+const PublicRouteRouteChildren: PublicRouteRouteChildren = {
+  PublicDisclosureRouteRoute: PublicDisclosureRouteRouteWithChildren,
+}
+
+const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
+  PublicRouteRouteChildren,
+)
+
 interface ApiRouteRouteChildren {
   ApiIndexRoute: typeof ApiIndexRoute
   ApiImageOgRoute: typeof ApiImageOgRoute
@@ -1153,6 +1231,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  PublicRouteRoute: PublicRouteRouteWithChildren,
   ApiRouteRoute: ApiRouteRouteWithChildren,
   ApiDocsRouteRoute: ApiDocsRouteRouteWithChildren,
 }
