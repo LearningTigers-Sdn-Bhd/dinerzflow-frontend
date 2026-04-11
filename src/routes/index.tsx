@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { BusinessImpactSection } from "@/features/landing/business-impact-section";
 import { GradientPulseBall } from "@/features/landing/components/gradient-pulse-ball";
 import { EarlyTestimonySection } from "@/features/landing/early-testimony-section";
@@ -93,6 +94,52 @@ export const Route = createFileRoute("/")({
 });
 
 function App() {
+	const hash = useRouterState({ select: (s) => s.location.hash });
+
+	useEffect(() => {
+		if (!hash || typeof window === "undefined") {
+			return;
+		}
+
+		const normalizedHash = hash.startsWith("#") ? hash.slice(1) : hash;
+		if (!normalizedHash) {
+			return;
+		}
+
+		const targetId = decodeURIComponent(normalizedHash);
+		if (!targetId) {
+			return;
+		}
+
+		let frameCount = 0;
+		let rafId = 0;
+		const maxFrames = 90;
+		const navOffset = 96;
+
+		const scrollToHashTarget = () => {
+			const target = document.getElementById(targetId);
+			if (!target) {
+				frameCount += 1;
+				if (frameCount <= maxFrames) {
+					rafId = window.requestAnimationFrame(scrollToHashTarget);
+				}
+				return;
+			}
+
+			const y = target.getBoundingClientRect().top + window.scrollY - navOffset;
+			window.scrollTo({
+				top: Math.max(y, 0),
+				behavior: "smooth",
+			});
+		};
+
+		rafId = window.requestAnimationFrame(scrollToHashTarget);
+
+		return () => {
+			window.cancelAnimationFrame(rafId);
+		};
+	}, [hash]);
+
 	return (
 		<div className="relative overflow-x-clip bg-white text-slate-900">
 			{/* Grainy Noise Overlay */}

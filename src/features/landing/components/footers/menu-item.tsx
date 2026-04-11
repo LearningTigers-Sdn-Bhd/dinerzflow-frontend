@@ -1,15 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
+import type { MouseEvent } from "react";
 
 type FooterMenuItemProps = {
 	children: string;
+	onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 } & (
 	| {
 			href: string;
 			to?: never;
+			hash?: never;
 	  }
 	| {
 			to: string;
+			hash?: string;
 			href?: never;
 	  }
 );
@@ -29,17 +33,30 @@ function ItemContent({ children }: { children: string }) {
 	);
 }
 
-export function FooterMenuItem({ children, href, to }: FooterMenuItemProps) {
+export function FooterMenuItem({
+	children,
+	hash,
+	href,
+	onClick,
+	to,
+}: FooterMenuItemProps) {
 	if (to) {
 		return (
-			<Link to={to} className={itemClassName}>
+			<Link
+				to={to}
+				hash={hash}
+				resetScroll={hash ? false : undefined}
+				hashScrollIntoView={hash ? false : undefined}
+				onClick={onClick}
+				className={itemClassName}
+			>
 				<ItemContent>{children}</ItemContent>
 			</Link>
 		);
 	}
 
 	return (
-		<a href={href} className={itemClassName}>
+		<a href={href} onClick={onClick} className={itemClassName}>
 			<ItemContent>{children}</ItemContent>
 		</a>
 	);
