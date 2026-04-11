@@ -2,6 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { AppIcon } from "@/components/app-icon";
 import { FooterMenuItem } from "./components/footers/menu-item";
 
+const LANDING_SECTION_LINKS = [
+	["Problem", "problem"],
+	["Solution", "solution"],
+	["Business Impact", "business-impact"],
+	["Testimonials", "testimonials"],
+	["Pricing", "pricing"],
+] as const;
+
 export function FooterSection() {
 	return (
 		<footer className="border-rose-500/40 border-t bg-rose-600 text-white">
@@ -30,15 +38,11 @@ export function FooterSection() {
 							Product
 						</h3>
 						<ul className="space-y-4">
-							{[
-								["Problem", "#problem"],
-								["Solution", "#solution"],
-								["Business Impact", "#business-impact"],
-								["Testimonials", "#testimonials"],
-								["FAQs", "#faqs"],
-							].map(([name, href]) => (
+							{LANDING_SECTION_LINKS.map(([name, hash]) => (
 								<li key={name}>
-									<FooterMenuItem href={href}>{name}</FooterMenuItem>
+									<FooterMenuItem to="/" hash={hash}>
+										{name}
+									</FooterMenuItem>
 								</li>
 							))}
 						</ul>
@@ -68,12 +72,20 @@ export function FooterSection() {
 				<div className="flex flex-col justify-between gap-6 font-bold text-rose-100 text-sm uppercase tracking-widest sm:flex-row sm:items-center">
 					<p>© {new Date().getFullYear()} DinerzFlow. All rights reserved.</p>
 					<div className="flex items-center gap-10">
-						<a href="#privacy" className="transition-colors hover:text-white">
+						<Link
+							to="/disclosure/$slug"
+							params={{ slug: "privacy-policy" }}
+							className="transition-colors hover:text-white"
+						>
 							Privacy Policy
-						</a>
-						<a href="#terms" className="transition-colors hover:text-white">
+						</Link>
+						<Link
+							to="/disclosure/$slug"
+							params={{ slug: "terms-of-service" }}
+							className="transition-colors hover:text-white"
+						>
 							Terms of Service
-						</a>
+						</Link>
 					</div>
 				</div>
 			</div>
