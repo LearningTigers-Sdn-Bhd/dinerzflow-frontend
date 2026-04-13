@@ -325,6 +325,7 @@ function CustomersPageComponent() {
 					data={customers as Customer[]}
 					search={search}
 					pageCount={pageCount}
+					restaurant={restaurant}
 				/>
 			</div>
 		</CustomersActionsProvider>

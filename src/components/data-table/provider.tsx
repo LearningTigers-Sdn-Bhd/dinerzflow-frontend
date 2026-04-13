@@ -1,7 +1,9 @@
 import {
 	type ColumnDef,
 	type ColumnFiltersState,
+	type ExpandedState,
 	getCoreRowModel,
+	getExpandedRowModel,
 	getFacetedRowModel,
 	getFacetedUniqueValues,
 	getFilteredRowModel,
@@ -58,6 +60,7 @@ export function DataTableProvider<TData>({
 }: DataTableProviderProps<TData>) {
 	const [rowSelection, setRowSelection] = useState({});
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+	const [expanded, setExpanded] = useState<ExpandedState>({});
 
 	// Internal state fallbacks
 	const [internalSorting, setInternalSorting] = useState<SortingState>([]);
@@ -124,6 +127,7 @@ export function DataTableProvider<TData>({
 			rowSelection: controlled?.rowSelection ?? rowSelection,
 			columnFilters: resolvedColumnFilters ?? internalColumnFilters,
 			pagination: resolvedPagination ?? internalPagination,
+			expanded,
 		},
 		enableRowSelection: enableRowSelectionFn ?? enableRowSelection,
 		onRowSelectionChange: controlled?.onRowSelectionChange ?? setRowSelection,
@@ -132,6 +136,8 @@ export function DataTableProvider<TData>({
 		onColumnFiltersChange:
 			resolvedOnColumnFiltersChange ?? setInternalColumnFilters,
 		onPaginationChange: resolvedOnPaginationChange ?? setInternalPagination,
+		onExpandedChange: setExpanded,
+		getRowCanExpand: config?.getRowCanExpand,
 
 		// Manual logic
 		manualFiltering: resolvedManualFiltering,
@@ -145,6 +151,7 @@ export function DataTableProvider<TData>({
 		getSortedRowModel: getSortedRowModel(),
 		getFacetedRowModel: getFacetedRowModel(),
 		getFacetedUniqueValues: getFacetedUniqueValues(),
+		getExpandedRowModel: getExpandedRowModel(),
 	});
 
 	const value = {
