@@ -48,10 +48,13 @@ export function DataTableToolbarViewOptions() {
 								typeof column.accessorFn !== "undefined" && column.getCanHide(),
 						)
 						.map((column) => {
+							const metaTitle = (column.columnDef.meta as { title?: string })
+								?.title;
 							const label =
-								typeof column.columnDef.header === "string"
+								metaTitle ??
+								(typeof column.columnDef.header === "string"
 									? column.columnDef.header
-									: toColumnLabel(column.id);
+									: toColumnLabel(column.id));
 
 							return (
 								<DropdownMenuCheckboxItem

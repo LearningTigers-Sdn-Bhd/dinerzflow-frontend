@@ -7,6 +7,7 @@ import {
 	ContactRound,
 	LayoutDashboard,
 	LayoutPanelTop,
+	Send,
 	Sparkles,
 	Ticket,
 	Users,
@@ -95,6 +96,12 @@ export function RestaurantsLayout({
 			title: "Vouchers",
 			href: `/restaurants/${publicId}/vouchers`,
 			icon: Ticket,
+		});
+
+		items.push({
+			title: "Vouchers Sent",
+			href: `/restaurants/${publicId}/vouchers-sent`,
+			icon: Send,
 		});
 
 		if (permissions.canViewWebhooks) {

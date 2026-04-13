@@ -23,6 +23,8 @@ export function useMediaQuery() {
 	const isBelowTablet = viewportWidth < TABLET_BREAKPOINT;
 	const isBelowLaptop = viewportWidth < LAPTOP_BREAKPOINT;
 
+	const isInitialized = width !== null;
+
 	// Convenience aliases. Prefer isBelow* flags for responsive behavior logic.
 	const isMobile = isBelowMobile;
 	const isTablet = !isBelowMobile && isBelowTablet;
@@ -35,5 +37,6 @@ export function useMediaQuery() {
 		isMobile,
 		isTablet,
 		isLaptop,
+		isInitialized,
 	};
 }

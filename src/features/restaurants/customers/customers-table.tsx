@@ -9,6 +9,7 @@ import {
 import { useEnsurePageInRange } from "@/hooks/use-table-url-state";
 import { cn } from "@/lib/utils";
 import type { Customer, CustomerSearch } from "@/server/api/customers/schema";
+import type { Restaurant } from "@/server/api/restaurants/schema";
 import { useCustomersActions } from "./customers-actions-context";
 import { CustomerCard } from "./customers-card";
 import type { CustomerActionHandlers } from "./data/action-menu";
@@ -20,10 +21,12 @@ export function CustomersTable({
 	data,
 	search,
 	pageCount,
+	restaurant,
 }: {
 	data: Customer[];
 	search: CustomerSearch;
 	pageCount: number;
+	restaurant: Restaurant;
 }) {
 	const {
 		openCreateModal,
@@ -56,8 +59,9 @@ export function CustomersTable({
 	);
 
 	const columns = useMemo(
-		() => getCustomerColumns(permissions, actions),
-		[permissions, actions],
+		() =>
+			getCustomerColumns(permissions, actions, restaurant.custom_labels ?? []),
+		[permissions, actions, restaurant.custom_labels],
 	);
 
 	const tableUrlState = useCustomersTableUrlState(search);
@@ -93,7 +97,11 @@ export function CustomersTable({
 		>
 			<DataTableLayout<Customer>
 				mobileList={
-					<CustomersMobileList permissions={permissions} actions={actions} />
+					<CustomersMobileList
+						permissions={permissions}
+						actions={actions}
+						restaurant={restaurant}
+					/>
 				}
 				showBulkActions={permissions.canArchiveCustomers}
 			/>
@@ -104,6 +112,7 @@ export function CustomersTable({
 function CustomersMobileList({
 	permissions,
 	actions,
+	restaurant,
 }: {
 	permissions: {
 		canEditCustomers: boolean;
@@ -111,6 +120,7 @@ function CustomersMobileList({
 		canForceDeleteCustomers: boolean;
 	};
 	actions: CustomerActionHandlers;
+	restaurant: Restaurant;
 }) {
 	const { table, config } = useDataTableContext<Customer>();
 	const rows = table.getRowModel().rows;
@@ -128,6 +138,7 @@ function CustomersMobileList({
 				<CustomerCard
 					key={row.id}
 					customer={row.original}
+					restaurant={restaurant}
 					permissions={permissions}
 					actions={actions}
 					className={cn(
