@@ -8,8 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { VoucherBatch } from "@/server/api/voucher-batches/schema";
 import {
-	type VoucherBatchActionHandlers,
 	VoucherBatchActionButton,
+	type VoucherBatchActionHandlers,
 } from "./action-button";
 
 export const getVoucherBatchColumns = (

@@ -6,8 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { VoucherBatch } from "@/server/api/voucher-batches/schema";
 import {
-	type VoucherBatchActionHandlers,
 	VoucherBatchActionButton,
+	type VoucherBatchActionHandlers,
 } from "./data/action-button";
 
 type VoucherBatchCardProps = React.ComponentPropsWithoutRef<typeof Card> & {
@@ -32,13 +32,17 @@ export function VoucherBatchCard({
 			<CardHeader className="flex flex-row items-start justify-between space-y-0 p-4 pb-2">
 				<div className="min-w-0 flex-1">
 					<div className="flex items-center gap-2">
-						<CardTitle className="truncate font-mono text-xs text-muted-foreground">
+						<CardTitle className="truncate font-mono text-muted-foreground text-xs">
 							{batch.public_id}
 						</CardTitle>
 					</div>
 					<div className="mt-2 flex flex-wrap gap-1">
 						{batch.voucher_codes.map((code) => (
-							<Badge key={code} variant="outline" className="font-mono text-[10px]">
+							<Badge
+								key={code}
+								variant="outline"
+								className="font-mono text-[10px]"
+							>
 								{code}
 							</Badge>
 						))}
@@ -56,7 +60,8 @@ export function VoucherBatchCard({
 						<MessageSquare className="h-3.5 w-3.5" />
 						<span className="truncate">{batch.event_message}</span>
 					</div>
-					<div
+					<button
+						type="button"
 						className="flex cursor-pointer items-center gap-1.5 text-primary hover:underline"
 						onClick={(e) => {
 							e.stopPropagation();
@@ -65,7 +70,7 @@ export function VoucherBatchCard({
 					>
 						<Users className="h-3.5 w-3.5" />
 						<span>{batch.customer_count} Recipients</span>
-					</div>
+					</button>
 				</div>
 
 				<div className="flex items-center justify-between border-t pt-2 text-[10px] text-muted-foreground">

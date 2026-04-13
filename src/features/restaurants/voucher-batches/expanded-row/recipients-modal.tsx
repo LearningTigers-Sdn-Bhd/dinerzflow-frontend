@@ -29,7 +29,7 @@ export function VoucherBatchRecipientsModal({
 		<>
 			<div className="flex-1 overflow-y-auto px-4 py-2 md:px-8">
 				<RecipientsTable
-					row={{ original: payload.batch } as any}
+					batchPublicId={payload.batch.public_id}
 					restaurantPublicId={payload.restaurantPublicId}
 				/>
 			</div>

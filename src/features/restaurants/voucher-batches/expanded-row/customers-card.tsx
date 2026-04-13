@@ -28,12 +28,12 @@ export function CustomerCard({
 					</CardTitle>
 					<div className="mt-1 flex flex-col gap-0.5">
 						{customer.email && (
-							<p className="truncate text-muted-foreground text-[10px]">
+							<p className="truncate text-[10px] text-muted-foreground">
 								{customer.email}
 							</p>
 						)}
 						{customer.phone && (
-							<p className="truncate text-muted-foreground text-[10px]">
+							<p className="truncate text-[10px] text-muted-foreground">
 								{customer.phone}
 							</p>
 						)}

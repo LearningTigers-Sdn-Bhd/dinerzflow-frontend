@@ -1,5 +1,5 @@
-import { User } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useModal } from "@/hooks/use-modal";
 import type { CustomerDetail } from "./columns";
@@ -34,7 +34,7 @@ export function CustomerActionButton({
 					}}
 				>
 					<User className="h-4 w-4" />
-					<span className="hidden lg:inline text-xs">Find in Customers</span>
+					<span className="hidden text-xs lg:inline">Find in Customers</span>
 				</Link>
 			}
 		/>

@@ -13,4 +13,6 @@ export type VoucherBatchesActionsContextValue = {
 };
 
 export const [useVoucherBatchesActions, VoucherBatchesActionsProvider] =
-	createFeatureContext<VoucherBatchesActionsContextValue>("VoucherBatchesActions");
+	createFeatureContext<VoucherBatchesActionsContextValue>(
+		"VoucherBatchesActions",
+	);

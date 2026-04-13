@@ -71,7 +71,10 @@ export const getVoucherBatchDetailFn = createServerFn({ method: "GET" })
 				headers: getAuthJsonHeaders(),
 			},
 		);
-		const raw = await response.json<{ success: boolean; data: VoucherBatchDetail }>();
+		const raw = await response.json<{
+			success: boolean;
+			data: VoucherBatchDetail;
+		}>();
 		return { data: raw.data };
 	});
 

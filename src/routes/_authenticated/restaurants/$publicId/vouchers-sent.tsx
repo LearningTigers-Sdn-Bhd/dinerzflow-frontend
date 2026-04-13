@@ -9,10 +9,10 @@ import { useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
-import { VoucherBatchesHeader } from "@/features/restaurants/voucher-batches/header";
-import { VoucherBatchesTable } from "@/features/restaurants/voucher-batches/voucher-batches-table";
-import { VoucherBatchesActionsProvider } from "@/features/restaurants/voucher-batches/voucher-batches-actions-context";
 import { VoucherBatchRecipientsModal } from "@/features/restaurants/voucher-batches/expanded-row/recipients-modal";
+import { VoucherBatchesHeader } from "@/features/restaurants/voucher-batches/header";
+import { VoucherBatchesActionsProvider } from "@/features/restaurants/voucher-batches/voucher-batches-actions-context";
+import { VoucherBatchesTable } from "@/features/restaurants/voucher-batches/voucher-batches-table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useModal } from "@/hooks/use-modal";
 import { isForbiddenOrNotFoundError } from "@/lib/http-error";
@@ -109,7 +109,10 @@ function VouchersSentPageComponent() {
 						confirmLabel: "Resend Batch",
 						onConfirm: async () => {
 							const res = await resendVoucherBatchFn({
-								data: { restaurantPublicId: publicId, publicId: batch.public_id },
+								data: {
+									restaurantPublicId: publicId,
+									publicId: batch.public_id,
+								},
 							});
 							if (res.success) {
 								toast.success(

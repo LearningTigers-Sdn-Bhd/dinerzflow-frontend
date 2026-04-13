@@ -1,5 +1,4 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import type { Row } from "@tanstack/react-table";
 import { Loader2 } from "lucide-react";
 import { useMemo } from "react";
 import {
@@ -10,26 +9,25 @@ import {
 } from "@/components/data-table";
 import { cn } from "@/lib/utils";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
-import type { VoucherBatch } from "@/server/api/voucher-batches/schema";
-import { CustomerCard } from "./customers-card";
 import {
 	CustomerTableProvider,
 	useCustomerTable,
 } from "./customer-table-context";
+import { CustomerCard } from "./customers-card";
 import { type CustomerDetail, getCustomerColumns } from "./data/columns";
 import { useCustomerTableConfig } from "./hooks/use-customer-table-config";
 
 export function RecipientsTable({
-	row,
+	batchPublicId,
 	restaurantPublicId,
 }: {
-	row: Row<VoucherBatch>;
+	batchPublicId: string;
 	restaurantPublicId: string;
 }) {
 	return (
 		<CustomerTableProvider
 			restaurantPublicId={restaurantPublicId}
-			batchPublicId={row.original.public_id}
+			batchPublicId={batchPublicId}
 		>
 			<RecipientsTableContent restaurantPublicId={restaurantPublicId} />
 		</CustomerTableProvider>
@@ -38,7 +36,9 @@ export function RecipientsTable({
 
 function RecipientsTableContent({
 	restaurantPublicId,
-}: { restaurantPublicId: string }) {
+}: {
+	restaurantPublicId: string;
+}) {
 	const { data: restaurantResponse } = useSuspenseQuery(
 		restaurantQueryOptions(restaurantPublicId),
 	);
@@ -55,7 +55,7 @@ function RecipientsTableContent({
 		return (
 			<div className="flex h-32 items-center justify-center border-y bg-muted/20">
 				<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-				<span className="ml-2 font-medium italic text-muted-foreground text-xs">
+				<span className="ml-2 font-medium text-muted-foreground text-xs italic">
 					Syncing recipients...
 				</span>
 			</div>
@@ -102,7 +102,9 @@ function RecipientsTableContent({
 
 function RecipientsMobileList({
 	restaurantPublicId,
-}: { restaurantPublicId: string }) {
+}: {
+	restaurantPublicId: string;
+}) {
 	const { table } = useDataTableContext<CustomerDetail>();
 	const rows = table.getRowModel().rows;
 

@@ -16,8 +16,8 @@ import { getVoucherBatchColumns } from "./data/columns";
 import { RecipientsTable } from "./expanded-row/customers-table";
 import { useVoucherBatchesTableConfig } from "./hooks/use-voucher-batches-table-config";
 import { useVoucherBatchesTableUrlState } from "./hooks/use-voucher-batches-table-url-state";
-import { useVoucherBatchesActions } from "./voucher-batches-actions-context";
 import { VoucherBatchCard } from "./voucher-batch-card";
+import { useVoucherBatchesActions } from "./voucher-batches-actions-context";
 
 export function VoucherBatchesTable({
 	restaurantPublicId,
@@ -46,7 +46,10 @@ export function VoucherBatchesTable({
 
 	const renderSubComponent = useCallback(
 		({ row }: { row: Row<VoucherBatch> }) => (
-			<RecipientsTable row={row} restaurantPublicId={restaurantPublicId} />
+			<RecipientsTable
+				batchPublicId={row.original.public_id}
+				restaurantPublicId={restaurantPublicId}
+			/>
 		),
 		[restaurantPublicId],
 	);
