@@ -13,6 +13,8 @@ interface DataTableLayoutProps {
 	showBulkActions?: boolean;
 	/** Additional content rendered after pagination (before bulk actions) */
 	children?: ReactNode;
+	/** Hide pagination controls */
+	hidePagination?: boolean;
 }
 
 /**
@@ -23,13 +25,14 @@ export function DataTableLayout<TData>({
 	mobileList,
 	showBulkActions = false,
 	children,
+	hidePagination = false,
 }: DataTableLayoutProps) {
 	return (
 		<div className="space-y-4">
 			<DataTableToolbar />
 
 			<DataTableView mode="desktop">
-				<div className="overflow-hidden rounded-md border bg-card">
+				<div className="overflow-x-auto rounded-md border bg-card">
 					<Table>
 						<TableHeader className="bg-muted/50">
 							<DataTableHeader<TData> />
@@ -43,7 +46,7 @@ export function DataTableLayout<TData>({
 
 			<DataTableView mode="mobile">{mobileList}</DataTableView>
 
-			<DataTablePagination />
+			{!hidePagination && <DataTablePagination />}
 
 			{children}
 

@@ -1,4 +1,5 @@
 import { flexRender } from "@tanstack/react-table";
+import { Fragment } from "react";
 import { TableCell, TableHead, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { useDataTableContext } from "./context";
@@ -58,39 +59,48 @@ export function DataTableBody<TData>() {
 	return (
 		<>
 			{rows.map((row) => (
-				<TableRow
-					key={row.id}
-					data-state={row.getIsSelected() && "selected"}
-					className={cn(config?.onRowClick && "cursor-pointer")}
-					onClick={() => config?.onRowClick?.(row.original)}
-				>
-					{row.getVisibleCells().map((cell) => {
-						const sticky = cell.column.columnDef.meta?.sticky;
-						return (
-							<TableCell
-								key={cell.id}
-								onClick={(e) => {
-									if (
-										cell.column.id === "select" ||
-										cell.column.id === "actions"
-									) {
-										e.stopPropagation();
-									}
-								}}
-								className={cn(
-									sticky &&
-										"sticky z-10 bg-background/95 backdrop-blur-sm transition-colors",
-									sticky &&
-										"group-hover/table-row:bg-muted/50 group-data-[state=selected]/table-row:bg-muted",
-									sticky === "left" && "left-0",
-									sticky === "right" && "right-0",
-								)}
-							>
-								{flexRender(cell.column.columnDef.cell, cell.getContext())}
+				<Fragment key={row.id}>
+					<TableRow
+						data-state={row.getIsSelected() && "selected"}
+						className={cn(config?.onRowClick && "cursor-pointer")}
+						onClick={() => config?.onRowClick?.(row.original)}
+					>
+						{row.getVisibleCells().map((cell) => {
+							const sticky = cell.column.columnDef.meta?.sticky;
+							return (
+								<TableCell
+									key={cell.id}
+									onClick={(e) => {
+										if (
+											cell.column.id === "select" ||
+											cell.column.id === "actions" ||
+											cell.column.id === "expander"
+										) {
+											e.stopPropagation();
+										}
+									}}
+									className={cn(
+										sticky &&
+											"sticky z-10 bg-background/95 backdrop-blur-sm transition-colors",
+										sticky &&
+											"group-hover/table-row:bg-muted/50 group-data-[state=selected]/table-row:bg-muted",
+										sticky === "left" && "left-0",
+										sticky === "right" && "right-0",
+									)}
+								>
+									{flexRender(cell.column.columnDef.cell, cell.getContext())}
+								</TableCell>
+							);
+						})}
+					</TableRow>
+					{row.getIsExpanded() && config?.renderSubComponent && (
+						<TableRow>
+							<TableCell colSpan={row.getVisibleCells().length}>
+								{config.renderSubComponent({ row })}
 							</TableCell>
-						);
-					})}
-				</TableRow>
+						</TableRow>
+					)}
+				</Fragment>
 			))}
 		</>
 	);

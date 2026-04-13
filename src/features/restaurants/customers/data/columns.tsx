@@ -5,6 +5,7 @@ import {
 } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import type { Customer } from "@/server/api/customers/schema";
+import type { CustomLabel } from "@/server/api/restaurants/schema";
 import {
 	getCustomerArchivedBadgeMeta,
 	getCustomerGenderBadgeMeta,
@@ -19,10 +20,12 @@ export const getCustomerColumns = (
 		canForceDeleteCustomers: boolean;
 	},
 	actions: CustomerActionHandlers,
+	customLabels?: CustomLabel[],
 ): ColumnDef<Customer>[] => {
 	const columns: ColumnDef<Customer>[] = [
 		{
 			accessorKey: "name",
+			meta: { title: "Name" },
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Customer" />
 			),
@@ -44,6 +47,7 @@ export const getCustomerColumns = (
 		},
 		{
 			accessorKey: "email",
+			meta: { title: "Email" },
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Email" />
 			),
@@ -58,6 +62,7 @@ export const getCustomerColumns = (
 		},
 		{
 			accessorKey: "gender",
+			meta: { title: "Gender" },
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Gender" />
 			),
@@ -69,6 +74,7 @@ export const getCustomerColumns = (
 		},
 		{
 			accessorKey: "age",
+			meta: { title: "Age" },
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Age" />
 			),
@@ -83,6 +89,7 @@ export const getCustomerColumns = (
 		},
 		{
 			accessorKey: "is_completed_review",
+			meta: { title: "Restaurant Review" },
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Restaurant Review" />
 			),
@@ -96,9 +103,35 @@ export const getCustomerColumns = (
 		},
 	];
 
+	// Dynamic Custom Labels
+	if (customLabels && customLabels.length > 0) {
+		for (const label of customLabels) {
+			columns.push({
+				id: `custom_label_${label.payload}`,
+				accessorFn: (row) =>
+					row.labels.find((l) => l.custom_label_id === label.id)?.value,
+				meta: { title: label.label },
+				header: ({ column }) => (
+					<DataTableColumnHeader column={column} title={label.label} />
+				),
+				cell: ({ row }) => {
+					const customerLabel = row.original.labels.find(
+						(l) => l.custom_label_id === label.id,
+					);
+					return customerLabel?.value ? (
+						<span className="text-sm">{customerLabel.value}</span>
+					) : (
+						<span className="text-muted-foreground text-xs italic">—</span>
+					);
+				},
+			});
+		}
+	}
+
 	if (permissions.canArchiveCustomers) {
 		columns.push({
 			accessorKey: "status",
+			meta: { title: "Status" },
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Status" />
 			),
@@ -114,6 +147,7 @@ export const getCustomerColumns = (
 	columns.push(
 		{
 			accessorKey: "created_at",
+			meta: { title: "Joined" },
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Joined" />
 			),

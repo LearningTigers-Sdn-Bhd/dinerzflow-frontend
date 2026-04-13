@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Customer } from "@/server/api/customers/schema";
+import type { Restaurant } from "@/server/api/restaurants/schema";
 import {
 	type CustomerActionHandlers,
 	CustomerActionMenu,
@@ -15,6 +16,7 @@ import {
 
 type CustomerCardProps = React.ComponentPropsWithoutRef<typeof Card> & {
 	customer: Customer;
+	restaurant: Restaurant;
 	permissions: {
 		canEditCustomers: boolean;
 		canArchiveCustomers: boolean;
@@ -25,6 +27,7 @@ type CustomerCardProps = React.ComponentPropsWithoutRef<typeof Card> & {
 
 export function CustomerCard({
 	customer,
+	restaurant,
 	permissions,
 	actions,
 	className,
@@ -34,6 +37,8 @@ export function CustomerCard({
 	const reviewBadge = getCustomerReviewBadgeMeta(customer.is_completed_review);
 	const genderBadge = getCustomerGenderBadgeMeta(customer.gender);
 	const statusBadge = getCustomerArchivedBadgeMeta(isArchived);
+
+	const customLabels = restaurant.custom_labels ?? [];
 
 	return (
 		<Card className={cn("overflow-hidden bg-card", className)} {...props}>
@@ -71,6 +76,21 @@ export function CustomerCard({
 					{isArchived && (
 						<Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
 					)}
+
+					{customLabels.map((label) => {
+						const customerLabel = customer.labels.find(
+							(l) => l.custom_label_id === label.id,
+						);
+						if (!customerLabel?.value) return null;
+						return (
+							<Badge key={label.id} variant="outline" className="font-normal">
+								<span className="mr-1 font-semibold opacity-70">
+									{label.label}:
+								</span>
+								{customerLabel.value}
+							</Badge>
+						);
+					})}
 				</div>
 			</CardContent>
 		</Card>

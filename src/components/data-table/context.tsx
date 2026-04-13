@@ -5,6 +5,7 @@ declare module "@tanstack/react-table" {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	interface ColumnMeta<TData extends RowData, TValue> {
 		sticky?: "left" | "right";
+		title?: string;
 	}
 }
 
@@ -63,6 +64,8 @@ export interface DataTableConfig<TData = unknown> {
 	// biome-ignore lint/suspicious/noExplicitAny: Table generic is contravariant; any is required for assignability
 	isFiltered?: (table: Table<any>) => boolean;
 	onRowClick?: (row: TData) => void;
+	renderSubComponent?: (props: { row: Row<TData> }) => React.ReactNode;
+	getRowCanExpand?: (row: Row<TData>) => boolean;
 }
 
 interface DataTableContextValue<TData> {

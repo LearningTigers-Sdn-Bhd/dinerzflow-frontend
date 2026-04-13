@@ -52,6 +52,8 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 			isRestaurantMember;
 		const canCreateVouchers =
 			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canResendVoucherBatches =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
 		const canEditVouchers =
 			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
 		const canArchiveVouchers = isSystemStaff || isRestaurantOwner;
@@ -125,6 +127,7 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 			canManageMember,
 			canViewVouchers,
 			canCreateVouchers,
+			canResendVoucherBatches,
 			canEditVouchers,
 			canArchiveVouchers,
 			canForceDeleteVouchers,

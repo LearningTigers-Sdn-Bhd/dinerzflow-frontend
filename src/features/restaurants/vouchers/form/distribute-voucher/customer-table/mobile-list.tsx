@@ -8,18 +8,21 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Customer } from "@/server/api/customers/schema";
-
-interface CustomersPickerMobileListProps {
-	ownershipMap: Map<string, string[]>;
-}
+import type { Restaurant } from "@/server/api/restaurants/schema";
 
 export function CustomersPickerMobileList({
 	ownershipMap,
-}: CustomersPickerMobileListProps) {
+	restaurant,
+}: {
+	ownershipMap: Map<string, string[]>;
+	restaurant: Restaurant;
+}) {
 	const { table } = useDataTableContext<Customer>();
 	const rows = table.getRowModel().rows;
 	const hasSelectedRows = table.getFilteredSelectedRowModel().rows.length > 0;
 	const { getCardSelectionHandlers } = useDataTableMobileSelection<Customer>();
+
+	const customLabels = restaurant.custom_labels ?? [];
 
 	if (rows.length === 0) {
 		return <DataTableEmpty className="bg-card" />;
@@ -84,6 +87,25 @@ export function CustomersPickerMobileList({
 								) : (
 									<Badge variant="outline">No linked vouchers</Badge>
 								)}
+
+								{customLabels.map((label) => {
+									const customerLabel = customer.labels.find(
+										(l) => l.custom_label_id === label.id,
+									);
+									if (!customerLabel?.value) return null;
+									return (
+										<Badge
+											key={label.id}
+											variant="outline"
+											className="font-normal"
+										>
+											<span className="mr-1 font-semibold opacity-70">
+												{label.label}:
+											</span>
+											{customerLabel.value}
+										</Badge>
+									);
+								})}
 							</div>
 						</CardContent>
 					</Card>
