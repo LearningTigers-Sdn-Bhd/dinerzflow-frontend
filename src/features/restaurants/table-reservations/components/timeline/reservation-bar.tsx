@@ -8,7 +8,6 @@ import {
 	MoreHorizontalIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -64,11 +63,12 @@ export function ReservationBar({
 	const canSeat =
 		reservation.status === "pending" || reservation.status === "confirmed";
 	const canClear = reservation.status === "seated";
+	const reservationNotes = reservation.notes?.trim() || "No notes";
 
 	return (
 		<div
 			className={cn(
-				"group absolute top-2 bottom-2 z-20 rounded-md border px-1 py-1 text-left font-medium text-[10px] shadow-sm",
+				"group absolute top-2 bottom-2 z-20 cursor-pointer rounded-md border px-1 py-1 text-left font-medium text-[10px] shadow-sm",
 				isSeated &&
 					"border-red-500 bg-red-500/15 text-red-700 dark:text-red-400",
 				isPending &&
@@ -81,26 +81,40 @@ export function ReservationBar({
 				width: `${width - 4}px`,
 			}}
 		>
-			<div className="truncate pr-4 font-bold">{reservation.customer.name}</div>
-			<div className="truncate opacity-80">{reservation.party_size}p</div>
+			<div className="pointer-events-none relative z-10 truncate pr-4 font-bold">
+				{reservation.customer.name}
+			</div>
+			<div className="pointer-events-none relative z-10 truncate opacity-80">
+				{reservation.party_size}p
+			</div>
 
 			<DropdownMenu>
 				<DropdownMenuTrigger
 					render={
-						<Button
+						<button
 							type="button"
-							variant="ghost"
-							size="icon"
-							className="absolute top-1/2 right-0.5 h-5 w-5 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100"
-							onClick={(e) => e.stopPropagation()}
-						>
-							<HugeiconsIcon icon={MoreHorizontalIcon} className="h-3 w-3" />
-						</Button>
+							className="absolute inset-0 z-0 rounded-md"
+							aria-label={`Open reservation actions for ${reservation.customer.name}`}
+						/>
 					}
 				/>
-				<DropdownMenuContent align="end" className="w-48">
+				<div className="pointer-events-none absolute top-1/2 right-0.5 z-20 flex h-5 w-5 -translate-y-1/2 items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
+					<HugeiconsIcon icon={MoreHorizontalIcon} className="h-3 w-3" />
+				</div>
+				<DropdownMenuContent align="end" className="w-64">
 					<DropdownMenuGroup>
-						<DropdownMenuLabel>Reservation</DropdownMenuLabel>
+						<DropdownMenuLabel>Notes</DropdownMenuLabel>
+						<div className="px-1.5 pb-1.5 text-xs">
+							<div className="mt-1 max-h-28 overflow-y-auto whitespace-pre-wrap break-words rounded-md bg-muted/50 p-2 text-[11px] text-foreground/90 leading-relaxed">
+								{reservationNotes}
+							</div>
+						</div>
+					</DropdownMenuGroup>
+
+					<DropdownMenuSeparator />
+
+					<DropdownMenuGroup>
+						<DropdownMenuLabel>Details</DropdownMenuLabel>
 						<DropdownMenuItem
 							onClick={(e) => {
 								e.stopPropagation();
