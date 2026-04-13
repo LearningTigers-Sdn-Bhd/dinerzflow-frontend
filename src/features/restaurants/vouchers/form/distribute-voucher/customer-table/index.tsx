@@ -1,3 +1,4 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Archive, LayoutGrid, Mars, Venus, VenusAndMars } from "lucide-react";
 import { useMemo } from "react";
 import {
@@ -7,6 +8,7 @@ import {
 	DataTableSkeleton,
 } from "@/components/data-table";
 import type { Customer } from "@/server/api/customers/schema";
+import { restaurantQueryOptions } from "@/server/api/restaurants";
 import { buildCustomerColumns } from "./columns";
 import { useCustomerTableState } from "./context-provider";
 import { CustomersPickerMobileList } from "./mobile-list";
@@ -73,10 +75,15 @@ export function CustomersPickerTable({
 		selectedVouchersCount,
 	});
 
-	// Rebuild columns whenever ownershipMap reference changes (i.e. after query resolves)
+	const { data: restaurantData } = useSuspenseQuery(
+		restaurantQueryOptions(restaurantId),
+	);
+	const restaurant = restaurantData.data;
+
+	// Rebuild columns whenever ownershipMap or customLabels reference changes
 	const columns = useMemo(
-		() => buildCustomerColumns(ownershipMap),
-		[ownershipMap],
+		() => buildCustomerColumns(ownershipMap, restaurant.custom_labels ?? []),
+		[ownershipMap, restaurant.custom_labels],
 	);
 
 	if (isLoading) {
@@ -105,7 +112,12 @@ export function CustomersPickerTable({
 			}}
 		>
 			<DataTableLayout<Customer>
-				mobileList={<CustomersPickerMobileList ownershipMap={ownershipMap} />}
+				mobileList={
+					<CustomersPickerMobileList
+						ownershipMap={ownershipMap}
+						restaurant={restaurant}
+					/>
+				}
 				showBulkActions={false}
 			/>
 		</DataTableProvider>
