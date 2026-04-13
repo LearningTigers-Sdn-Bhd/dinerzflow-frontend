@@ -91,14 +91,7 @@ export function CustomersPickerTable({
 			getRowId={getRowId}
 			entityName="Customer"
 			enableRowSelection
-			enableRowSelectionFn={(row) => {
-				const ownedCount =
-					ownershipMap.get(row.original.public_id)?.length ?? 0;
-				// Disable selection only when the customer already owns ALL selected vouchers
-				return (
-					selectedVouchersCount === 0 || ownedCount < selectedVouchersCount
-				);
-			}}
+			enableRowSelectionFn={() => true}
 			controlled={{
 				columnFilters: tableState.columnFilters,
 				onColumnFiltersChange: tableState.onColumnFiltersChange,
