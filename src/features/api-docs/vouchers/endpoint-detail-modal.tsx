@@ -371,7 +371,7 @@ function VoucherEndpointDetailModalContent({
 										isCopied={copied === scenario.label}
 										description={`Example response for: ${scenario.label}`}
 										responseType={
-											/^(success|created|valid)$/i.test(scenario.label)
+											/^(success|created|valid)\b/i.test(scenario.label)
 												? "success"
 												: "error"
 										}

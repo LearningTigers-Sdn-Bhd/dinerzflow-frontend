@@ -18,6 +18,7 @@ export function InboundEndpointsPage({ publicId }: InboundEndpointsPageProps) {
 	const allowedCategories = useMemo(
 		() => [
 			"onboarding",
+			"recommendations",
 			"vouchers",
 			...(isTableReservationEnabled ? ["reservations"] : []),
 		],
