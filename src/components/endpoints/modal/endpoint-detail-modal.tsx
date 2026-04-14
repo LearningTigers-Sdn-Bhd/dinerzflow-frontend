@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Code, KeyRound, Play, Server } from "lucide-react";
+import { Code, KeyRound, ListFilter, Play, Server } from "lucide-react";
 import { Suspense, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AuthorizationField } from "@/components/endpoints/core/authorization-field";
@@ -9,6 +9,7 @@ import {
 	LiveContext,
 	type LiveContextItem,
 } from "@/components/endpoints/core/live-context";
+import { ParametersTable } from "@/components/endpoints/core/parameters-table";
 import { TerminalBlock } from "@/components/endpoints/core/terminal-block";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Badge } from "@/components/ui/badge";
@@ -99,10 +100,14 @@ function EndpointDetailModalContent({
 		category,
 		method,
 		full_url,
+		path_params,
+		query_params,
 		response_scenarios,
 	} = endpoint;
 
 	const processedPayload = useMemo(() => {
+		if (!payload_example) return {} as Record<string, unknown>;
+
 		const payload = JSON.parse(JSON.stringify(payload_example));
 
 		if (payload.restaurant_public_id) {
@@ -175,12 +180,18 @@ function EndpointDetailModalContent({
 	const jsonContent = JSON.stringify(processedPayload, null, 2);
 
 	const curlCommand = useMemo(() => {
-		const body = JSON.stringify(processedPayload, null, 2);
-		return `curl -X ${method || "POST"} "${full_url}" \\
-  -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer YOUR_API_KEY" \\
-  -d '${body}'`;
-	}, [method, full_url, processedPayload]);
+		const lines = [
+			`curl -X ${method || "POST"} "${full_url}"`,
+			'  -H "Authorization: Bearer YOUR_API_KEY"',
+		];
+
+		if (payload_example) {
+			const body = JSON.stringify(processedPayload, null, 2);
+			lines.push('  -H "Content-Type: application/json"', `  -d '${body}'`);
+		}
+
+		return `${lines.join(" \\\n")}`;
+	}, [method, full_url, processedPayload, payload_example]);
 
 	const liveData = endpoint.context?.active_vouchers ?? EMPTY_LIVE_DATA;
 
@@ -217,6 +228,22 @@ function EndpointDetailModalContent({
 						</div>
 					</div>
 
+					{(path_params?.length || query_params?.length) && (
+						<div className="space-y-6">
+							<div className="flex items-center gap-4">
+								<h3 className="flex items-center gap-2 font-bold text-muted-foreground text-sm uppercase tracking-widest">
+									<ListFilter className="h-4 w-4" />
+									Endpoint Parameters
+								</h3>
+								<div className="h-px flex-1 bg-border/60" />
+							</div>
+							<ParametersTable
+								pathParams={path_params}
+								queryParams={query_params}
+							/>
+						</div>
+					)}
+
 					{/* Authorization */}
 					<div className="space-y-6">
 						<div className="flex items-center gap-4">
@@ -245,13 +272,19 @@ function EndpointDetailModalContent({
 								variant="json"
 								title="Sample Preview"
 								icon={Code}
-								content={jsonContent}
+								content={
+									payload_example ? jsonContent : "// No request body required"
+								}
 								onCopy={() => copyToClipboard(jsonContent, "json")}
 								isCopied={copied === "json"}
 								description="Live generated request body"
-								badge={{
-									text: `${Object.keys(processedPayload).length} Active Fields`,
-								}}
+								badge={
+									payload_example
+										? {
+												text: `${Object.keys(processedPayload).length} Active Fields`,
+											}
+										: undefined
+								}
 							/>
 
 							<TerminalBlock
@@ -267,16 +300,18 @@ function EndpointDetailModalContent({
 
 						{/* Bottom Row: The Controls */}
 						<div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-							<FieldList
-								payloadExample={payload_example}
-								optionalFields={optional_fields || []}
-								activeOptionalFields={activeOptionalFields}
-								onToggle={toggleOptionalField}
-								onSelectAll={() =>
-									setActiveOptionalFields(optional_fields || [])
-								}
-								onUnselectAll={() => setActiveOptionalFields([])}
-							/>
+							{payload_example && (
+								<FieldList
+									payloadExample={payload_example}
+									optionalFields={optional_fields || []}
+									activeOptionalFields={activeOptionalFields}
+									onToggle={toggleOptionalField}
+									onSelectAll={() =>
+										setActiveOptionalFields(optional_fields || [])
+									}
+									onUnselectAll={() => setActiveOptionalFields([])}
+								/>
+							)}
 
 							<div>
 								<LiveContext
@@ -334,7 +369,7 @@ function EndpointDetailModalContent({
 										isCopied={copied === scenario.label}
 										description={`Example response for: ${scenario.label}`}
 										responseType={
-											/^(success|created|valid)$/i.test(scenario.label)
+											/^(success|created|valid)\b/i.test(scenario.label)
 												? "success"
 												: "error"
 										}
