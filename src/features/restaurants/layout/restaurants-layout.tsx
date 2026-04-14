@@ -9,6 +9,7 @@ import {
 	LayoutPanelTop,
 	Send,
 	Sparkles,
+	Star,
 	Ticket,
 	Users,
 	Webhook,
@@ -69,6 +70,21 @@ export function RestaurantsLayout({
 				href: `/restaurants/${publicId}/customers`,
 				icon: ContactRound,
 			},
+			{
+				title: "Recommendations",
+				href: `/restaurants/${publicId}/recommendations`,
+				icon: Star,
+			},
+			{
+				title: "Vouchers",
+				href: `/restaurants/${publicId}/vouchers`,
+				icon: Ticket,
+			},
+			{
+				title: "Vouchers Sent",
+				href: `/restaurants/${publicId}/vouchers-sent`,
+				icon: Send,
+			},
 		];
 
 		if (isTableReservationEnabled) {
@@ -91,18 +107,6 @@ export function RestaurantsLayout({
 				icon: Sparkles,
 			});
 		}
-
-		items.push({
-			title: "Vouchers",
-			href: `/restaurants/${publicId}/vouchers`,
-			icon: Ticket,
-		});
-
-		items.push({
-			title: "Vouchers Sent",
-			href: `/restaurants/${publicId}/vouchers-sent`,
-			icon: Send,
-		});
 
 		if (permissions.canViewWebhooks) {
 			items.push({
