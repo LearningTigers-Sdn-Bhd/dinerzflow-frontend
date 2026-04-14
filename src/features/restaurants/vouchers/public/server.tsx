@@ -88,8 +88,7 @@ async function generateVoucherImageCore(
 		console.log("[generateVoucherImageCore] Generation successful");
 
 		// Persist to storage (both production and preview)
-		const updatedAt =
-			data.voucher_updated_at ?? data.updated_at ?? Date.now();
+		const updatedAt = data.voucher_updated_at ?? data.updated_at ?? Date.now();
 		const storageId = isPreview ? `PREVIEW-${data.public_id}` : data.public_id;
 
 		// Fire and forget (don't block the response)

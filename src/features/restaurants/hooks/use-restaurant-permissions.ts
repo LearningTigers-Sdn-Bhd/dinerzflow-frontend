@@ -114,6 +114,19 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 
 		const canViewVoucherEndpoints = isSystemStaff || isRestaurantOwner;
 
+		// Recommendation Permissions
+		const canViewRecommendations =
+			isSystemStaff ||
+			isRestaurantOwner ||
+			isRestaurantAdmin ||
+			isRestaurantMember;
+		const canCreateRecommendations =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canEditRecommendations =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+		const canDeleteRecommendations =
+			isSystemStaff || isRestaurantOwner || isRestaurantAdmin;
+
 		return {
 			role,
 			isSystemStaff,
@@ -149,6 +162,10 @@ export function useRestaurantPermissions(restaurant: Restaurant) {
 			canViewWebhooks,
 			canManageOutboundWebhooks,
 			canViewVoucherEndpoints,
+			canViewRecommendations,
+			canCreateRecommendations,
+			canEditRecommendations,
+			canDeleteRecommendations,
 		};
 	}, [isSuperAdmin, isSystemAdmin, role, canManageMember]);
 }

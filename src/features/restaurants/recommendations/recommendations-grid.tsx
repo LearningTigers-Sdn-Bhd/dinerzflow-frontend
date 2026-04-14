@@ -53,7 +53,8 @@ function RecommendationCard({
 }: {
 	recommendation: RestaurantRecommendation;
 }) {
-	const { openEditModal, openDeleteModal } = useRecommendationsActions();
+	const { openEditModal, openDeleteModal, permissions } =
+		useRecommendationsActions();
 
 	const handleView = () => {
 		const baseUrl = import.meta.env.VITE_IMAGE_SERVICE_URL;
@@ -123,17 +124,23 @@ function RecommendationCard({
 									<Download className="mr-2 h-4 w-4" />
 									Download
 								</DropdownMenuItem>
-								<DropdownMenuItem onClick={() => openEditModal(recommendation)}>
-									<Edit className="mr-2 h-4 w-4" />
-									Edit
-								</DropdownMenuItem>
-								<DropdownMenuItem
-									variant="destructive"
-									onClick={() => openDeleteModal(recommendation)}
-								>
-									<Trash2 className="mr-2 h-4 w-4" />
-									Delete
-								</DropdownMenuItem>
+								{permissions.canEditRecommendations && (
+									<DropdownMenuItem
+										onClick={() => openEditModal(recommendation)}
+									>
+										<Edit className="mr-2 h-4 w-4" />
+										Edit
+									</DropdownMenuItem>
+								)}
+								{permissions.canDeleteRecommendations && (
+									<DropdownMenuItem
+										variant="destructive"
+										onClick={() => openDeleteModal(recommendation)}
+									>
+										<Trash2 className="mr-2 h-4 w-4" />
+										Delete
+									</DropdownMenuItem>
+								)}
 							</DropdownMenuContent>
 						</DropdownMenu>
 					</div>
