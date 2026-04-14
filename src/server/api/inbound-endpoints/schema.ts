@@ -1,16 +1,33 @@
 import { z } from "zod";
 
+const parameterSchema = z.object({
+	name: z.string(),
+	type: z.string(),
+	required: z.boolean(),
+	description: z.string(),
+	example: z.any().optional(),
+	enum: z.array(z.string()).optional(),
+	default: z.any().optional(),
+});
+
 export const inboundEndpointSchema = z.object({
 	slug: z.string(),
 	name: z.string(),
 	description: z.string(),
-	category: z.enum(["onboarding", "vouchers", "reservations"]),
+	category: z.enum([
+		"onboarding",
+		"vouchers",
+		"recommendations",
+		"reservations",
+	]),
 	selection_mode: z.enum(["none", "single", "multi", "reference"]),
 	method: z.enum(["GET", "POST", "PATCH", "PUT", "DELETE"]),
 	path: z.string(),
 	full_url: z.string(),
-	payload_example: z.record(z.string(), z.any()),
+	payload_example: z.record(z.string(), z.any()).nullable(),
 	optional_fields: z.array(z.string()).optional(),
+	path_params: z.array(parameterSchema).optional(),
+	query_params: z.array(parameterSchema).optional(),
 	response_scenarios: z.array(
 		z.object({
 			label: z.string(),
