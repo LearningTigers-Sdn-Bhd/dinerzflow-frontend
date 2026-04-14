@@ -65,16 +65,13 @@ export function RecentRestaurantsTable({
 								<TableHead className="text-right font-bold text-muted-foreground">
 									Today Reservations
 								</TableHead>
-								<TableHead className="text-right font-bold text-muted-foreground">
-									Action
-								</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>
 							{restaurants.length === 0 ? (
 								<TableRow>
 									<TableCell
-										colSpan={6}
+										colSpan={5}
 										className="h-24 text-center font-medium text-muted-foreground"
 									>
 										No assigned restaurants yet.
@@ -84,10 +81,14 @@ export function RecentRestaurantsTable({
 								restaurants.map((restaurant) => (
 									<TableRow
 										key={restaurant.public_id}
-										className="group border-border transition-colors hover:bg-muted/40"
+										className="group cursor-pointer border-border transition-colors hover:bg-muted/40"
+										onClick={() => openRestaurant(restaurant.public_id)}
 									>
-										<TableCell className="font-bold text-foreground">
-											{restaurant.name}
+										<TableCell className="px-4 py-3">
+											<div className="flex items-center gap-2 font-bold text-foreground group-hover:underline decoration-foreground/50 underline-offset-4">
+												<ArrowUpRight className="size-3.5 text-foreground shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+												{restaurant.name}
+											</div>
 										</TableCell>
 										<TableCell className="font-medium text-muted-foreground">
 											{titleCase(restaurant.role)}
@@ -100,17 +101,6 @@ export function RecentRestaurantsTable({
 										</TableCell>
 										<TableCell className="text-right font-bold text-foreground">
 											{numberFormatter.format(restaurant.today_reservations)}
-										</TableCell>
-										<TableCell className="text-right">
-											<Button
-												variant="ghost"
-												size="sm"
-												className="h-8 gap-1.5 rounded-lg font-bold text-muted-foreground transition-all hover:bg-primary/10 hover:text-primary"
-												onClick={() => openRestaurant(restaurant.public_id)}
-											>
-												Open
-												<ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-											</Button>
 										</TableCell>
 									</TableRow>
 								))

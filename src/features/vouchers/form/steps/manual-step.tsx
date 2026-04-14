@@ -26,6 +26,7 @@ export function ManualStep({ isVerifying, onVerify }: ManualStepProps) {
 				<InputOTP
 					maxLength={8}
 					autoFocus
+					inputMode="text"
 					disabled={isVerifying}
 					onComplete={onVerify}
 				>
