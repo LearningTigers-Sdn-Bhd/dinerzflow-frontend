@@ -19,6 +19,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import type { Table } from "@/server/api/table-planning/schema";
 
 interface TableListComboBoxProps {
@@ -102,13 +103,17 @@ export function TableListComboBox({
 			<div className="w-full">
 				<Popover open={open} onOpenChange={setOpen}>
 					<PopoverTrigger
+						nativeButton={false}
 						render={
-							<Button
+							<div
 								id={id}
-								variant="outline"
 								role="combobox"
 								aria-expanded={open}
-								className="flex! h-auto min-h-9 w-full justify-between px-3 py-1.5 hover:bg-transparent"
+								tabIndex={0}
+								className={cn(
+									"group/button inline-flex shrink-0 select-none items-center whitespace-nowrap rounded-lg border border-border bg-background bg-clip-padding font-medium text-sm outline-none transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+									"flex! h-auto min-h-9 w-full justify-between px-3 py-1.5 hover:bg-transparent",
+								)}
 							/>
 						}
 					>
