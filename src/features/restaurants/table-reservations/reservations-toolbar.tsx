@@ -62,13 +62,15 @@ const DateSection = memo(() => {
 				</Link>
 
 				<Popover open={isOpen} onOpenChange={setIsOpen}>
-					<PopoverTrigger>
-						<button
-							type="button"
-							className="min-w-max cursor-pointer text-center font-bold text-foreground text-xl tracking-tight outline-none transition-colors hover:text-rose-600 md:text-2xl"
-						>
-							{formatToLocal(displayDate, restaurantTimezone, "dd MMM yyyy")}
-						</button>
+					<PopoverTrigger
+						render={
+							<button
+								type="button"
+								className="min-w-max cursor-pointer text-center font-bold text-foreground text-xl tracking-tight outline-none transition-colors hover:text-rose-600 md:text-2xl"
+							/>
+						}
+					>
+						{formatToLocal(displayDate, restaurantTimezone, "dd MMM yyyy")}
 					</PopoverTrigger>
 					<PopoverContent className="w-auto p-0" align="center">
 						<Calendar
