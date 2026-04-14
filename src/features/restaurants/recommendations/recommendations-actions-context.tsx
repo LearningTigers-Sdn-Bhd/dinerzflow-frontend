@@ -5,6 +5,11 @@ export type RecommendationsActionsContextValue = {
 	openCreateModal: () => void;
 	openEditModal: (recommendation: RestaurantRecommendation) => void;
 	openDeleteModal: (recommendation: RestaurantRecommendation) => void;
+	permissions: {
+		canCreateRecommendations: boolean;
+		canEditRecommendations: boolean;
+		canDeleteRecommendations: boolean;
+	};
 };
 
 export const [useRecommendationsActions, RecommendationsActionsProvider] =

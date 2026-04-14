@@ -10,7 +10,7 @@ export function RecommendationsPage({
 	recommendations,
 }: RecommendationsPageProps) {
 	return (
-		<div className="container py-6">
+		<div className="space-y-6">
 			<RecommendationsHeader />
 			<RecommendationsGrid recommendations={recommendations} />
 		</div>
