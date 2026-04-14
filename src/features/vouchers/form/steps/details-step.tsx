@@ -71,6 +71,7 @@ export const DetailsStep = withForm({
 						<NumberInput
 							id="ota"
 							variant="float"
+							inputMode="decimal"
 							step={0.01}
 							min={0}
 							autoFocus={!isFreeItem}
