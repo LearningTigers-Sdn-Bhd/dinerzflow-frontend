@@ -1,12 +1,15 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
+import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { RecommendationForm } from "@/features/restaurants/recommendations/recommendation-form";
 import { RecommendationsActionsProvider } from "@/features/restaurants/recommendations/recommendations-actions-context";
 import { RecommendationsPage } from "@/features/restaurants/recommendations/recommendations-page";
+import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useModal } from "@/hooks/use-modal";
+import { isForbiddenOrNotFoundError } from "@/lib/http-error";
 import {
 	restaurantRecommendationListQueryOptions,
 	useCreateRestaurantRecommendation,
@@ -17,14 +20,42 @@ import type {
 	RestaurantRecommendation,
 	RestaurantRecommendationFormOutput,
 } from "@/server/api/restaurant-recommendations/schema";
+import { restaurantQueryOptions } from "@/server/api/restaurants";
+import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 
 export const Route = createFileRoute(
 	"/_authenticated/restaurants/$publicId/recommendations",
 )({
-	loader: ({ context: { queryClient }, params }) =>
-		queryClient.ensureQueryData(
-			restaurantRecommendationListQueryOptions(params.publicId),
-		),
+	loader: async ({ context: { queryClient }, params }) => {
+		try {
+			const [recommendations, restaurant] = await Promise.all([
+				queryClient.ensureQueryData(
+					restaurantRecommendationListQueryOptions(params.publicId),
+				),
+				queryClient.ensureQueryData(restaurantQueryOptions(params.publicId)),
+			]);
+
+			return {
+				recommendations,
+				restaurant: restaurant.data,
+			};
+		} catch (error) {
+			if (isForbiddenOrNotFoundError(error)) {
+				throw redirect({
+					to: "/restaurants",
+					search: restaurantSearchDefaults,
+				});
+			}
+			throw error;
+		}
+	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `[Recommendations] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+			},
+		],
+	}),
 	component: RecommendationsRouteComponent,
 });
 
@@ -35,6 +66,30 @@ function RecommendationsRouteComponent() {
 	const { data: recommendations } = useSuspenseQuery(
 		restaurantRecommendationListQueryOptions(publicId),
 	);
+
+	const { data: restaurantResponse } = useSuspenseQuery(
+		restaurantQueryOptions(publicId),
+	);
+	const restaurant = restaurantResponse.data;
+	const permissions = useRestaurantPermissions(restaurant);
+
+	if (!permissions.canViewRecommendations) {
+		throw redirect({
+			to: "/restaurants/$publicId",
+			params: { publicId },
+		});
+	}
+
+	const breadcrumbs = useMemo(
+		() => [
+			{ label: "Dashboard", link: "/dashboard" },
+			{ label: "Restaurants", link: "/restaurants" },
+			{ label: restaurant.name, link: `/restaurants/${publicId}` },
+			{ label: "Recommendations", link: null },
+		],
+		[restaurant.name, publicId],
+	);
+	useBreadcrumbs(breadcrumbs);
 
 	const createMutation = useCreateRestaurantRecommendation(publicId);
 	const updateMutation = useUpdateRestaurantRecommendation(publicId);
@@ -90,8 +145,22 @@ function RecommendationsRouteComponent() {
 					},
 				});
 			},
+			permissions: {
+				canCreateRecommendations: permissions.canCreateRecommendations,
+				canEditRecommendations: permissions.canEditRecommendations,
+				canDeleteRecommendations: permissions.canDeleteRecommendations,
+			},
 		}),
-		[open, close, createMutation, updateMutation, deleteMutation],
+		[
+			open,
+			close,
+			createMutation,
+			updateMutation,
+			deleteMutation,
+			permissions.canCreateRecommendations,
+			permissions.canEditRecommendations,
+			permissions.canDeleteRecommendations,
+		],
 	);
 
 	return (
