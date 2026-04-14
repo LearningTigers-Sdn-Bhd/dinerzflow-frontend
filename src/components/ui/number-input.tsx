@@ -82,6 +82,7 @@ export function NumberInput({
 			</InputGroupAddon>
 			<InputGroupInput
 				type="number"
+				inputMode={props.inputMode ?? (variant === "float" ? "decimal" : "numeric")}
 				value={internalValue}
 				onChange={(e) => {
 					const val =
