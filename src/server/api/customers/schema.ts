@@ -20,6 +20,7 @@ export const customerReviewSchema = z.object({
 	message: z.string().nullable(),
 	proof_img_url: z.string().nullable(),
 	completed_at: z.string().nullable(),
+	star: z.number().int().nullable(),
 });
 
 export const customerSchema = z.object({
