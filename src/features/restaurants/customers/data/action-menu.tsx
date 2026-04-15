@@ -1,6 +1,7 @@
 import {
 	Archive,
 	Edit,
+	MessageSquareText,
 	MoreHorizontal,
 	RotateCcw,
 	Ticket,
@@ -24,6 +25,7 @@ export type CustomerActionHandlers = {
 	onRestore: (customer: Customer) => void;
 	onForceDelete: (customer: Customer) => void;
 	onOpenVouchers: (customer: Customer) => void;
+	onOpenReview: (customer: Customer) => void;
 };
 
 export function CustomerActionMenu({
@@ -62,6 +64,10 @@ export function CustomerActionMenu({
 			<DropdownMenuContent align="end" className="w-56">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel>Actions</DropdownMenuLabel>
+					<DropdownMenuItem onClick={() => actions.onOpenReview(customer)}>
+						<MessageSquareText className="mr-2 h-4 w-4" />
+						View Review
+					</DropdownMenuItem>
 					<DropdownMenuItem onClick={() => actions.onOpenVouchers(customer)}>
 						<Ticket className="mr-2 h-4 w-4" />
 						Vouchers Received
