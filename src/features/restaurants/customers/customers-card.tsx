@@ -68,7 +68,16 @@ export function CustomerCard({
 			</CardHeader>
 			<CardContent className="p-4 pt-0">
 				<div className="flex flex-wrap items-center gap-2">
-					<Badge variant={reviewBadge.variant}>{reviewBadge.label}</Badge>
+					<button
+						type="button"
+						onClick={(event) => {
+							event.stopPropagation();
+							actions.onOpenReview(customer);
+						}}
+						className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+					>
+						<Badge variant={reviewBadge.variant}>{reviewBadge.label}</Badge>
+					</button>
 					<Badge variant={genderBadge.variant}>{genderBadge.label}</Badge>
 					{customer.age !== null && customer.age !== undefined && (
 						<Badge variant="outline">Age {customer.age}</Badge>

@@ -98,7 +98,20 @@ export const getCustomerColumns = (
 					row.original.is_completed_review,
 				);
 
-				return <Badge variant={reviewBadge.variant}>{reviewBadge.label}</Badge>;
+				return (
+					<div className="flex w-full justify-center">
+						<button
+							type="button"
+							className="cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+							onClick={(event) => {
+								event.stopPropagation();
+								actions.onOpenReview(row.original);
+							}}
+						>
+							<Badge variant={reviewBadge.variant}>{reviewBadge.label}</Badge>
+						</button>
+					</div>
+				);
 			},
 		},
 	];

@@ -11,6 +11,7 @@ import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { CustomersActionsProvider } from "@/features/restaurants/customers/customers-actions-context";
 import { CustomersHeader } from "@/features/restaurants/customers/customers-header";
 import { CustomersTable } from "@/features/restaurants/customers/customers-table";
+import { ReviewModal } from "@/features/restaurants/customers/modal/review-modal";
 import { VouchersModal } from "@/features/restaurants/customers/modal/vouchers-modal";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
@@ -233,6 +234,18 @@ function CustomersPageComponent() {
 					description: `Vouchers currently held by ${customer.name || customer.phone}`,
 					size: "md",
 					Content: VouchersModal,
+					payload: {
+						restaurantId: publicId,
+						customer,
+					},
+				});
+			},
+			openReviewModal: (customer: Customer) => {
+				open({
+					title: "Customer Review",
+					description: `Review details submitted by ${customer.name || customer.phone}`,
+					size: "lg",
+					Content: ReviewModal,
 					payload: {
 						restaurantId: publicId,
 						customer,

@@ -16,6 +16,12 @@ export const customerLabelSchema = z.object({
 	value: z.string().nullable(),
 });
 
+export const customerReviewSchema = z.object({
+	message: z.string().nullable(),
+	proof_img_url: z.string().nullable(),
+	completed_at: z.string().nullable(),
+});
+
 export const customerSchema = z.object({
 	id: z.number(),
 	public_id: z.string(),
@@ -25,6 +31,7 @@ export const customerSchema = z.object({
 	gender: z.enum(["male", "female", "other"]).nullable(),
 	age: z.number().nullable(),
 	is_completed_review: z.boolean(),
+	customer_review: customerReviewSchema.nullable().default(null),
 	deleted_at: z.string().nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
@@ -32,6 +39,7 @@ export const customerSchema = z.object({
 });
 
 export type CustomerLabel = z.infer<typeof customerLabelSchema>;
+export type CustomerReview = z.infer<typeof customerReviewSchema>;
 export type Customer = z.infer<typeof customerSchema>;
 
 export const customerForFieldSchema = z.object({
