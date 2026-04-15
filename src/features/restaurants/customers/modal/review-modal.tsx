@@ -54,6 +54,11 @@ export function ReviewModal({
 			<div className="space-y-2">
 				<div className="flex items-center gap-2">
 					<Badge variant="success">Completed</Badge>
+					{review.star ? (
+						<Badge variant="outline">{review.star}/5 stars</Badge>
+					) : (
+						<Badge variant="secondary">No rating</Badge>
+					)}
 					{review.completed_at ? (
 						<span className="text-muted-foreground text-xs">
 							{new Date(review.completed_at).toLocaleString()}
