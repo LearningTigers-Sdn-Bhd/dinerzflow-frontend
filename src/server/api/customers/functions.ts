@@ -6,6 +6,7 @@ import type {
 	Customer,
 	CustomerForField,
 	CustomerFormOutput,
+	CustomerReviewItem,
 	CustomerSearch,
 } from "./schema";
 
@@ -202,6 +203,35 @@ export const bulkForceDeleteCustomersFn = createServerFn({ method: "POST" })
 				{
 					headers: getAuthJsonHeaders(),
 					json: { ids: data.ids },
+				},
+			)
+			.json();
+	});
+
+export const getCustomerReviewsFn = createServerFn({ method: "GET" })
+	.inputValidator((data: { restaurantId: string; customerId: string }) => data)
+	.handler(async ({ data }): Promise<{ data: CustomerReviewItem[] }> => {
+		return ky
+			.get(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.customerId}/customer_reviews`,
+				{
+					headers: getAuthJsonHeaders(),
+				},
+			)
+			.json();
+	});
+
+export const getCustomerReviewFn = createServerFn({ method: "GET" })
+	.inputValidator(
+		(data: { restaurantId: string; customerId: string; reviewId: string }) =>
+			data,
+	)
+	.handler(async ({ data }): Promise<{ data: CustomerReviewItem }> => {
+		return ky
+			.get(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.customerId}/customer_reviews/${data.reviewId}`,
+				{
+					headers: getAuthJsonHeaders(),
 				},
 			)
 			.json();

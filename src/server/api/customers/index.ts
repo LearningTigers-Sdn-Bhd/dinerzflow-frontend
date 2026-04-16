@@ -9,6 +9,8 @@ import {
 	createCustomerFn,
 	forceDeleteCustomerFn,
 	getCustomerFn,
+	getCustomerReviewFn,
+	getCustomerReviewsFn,
 	getCustomersFn,
 	getForCustomerFieldFn,
 	restoreCustomerFn,
@@ -18,6 +20,7 @@ import type {
 	Customer,
 	CustomerForField,
 	CustomerFormOutput,
+	CustomerReviewItem,
 	CustomerSearch,
 } from "./schema";
 
@@ -32,6 +35,21 @@ export const customersKeys = {
 		["customers", "detail", restaurantId] as const,
 	detail: (restaurantId: string, id: string) =>
 		["customers", "detail", restaurantId, id] as const,
+	reviewLists: (restaurantId: string, customerId: string) =>
+		["customers", "reviews", "list", restaurantId, customerId] as const,
+	reviewList: (restaurantId: string, customerId: string) =>
+		["customers", "reviews", "list", restaurantId, customerId] as const,
+	reviewDetails: (restaurantId: string, customerId: string) =>
+		["customers", "reviews", "detail", restaurantId, customerId] as const,
+	reviewDetail: (restaurantId: string, customerId: string, reviewId: string) =>
+		[
+			"customers",
+			"reviews",
+			"detail",
+			restaurantId,
+			customerId,
+			reviewId,
+		] as const,
 };
 
 export const customersListQueryOptions = (
@@ -47,6 +65,26 @@ export const customerQueryOptions = (restaurantId: string, id: string) =>
 	queryOptions({
 		queryKey: customersKeys.detail(restaurantId, id),
 		queryFn: () => getCustomerFn({ data: { restaurantId, id } }),
+	});
+
+export const customerReviewsQueryOptions = (
+	restaurantId: string,
+	customerId: string,
+) =>
+	queryOptions({
+		queryKey: customersKeys.reviewList(restaurantId, customerId),
+		queryFn: () => getCustomerReviewsFn({ data: { restaurantId, customerId } }),
+	});
+
+export const customerReviewQueryOptions = (
+	restaurantId: string,
+	customerId: string,
+	reviewId: string,
+) =>
+	queryOptions({
+		queryKey: customersKeys.reviewDetail(restaurantId, customerId, reviewId),
+		queryFn: () =>
+			getCustomerReviewFn({ data: { restaurantId, customerId, reviewId } }),
 	});
 
 export const getForCustomerFieldQueryOptions = (
@@ -179,6 +217,7 @@ export type {
 	Customer,
 	CustomerForField,
 	CustomerFormOutput,
+	CustomerReviewItem,
 	CustomerSearch,
 	PaginationMeta,
 };
