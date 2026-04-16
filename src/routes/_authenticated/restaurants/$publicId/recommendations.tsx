@@ -14,6 +14,7 @@ import {
 	restaurantRecommendationListQueryOptions,
 	useCreateRestaurantRecommendation,
 	useDeleteRestaurantRecommendation,
+	useReorderRestaurantRecommendations,
 	useUpdateRestaurantRecommendation,
 } from "@/server/api/restaurant-recommendations";
 import type {
@@ -94,6 +95,7 @@ function RecommendationsRouteComponent() {
 	const createMutation = useCreateRestaurantRecommendation(publicId);
 	const updateMutation = useUpdateRestaurantRecommendation(publicId);
 	const deleteMutation = useDeleteRestaurantRecommendation(publicId);
+	const reorderMutation = useReorderRestaurantRecommendations(publicId);
 
 	const actions = useMemo(
 		() => ({
@@ -145,6 +147,9 @@ function RecommendationsRouteComponent() {
 					},
 				});
 			},
+			reorderRecommendations: async (orderedPublicIds: string[]) => {
+				await reorderMutation.mutateAsync(orderedPublicIds);
+			},
 			permissions: {
 				canCreateRecommendations: permissions.canCreateRecommendations,
 				canEditRecommendations: permissions.canEditRecommendations,
@@ -157,6 +162,7 @@ function RecommendationsRouteComponent() {
 			createMutation,
 			updateMutation,
 			deleteMutation,
+			reorderMutation,
 			permissions.canCreateRecommendations,
 			permissions.canEditRecommendations,
 			permissions.canDeleteRecommendations,
