@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { useRef } from "react";
 import { toast } from "sonner";
 import { useImageUpload } from "@/components/image-handler";
 import { NewImageUploadInput } from "@/components/image-handler/new-image-upload-input";
@@ -21,6 +22,14 @@ import {
 } from "@/server/api/restaurant-recommendations/schema";
 import { resolveMediaUrl } from "./lib/resolve-media-url";
 
+function getGeneratedRecommendationName(
+	mediaType: "image" | "pdf",
+	timestamp: string,
+) {
+	const label = mediaType === "image" ? "Image" : "File";
+	return `${label} - ${timestamp}`;
+}
+
 interface RecommendationFormPayload {
 	initialData?: RestaurantRecommendation;
 	onSubmit: (
@@ -39,10 +48,20 @@ export function RecommendationForm({
 }: ModalContentProps<RecommendationFormPayload>) {
 	const { upload } = useImageUpload();
 	const currentPdfUrl = resolveMediaUrl(payload.initialData?.document_url);
+	const generatedTimestampRef = useRef(Date.now().toString());
+	const generatedTimestamp = generatedTimestampRef.current;
+	const defaultImageName = getGeneratedRecommendationName(
+		"image",
+		generatedTimestamp,
+	);
+	const defaultPdfName = getGeneratedRecommendationName(
+		"pdf",
+		generatedTimestamp,
+	);
 
 	const form = useForm({
 		defaultValues: {
-			name: payload.initialData?.name ?? "",
+			name: payload.initialData?.name ?? defaultImageName,
 			media_type: payload.initialData?.media_type ?? "image",
 			message: payload.initialData?.message ?? "",
 			image: (payload.initialData?.image_url as string | File | null) ?? "",
@@ -94,7 +113,23 @@ export function RecommendationForm({
 						<Select
 							value={field.state.value}
 							onValueChange={(value: "image" | "pdf" | null) => {
-								if (value) field.handleChange(value);
+								if (!value) return;
+
+								field.handleChange(value);
+
+								if (payload.initialData) return;
+
+								const currentName = (form.getFieldValue("name") ?? "").trim();
+								if (
+									!currentName ||
+									currentName === defaultImageName ||
+									currentName === defaultPdfName
+								) {
+									form.setFieldValue(
+										"name",
+										getGeneratedRecommendationName(value, generatedTimestamp),
+									);
+								}
 							}}
 							disabled={!!payload.initialData}
 						>
