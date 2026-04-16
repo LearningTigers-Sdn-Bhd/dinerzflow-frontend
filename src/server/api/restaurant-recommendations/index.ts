@@ -7,9 +7,13 @@ import {
 	createRestaurantRecommendationFn,
 	deleteRestaurantRecommendationFn,
 	getRestaurantRecommendationsFn,
+	reorderRestaurantRecommendationsFn,
 	updateRestaurantRecommendationFn,
 } from "./functions";
-import type { RestaurantRecommendationFormOutput } from "./schema";
+import type {
+	RestaurantRecommendation,
+	RestaurantRecommendationFormOutput,
+} from "./schema";
 
 export const restaurantRecommendationKeys = {
 	all: ["restaurant-recommendations"] as const,
@@ -102,6 +106,69 @@ export function useDeleteRestaurantRecommendation(restaurantId: string) {
 		mutationFn: (publicId: string) =>
 			deleteRestaurantRecommendationFn({ data: { restaurantId, publicId } }),
 		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: restaurantRecommendationKeys.lists(restaurantId),
+			});
+		},
+	});
+}
+
+export function useReorderRestaurantRecommendations(restaurantId: string) {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (orderedPublicIds: string[]) =>
+			reorderRestaurantRecommendationsFn({
+				data: { restaurantId, orderedPublicIds },
+			}),
+		onMutate: async (orderedPublicIds) => {
+			await queryClient.cancelQueries({
+				queryKey: restaurantRecommendationKeys.lists(restaurantId),
+			});
+
+			const previousRecommendations = queryClient.getQueryData<
+				RestaurantRecommendation[]
+			>(restaurantRecommendationKeys.lists(restaurantId));
+
+			if (previousRecommendations) {
+				const recommendationMap = new Map(
+					previousRecommendations.map((recommendation) => [
+						recommendation.public_id,
+						recommendation,
+					]),
+				);
+
+				const reordered = orderedPublicIds
+					.map((publicId, index) => {
+						const recommendation = recommendationMap.get(publicId);
+						if (!recommendation) return null;
+						return {
+							...recommendation,
+							send_order: index + 1,
+						};
+					})
+					.filter(
+						(recommendation): recommendation is RestaurantRecommendation =>
+							recommendation !== null,
+					);
+
+				queryClient.setQueryData(
+					restaurantRecommendationKeys.lists(restaurantId),
+					reordered,
+				);
+			}
+
+			return { previousRecommendations };
+		},
+		onError: (_error, _orderedPublicIds, context) => {
+			if (context?.previousRecommendations) {
+				queryClient.setQueryData(
+					restaurantRecommendationKeys.lists(restaurantId),
+					context.previousRecommendations,
+				);
+			}
+		},
+		onSettled: () => {
 			queryClient.invalidateQueries({
 				queryKey: restaurantRecommendationKeys.lists(restaurantId),
 			});

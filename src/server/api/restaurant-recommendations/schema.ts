@@ -5,6 +5,7 @@ export const restaurantRecommendationSchema = z.object({
 	name: z.string(),
 	media_type: z.enum(["image", "pdf"]),
 	message: z.string().nullable(),
+	send_order: z.number().int().positive(),
 	image_url: z.string().optional().nullable(),
 	document_url: z.string().optional().nullable(),
 	created_at: z.string(),

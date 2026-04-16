@@ -6,6 +6,11 @@ import {
 	restaurantRecommendationSchema,
 } from "./schema";
 
+type ReorderRecommendationsInput = {
+	restaurantId: string;
+	orderedPublicIds: string[];
+};
+
 export const getRestaurantRecommendationsFn = createServerFn({ method: "GET" })
 	.inputValidator((restaurantId: string) => restaurantId)
 	.handler(
@@ -86,4 +91,28 @@ export const deleteRestaurantRecommendationFn = createServerFn({
 				},
 			)
 			.json();
+	});
+
+export const reorderRestaurantRecommendationsFn = createServerFn({
+	method: "POST",
+})
+	.inputValidator((data: ReorderRecommendationsInput) => data)
+	.handler(async ({ data }): Promise<{ data: RestaurantRecommendation[] }> => {
+		const response = await ky
+			.patch(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/recommendations/reorder`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: {
+						ordered_public_ids: data.orderedPublicIds,
+					},
+				},
+			)
+			.json<{ data: RestaurantRecommendation[] }>();
+
+		return {
+			data: (response.data ?? []).map((recommendation) =>
+				restaurantRecommendationSchema.parse(recommendation),
+			),
+		};
 	});
