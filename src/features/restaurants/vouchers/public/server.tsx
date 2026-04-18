@@ -3,7 +3,11 @@ import { createServerFn } from "@tanstack/react-start";
 import satori from "satori";
 import type { z } from "zod";
 import { getFontData } from "@/lib/font-utils";
-import { getImageFromService, getNoiseDataUrl } from "@/lib/image-utils";
+import {
+	getImageDataUrl,
+	getImageFromService,
+	getNoiseDataUrl,
+} from "@/lib/image-utils";
 import { generateQRCode } from "@/lib/qr-code-utils";
 import { saveImageToStorage } from "@/lib/storage-utils";
 import { VoucherImageTemplate } from "./template";
@@ -32,15 +36,23 @@ async function generateVoucherImageCore(
 				console.error("[generateVoucherImageCore] Font Loading failed:", e);
 				throw e;
 			}),
-			data.image_token
-				? getImageFromService(data.image_token).catch((e) => {
+			data.image_url
+				? getImageDataUrl(data.image_url).catch((e) => {
 						console.error(
-							"[generateVoucherImageCore] Image Service failed:",
+							"[generateVoucherImageCore] Image URL fetch failed:",
 							e,
 						);
-						return null; // Fallback to no image instead of crashing
+						return null;
 					})
-				: Promise.resolve(null),
+				: data.image_token
+					? getImageFromService(data.image_token).catch((e) => {
+							console.error(
+								"[generateVoucherImageCore] Image Service failed:",
+								e,
+							);
+							return null; // Fallback to no image instead of crashing
+						})
+					: Promise.resolve(null),
 		]);
 
 		const noiseDataUrl = getNoiseDataUrl();

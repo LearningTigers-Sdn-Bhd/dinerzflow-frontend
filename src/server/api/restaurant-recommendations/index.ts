@@ -10,10 +10,7 @@ import {
 	reorderRestaurantRecommendationsFn,
 	updateRestaurantRecommendationFn,
 } from "./functions";
-import type {
-	RestaurantRecommendation,
-	RestaurantRecommendationFormOutput,
-} from "./schema";
+import type { RestaurantRecommendation } from "./schema";
 
 export const restaurantRecommendationKeys = {
 	all: ["restaurant-recommendations"] as const,
@@ -39,20 +36,7 @@ export const restaurantRecommendationListQueryOptions = (
 export function useCreateRestaurantRecommendation(restaurantId: string) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (values: RestaurantRecommendationFormOutput) => {
-			const formData = new FormData();
-			formData.append("restaurant_id", restaurantId);
-			formData.append("recommendation[name]", values.name);
-			formData.append("recommendation[media_type]", values.media_type);
-			if (values.message) {
-				formData.append("recommendation[message]", values.message);
-			}
-			if (values.image_token) {
-				formData.append("recommendation[image_token]", values.image_token);
-			}
-			if (values.document) {
-				formData.append("recommendation[document]", values.document);
-			}
+		mutationFn: (formData: FormData) => {
 			return createRestaurantRecommendationFn({ data: formData });
 		},
 		onSuccess: () => {
@@ -66,36 +50,19 @@ export function useCreateRestaurantRecommendation(restaurantId: string) {
 export function useUpdateRestaurantRecommendation(restaurantId: string) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: ({
-			publicId,
-			values,
-		}: {
-			publicId: string;
-			values: RestaurantRecommendationFormOutput;
-		}) => {
-			const formData = new FormData();
-			formData.append("restaurant_id", restaurantId);
-			formData.append("public_id", publicId);
-			formData.append("recommendation[name]", values.name);
-			formData.append("recommendation[media_type]", values.media_type);
-			if (values.message) {
-				formData.append("recommendation[message]", values.message);
-			}
-			if (values.image_token) {
-				formData.append("recommendation[image_token]", values.image_token);
-			}
-			if (values.document) {
-				formData.append("recommendation[document]", values.document);
-			}
+		mutationFn: (formData: FormData) => {
 			return updateRestaurantRecommendationFn({ data: formData });
 		},
-		onSuccess: (_, { publicId }) => {
+		onSuccess: (_, formData) => {
+			const publicId = formData.get("public_id") as string;
 			queryClient.invalidateQueries({
 				queryKey: restaurantRecommendationKeys.lists(restaurantId),
 			});
-			queryClient.invalidateQueries({
-				queryKey: restaurantRecommendationKeys.detail(publicId),
-			});
+			if (publicId) {
+				queryClient.invalidateQueries({
+					queryKey: restaurantRecommendationKeys.detail(publicId),
+				});
+			}
 		},
 	});
 }

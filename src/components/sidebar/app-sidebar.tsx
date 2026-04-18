@@ -69,7 +69,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 								id: session.id,
 								name: displayName,
 								email: session.email,
-								image_token: session.image_token,
+								image_url: session.image_url,
 							}}
 						/>
 					</>
@@ -93,7 +93,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 							id: session.id,
 							name: displayName,
 							email: session.email,
-							image_token: session.image_token,
+							image_url: session.image_url,
 						}}
 					/>
 				) : (
@@ -103,7 +103,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 							id: session.id,
 							name: displayName,
 							email: session.email,
-							image_token: session.image_token,
+							image_url: session.image_url,
 						}}
 					/>
 				)}

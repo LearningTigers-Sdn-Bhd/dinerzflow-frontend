@@ -1,6 +1,5 @@
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
-import { useImageUpload } from "@/components/image-handler";
 import { NewImageUploadInput } from "@/components/image-handler/new-image-upload-input";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Button } from "@/components/ui/button";
@@ -42,7 +41,6 @@ export function VoucherForm({
 	close,
 }: ModalContentProps<VoucherFormPayload>) {
 	const timezone = payload.timezone || UI_TIME_ZONE;
-	const { upload } = useImageUpload();
 	const form = useForm({
 		defaultValues: {
 			name: payload.initialData?.name ?? "",
@@ -70,26 +68,8 @@ export function VoucherForm({
 		} as VoucherFormValues & { image: string | File | null },
 		onSubmit: async ({ value }) => {
 			try {
-				let finalToken: string | undefined;
-
-				// 1. If image is a File, upload and get token
-				if (value.image instanceof File) {
-					const { token } = await upload(value.image, {
-						folder: "vouchers",
-						slug: value.code || "voucher",
-					});
-					finalToken = token;
-				}
-				// 2. If image is null (explicitly removed), send empty string to signal removal
-				else if (value.image === null) {
-					finalToken = "";
-				}
-
 				const validatedValue = voucherFormSchema.parse(value);
-				await payload.onSubmit({
-					...validatedValue,
-					image_token: finalToken,
-				});
+				await payload.onSubmit(validatedValue);
 				close();
 			} catch (error) {
 				console.error("Voucher submit error:", error);

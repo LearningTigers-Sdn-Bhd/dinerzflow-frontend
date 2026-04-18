@@ -8,6 +8,7 @@ import type { ReservationConfigFormOutput } from "@/server/api/table-reservation
 import type { PaginationMeta } from "@/server/lib/types";
 import {
 	archiveRestaurantFn,
+	buildRestaurantFormData,
 	bulkArchiveRestaurantsFn,
 	bulkForceDeleteRestaurantsFn,
 	bulkRestoreRestaurantsFn,
@@ -58,7 +59,8 @@ export const publicRestaurantQueryOptions = (id: string) =>
 const { queryClient } = getContext();
 
 export async function createRestaurant(values: RestaurantFormOutput) {
-	const result = await createRestaurantFn({ data: values });
+	const formData = buildRestaurantFormData(values);
+	const result = await createRestaurantFn({ data: formData });
 	queryClient.invalidateQueries({
 		queryKey: restaurantsKeys.lists(),
 	});
@@ -69,8 +71,10 @@ export async function updateRestaurant(params: {
 	id: string;
 	values: RestaurantFormOutput;
 }) {
+	const formData = buildRestaurantFormData(params.values);
+	formData.append("id", params.id);
 	const result = await updateRestaurantFn({
-		data: { id: params.id, values: params.values },
+		data: formData,
 	});
 	queryClient.invalidateQueries({
 		queryKey: restaurantsKeys.detail(params.id),

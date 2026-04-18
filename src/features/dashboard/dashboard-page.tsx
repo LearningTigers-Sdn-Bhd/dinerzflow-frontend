@@ -23,7 +23,7 @@ export function DashboardPage({ overview }: { overview: DashboardOverview }) {
 						name={session?.name}
 						email={session?.email}
 						role={session?.role}
-						imageToken={session?.image_token}
+						imageUrl={session?.image_url}
 					/>
 				</div>
 				<QuickNav />

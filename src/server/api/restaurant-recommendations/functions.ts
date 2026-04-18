@@ -35,8 +35,7 @@ export const createRestaurantRecommendationFn = createServerFn({
 	.inputValidator((data: unknown) => data as FormData)
 	.handler(async ({ data }): Promise<{ data: RestaurantRecommendation }> => {
 		const restaurantId = data.get("restaurant_id") as string;
-		const headers = getAuthJsonHeaders();
-		delete headers["Content-Type"];
+		const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
 
 		const response = await ky
 			.post(
@@ -57,26 +56,27 @@ export const updateRestaurantRecommendationFn = createServerFn({
 	method: "POST",
 })
 	.inputValidator((data: unknown) => data as FormData)
-	.handler(async ({ data }): Promise<{ data: RestaurantRecommendation }> => {
-		const restaurantId = data.get("restaurant_id") as string;
-		const publicId = data.get("public_id") as string;
-		const headers = getAuthJsonHeaders();
-		delete headers["Content-Type"];
+	.handler(
+		async ({ data: formData }): Promise<{ data: RestaurantRecommendation }> => {
+			const restaurantId = formData.get("restaurant_id") as string;
+			const publicId = formData.get("public_id") as string;
+			const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
 
-		const response = await ky
-			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/recommendations/${publicId}`,
-				{
-					headers,
-					body: data,
-				},
-			)
-			.json<{ data: RestaurantRecommendation }>();
+			const response = await ky
+				.patch(
+					`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/recommendations/${publicId}`,
+					{
+						headers,
+						body: formData,
+					},
+				)
+				.json<{ data: RestaurantRecommendation }>();
 
-		return {
-			data: restaurantRecommendationSchema.parse(response.data),
-		};
-	});
+			return {
+				data: restaurantRecommendationSchema.parse(response.data),
+			};
+		},
+	);
 
 export const deleteRestaurantRecommendationFn = createServerFn({
 	method: "POST",

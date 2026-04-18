@@ -3,6 +3,7 @@ import { getContext } from "@/components/provider/root-provider";
 import type { PaginationMeta } from "@/server/lib/types";
 import {
 	archiveVoucherFn,
+	buildVoucherFormData,
 	bulkArchiveVouchersFn,
 	bulkForceDeleteVouchersFn,
 	bulkRestoreVouchersFn,
@@ -57,8 +58,11 @@ export async function createVoucher(
 	restaurantId: string,
 	values: VoucherFormOutput,
 ) {
+	const formData = buildVoucherFormData(values);
+	formData.append("restaurant_id", restaurantId);
+
 	const result = await createVoucherFn({
-		data: { restaurantId, values },
+		data: formData,
 	});
 	queryClient.invalidateQueries({
 		queryKey: vouchersKeys.lists(restaurantId),
@@ -70,8 +74,12 @@ export async function updateVoucher(
 	restaurantId: string,
 	params: { id: string; values: VoucherFormOutput },
 ) {
+	const formData = buildVoucherFormData(params.values);
+	formData.append("restaurant_id", restaurantId);
+	formData.append("id", params.id);
+
 	const result = await updateVoucherFn({
-		data: { restaurantId, id: params.id, values: params.values },
+		data: formData,
 	});
 	queryClient.invalidateQueries({
 		queryKey: vouchersKeys.detail(restaurantId, params.id),
