@@ -5,7 +5,7 @@ type DashboardGreetingProps = {
 	name?: string;
 	email?: string;
 	role?: string;
-	imageToken?: string;
+	imageUrl?: string | null;
 };
 
 function normalizeRole(role?: string) {
@@ -20,7 +20,7 @@ export function DashboardGreeting({
 	name,
 	email,
 	role,
-	imageToken,
+	imageUrl,
 }: DashboardGreetingProps) {
 	const initials = name ? getInitials(name) : "U";
 
@@ -33,9 +33,9 @@ export function DashboardGreeting({
 			<div className="relative flex h-full flex-col items-start gap-4 px-5 py-3 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
 				{/* Avatar/Icon Section with Glassmorphism */}
 				<div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-foreground/15 text-primary-foreground shadow-inner ring-1 ring-primary-foreground/30 backdrop-blur-sm">
-					{imageToken ? (
+					{imageUrl ? (
 						<Image
-							src={imageToken}
+							src={imageUrl}
 							width={48}
 							height={48}
 							alt={name ?? "User"}

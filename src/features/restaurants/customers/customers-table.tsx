@@ -46,11 +46,11 @@ export function CustomersTable({
 		() => ({
 			onEdit: openEditModal,
 			onArchive: openArchiveConfirm,
-				onRestore: openRestoreConfirm,
-				onForceDelete: openForceDeleteConfirm,
-				onOpenVouchers: openVouchersModal,
-				onOpenReview: openReviewModal,
-			}),
+			onRestore: openRestoreConfirm,
+			onForceDelete: openForceDeleteConfirm,
+			onOpenVouchers: openVouchersModal,
+			onOpenReview: openReviewModal,
+		}),
 		[
 			openEditModal,
 			openArchiveConfirm,

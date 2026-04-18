@@ -42,24 +42,29 @@ export function getNoiseDataUrl() {
 }
 
 /**
+ * Fetches an image from a URL and returns it as a Base64 Data URL.
+ */
+export async function getImageDataUrl(imageUrl: string) {
+	try {
+		const imgBuffer = await ky.get(imageUrl).arrayBuffer();
+		// Extract content type from URL or assume jpeg
+		const contentType = imageUrl.toLowerCase().endsWith(".png")
+			? "image/png"
+			: "image/jpeg";
+		return `data:${contentType};base64,${Buffer.from(imgBuffer).toString("base64")}`;
+	} catch (error) {
+		console.error("Failed to fetch image from URL:", error);
+		throw error;
+	}
+}
+
+/**
+ * @deprecated Use getImageDataUrl instead.
  * Fetches an image from the image service and returns it as a Base64 Data URL.
  */
 export async function getImageFromService(imageToken: string) {
-	try {
-		// Satori doesn't support WebP, so we use JPEG
-		const imgUrl = `${env.VITE_IMAGE_SERVICE_URL}/${imageToken}/opt?w=800&h=480&type=jpeg`;
-		const imgBuffer = await ky
-			.get(imgUrl, {
-				headers: {
-					"X-Image-Service-Key": env.VITE_IMAGE_SERVICE_KEY,
-				},
-			})
-			.arrayBuffer();
-		return `data:image/jpeg;base64,${Buffer.from(imgBuffer).toString("base64")}`;
-	} catch (error) {
-		console.error("Failed to fetch image from service:", error);
-		throw error;
-	}
+	const imgUrl = `${env.VITE_IMAGE_SERVICE_URL}/${imageToken}/opt?w=800&h=480&type=jpeg`;
+	return getImageDataUrl(imgUrl);
 }
 
 /**

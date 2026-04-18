@@ -34,7 +34,7 @@ interface UserProps {
 		id: string;
 		name: string;
 		email: string;
-		image_token?: string;
+		image_url?: string | null;
 	};
 	mode?: "dropdown" | "inline";
 }
@@ -72,9 +72,9 @@ function UserAvatar({ user }: UserProps) {
 
 	return (
 		<Avatar className="h-8 w-8 rounded-md after:rounded-md">
-			{user.image_token ? (
+			{user.image_url ? (
 				<Image
-					src={user.image_token}
+					src={user.image_url}
 					width={32}
 					height={32}
 					alt={user.name}

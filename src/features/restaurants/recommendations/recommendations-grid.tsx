@@ -147,13 +147,9 @@ function RecommendationCard({
 	};
 
 	const handleView = () => {
-		const baseUrl = import.meta.env.VITE_IMAGE_SERVICE_URL;
-
 		let url = "";
 		if (recommendation.media_type === "image" && recommendation.image_url) {
-			url = recommendation.image_url.startsWith("http")
-				? recommendation.image_url
-				: `${baseUrl}/${recommendation.image_url}`;
+			url = recommendation.image_url;
 		} else if (
 			recommendation.media_type === "pdf" &&
 			recommendation.document_url
