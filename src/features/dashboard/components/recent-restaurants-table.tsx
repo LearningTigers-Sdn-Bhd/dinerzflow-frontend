@@ -84,8 +84,8 @@ export function RecentRestaurantsTable({
 										onClick={() => openRestaurant(restaurant.public_id)}
 									>
 										<TableCell className="px-4 py-3">
-										<div className="flex items-center gap-2 font-bold text-foreground decoration-foreground/50 underline-offset-4 group-hover:underline">
-											<ArrowUpRight className="size-3.5 shrink-0 text-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+											<div className="flex items-center gap-2 font-bold text-foreground decoration-foreground/50 underline-offset-4 group-hover:underline">
+												<ArrowUpRight className="size-3.5 shrink-0 text-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
 												{restaurant.name}
 											</div>
 										</TableCell>

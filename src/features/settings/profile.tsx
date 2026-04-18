@@ -2,7 +2,7 @@ import { useForm } from "@tanstack/react-form";
 import { User } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { ImageUploadInput, useImageUpload } from "@/components/image-handler";
+import { ImageUploadInput } from "@/components/image-handler";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -25,13 +25,12 @@ const profileSchema = z.object({
 
 export default function ProfileFeature() {
 	const { data: user } = useSessionQuery();
-	const { upload } = useImageUpload();
 	const updateImageMutation = useUpdateProfileImageMutation();
 
 	const form = useForm({
 		defaultValues: {
 			name: user?.name || "",
-			image: (user?.image_token || "") as string | File,
+			image: (user?.image_url || "") as string | File,
 		},
 		validators: {
 			onChange: ({ value }) => {
@@ -44,23 +43,13 @@ export default function ProfileFeature() {
 		},
 		onSubmit: async ({ value }) => {
 			try {
-				let finalToken =
-					typeof value.image === "string"
-						? value.image
-						: user?.image_token || "";
-
-				// 1. If it's a new File, upload it now
-				if (value.image instanceof File) {
-					const { token } = await upload(value.image, {
-						folder: "profiles",
-						slug: user?.id || "unknown",
-					});
-					finalToken = token;
-				}
-
-				// 2. Update Rails backend if the token changed
-				if (finalToken !== (user?.image_token || "")) {
-					await updateImageMutation.mutateAsync(finalToken);
+				// 1. Update Profile Image if it's a new File or null (removed)
+				if (
+					value.image instanceof File ||
+					value.image === null ||
+					value.image === ""
+				) {
+					await updateImageMutation.mutateAsync(value.image);
 				}
 
 				// TODO: Add name update mutation here
@@ -69,7 +58,7 @@ export default function ProfileFeature() {
 				// Reset form with the final values to clear the dirty state
 				form.reset({
 					name: value.name,
-					image: finalToken,
+					image: value.image,
 				});
 			} catch (error) {
 				console.error("Profile update error:", error);
