@@ -46,15 +46,26 @@ export function getNoiseDataUrl() {
  */
 export async function getImageDataUrl(imageUrl: string) {
 	try {
-		const imgBuffer = await ky.get(imageUrl).arrayBuffer();
-		// Extract content type from URL or assume jpeg
-		const contentType = imageUrl.toLowerCase().endsWith(".png")
-			? "image/png"
-			: "image/jpeg";
+		console.log(`[getImageDataUrl] Fetching image: ${imageUrl}`);
+		const response = await ky.get(imageUrl, {
+			headers: {
+				"ngrok-skip-browser-warning": "true",
+			},
+			timeout: 10000,
+		});
+
+		const contentType = response.headers.get("content-type") || "image/jpeg";
+		
+		if (!contentType.startsWith("image/")) {
+			console.error(`[getImageDataUrl] Invalid content type: ${contentType}`);
+			return null;
+		}
+
+		const imgBuffer = await response.arrayBuffer();
 		return `data:${contentType};base64,${Buffer.from(imgBuffer).toString("base64")}`;
 	} catch (error) {
-		console.error("Failed to fetch image from URL:", error);
-		throw error;
+		console.error(`[getImageDataUrl] Failed to fetch image from ${imageUrl}:`, error);
+		return null; // Return null instead of throwing to allow generation to continue without background
 	}
 }
 
