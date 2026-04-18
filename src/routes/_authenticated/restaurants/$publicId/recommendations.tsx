@@ -17,10 +17,7 @@ import {
 	useReorderRestaurantRecommendations,
 	useUpdateRestaurantRecommendation,
 } from "@/server/api/restaurant-recommendations";
-import type {
-	RestaurantRecommendation,
-	RestaurantRecommendationFormOutput,
-} from "@/server/api/restaurant-recommendations/schema";
+import type { RestaurantRecommendation } from "@/server/api/restaurant-recommendations/schema";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 
@@ -105,8 +102,9 @@ function RecommendationsRouteComponent() {
 					description: "Upload an image or PDF document.",
 					Content: RecommendationForm,
 					payload: {
-						onSubmit: async (values: RestaurantRecommendationFormOutput) => {
-							await createMutation.mutateAsync(values);
+						onSubmit: async (formData: FormData) => {
+							formData.append("restaurant_id", publicId);
+							await createMutation.mutateAsync(formData);
 							toast.success("Recommendation created successfully");
 							close();
 						},
@@ -120,11 +118,10 @@ function RecommendationsRouteComponent() {
 					Content: RecommendationForm,
 					payload: {
 						initialData: recommendation,
-						onSubmit: async (values: RestaurantRecommendationFormOutput) => {
-							await updateMutation.mutateAsync({
-								publicId: recommendation.public_id,
-								values,
-							});
+						onSubmit: async (formData: FormData) => {
+							formData.append("restaurant_id", publicId);
+							formData.append("public_id", recommendation.public_id);
+							await updateMutation.mutateAsync(formData);
 							toast.success("Recommendation updated successfully");
 							close();
 						},
@@ -166,6 +163,7 @@ function RecommendationsRouteComponent() {
 			permissions.canCreateRecommendations,
 			permissions.canEditRecommendations,
 			permissions.canDeleteRecommendations,
+			publicId,
 		],
 	);
 

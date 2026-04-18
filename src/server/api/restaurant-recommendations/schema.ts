@@ -20,7 +20,7 @@ export const restaurantRecommendationFormSchema = z.object({
 	name: z.string().min(1, "Name is required"),
 	media_type: z.enum(["image", "pdf"]),
 	message: z.string().optional().nullable(),
-	image_token: z.string().optional().nullable(),
+	image: z.any().optional().nullable(),
 	document: z.instanceof(File).optional().nullable(),
 });
 

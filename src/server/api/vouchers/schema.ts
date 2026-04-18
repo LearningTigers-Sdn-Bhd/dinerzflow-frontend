@@ -58,7 +58,7 @@ export const voucherFormSchema = z
 			.min(1, "Redemption must be at least 1")
 			.default(1),
 		is_public: z.boolean().default(false),
-		image_token: z.string().optional().nullable(),
+		image: z.any().optional().nullable(),
 		timezone: z.string().optional(),
 	})
 	.superRefine((data, ctx) => {

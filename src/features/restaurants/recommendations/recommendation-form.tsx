@@ -1,7 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { useRef } from "react";
 import { toast } from "sonner";
-import { useImageUpload } from "@/components/image-handler";
 import { NewImageUploadInput } from "@/components/image-handler/new-image-upload-input";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Button } from "@/components/ui/button";
@@ -15,11 +14,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-	type RestaurantRecommendation,
-	type RestaurantRecommendationFormOutput,
-	restaurantRecommendationFormSchema,
-} from "@/server/api/restaurant-recommendations/schema";
+import type { RestaurantRecommendation } from "@/server/api/restaurant-recommendations/schema";
 import { resolveMediaUrl } from "./lib/resolve-media-url";
 
 function getGeneratedRecommendationName(
@@ -32,9 +27,7 @@ function getGeneratedRecommendationName(
 
 interface RecommendationFormPayload {
 	initialData?: RestaurantRecommendation;
-	onSubmit: (
-		values: RestaurantRecommendationFormOutput,
-	) => void | Promise<void>;
+	onSubmit: (values: FormData) => void | Promise<void>;
 }
 
 const mediaTypeLabels: Record<"image" | "pdf", string> = {
@@ -46,7 +39,6 @@ export function RecommendationForm({
 	payload,
 	close,
 }: ModalContentProps<RecommendationFormPayload>) {
-	const { upload } = useImageUpload();
 	const currentPdfUrl = resolveMediaUrl(payload.initialData?.document_url);
 	const generatedTimestampRef = useRef(Date.now().toString());
 	const generatedTimestamp = generatedTimestampRef.current;
@@ -69,26 +61,25 @@ export function RecommendationForm({
 		},
 		onSubmit: async ({ value }) => {
 			try {
-				let finalToken: string | undefined;
+				const formData = new FormData();
+				formData.append("recommendation[name]", value.name);
+				formData.append("recommendation[media_type]", value.media_type);
+				formData.append("recommendation[message]", value.message ?? "");
 
 				if (value.media_type === "image") {
 					if (value.image instanceof File) {
-						const { token } = await upload(value.image, {
-							folder: "recommendations",
-							slug: "recommendation",
-						});
-						finalToken = token;
-					} else if (value.image === null) {
-						finalToken = "";
+						formData.append("recommendation[image]", value.image);
+					} else if (value.image === null || value.image === "") {
+						formData.append("recommendation[image]", "");
 					}
+				} else if (
+					value.media_type === "pdf" &&
+					value.document instanceof File
+				) {
+					formData.append("recommendation[document]", value.document);
 				}
 
-				const validatedValue = restaurantRecommendationFormSchema.parse({
-					...value,
-					image_token: finalToken,
-				});
-
-				await payload.onSubmit(validatedValue);
+				await payload.onSubmit(formData);
 				close();
 			} catch (error) {
 				console.error("Recommendation submit error:", error);

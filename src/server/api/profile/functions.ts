@@ -15,30 +15,33 @@ export type SessionResponse = {
 };
 
 export const updateProfileImageFn = createServerFn({ method: "POST" })
-	.inputValidator((imageToken: string) => imageToken)
-	.handler(async ({ data: imageToken }: { data: string }) => {
+	.inputValidator((data: unknown) => data as FormData)
+	.handler(async ({ data: formData }) => {
 		try {
+			const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
 			const response = await ky.patch(
 				`${getApiBaseUrl()}/api/v1/auth/profile_image`,
 				{
-					json: { image_token: imageToken },
-					headers: getAuthJsonHeaders(),
+					body: formData,
+					headers,
 				},
 			);
 
 			return response.json<{
 				success: boolean;
-				data: { image_token: string };
+				data: { image_url: string };
 			}>();
 		} catch (error) {
 			if (error instanceof HTTPError) {
-				const errorData = (error.data ?? {}) as { message?: string };
+				const errorData = (await error.response.json().catch(() => ({}))) as {
+					message?: string;
+				};
 				console.error("Rails Profile Update Error:", {
 					status: error.response.status,
 					data: errorData,
 				});
 				throw new Error(
-					errorData.message || "Failed to update profile on backend",
+					errorData.message || "Failed to update profile image on backend",
 				);
 			}
 			throw error;

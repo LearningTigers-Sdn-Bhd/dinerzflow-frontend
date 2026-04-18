@@ -43,6 +43,18 @@ function normalizePaginationMeta(
 	};
 }
 
+export function buildRestaurantFormData(
+	values: RestaurantFormOutput,
+): FormData {
+	const formData = new FormData();
+	for (const [key, value] of Object.entries(values)) {
+		if (value !== undefined && value !== null) {
+			formData.append(`restaurant[${key}]`, String(value));
+		}
+	}
+	return formData;
+}
+
 export const getRestaurantsFn = createServerFn({ method: "GET" })
 	.inputValidator((d: RestaurantSearch) => d)
 	.handler(
@@ -94,23 +106,26 @@ export const getPublicRestaurantFn = createServerFn({ method: "GET" })
 	});
 
 export const createRestaurantFn = createServerFn({ method: "POST" })
-	.inputValidator((data: RestaurantFormOutput) => data)
-	.handler(async ({ data }): Promise<{ data: Restaurant }> => {
+	.inputValidator((data: unknown) => data as FormData)
+	.handler(async ({ data: formData }): Promise<{ data: Restaurant }> => {
+		const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
 		return ky
 			.post(`${getApiBaseUrl()}/api/v1/restaurants`, {
-				headers: getAuthJsonHeaders(),
-				json: { restaurant: data },
+				headers,
+				body: formData,
 			})
 			.json();
 	});
 
 export const updateRestaurantFn = createServerFn({ method: "POST" })
-	.inputValidator((data: { id: string; values: RestaurantFormOutput }) => data)
-	.handler(async ({ data }): Promise<{ data: Restaurant }> => {
+	.inputValidator((data: unknown) => data as FormData)
+	.handler(async ({ data: formData }): Promise<{ data: Restaurant }> => {
+		const id = formData.get("id") as string;
+		const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
 		return ky
-			.patch(`${getApiBaseUrl()}/api/v1/restaurants/${data.id}`, {
-				headers: getAuthJsonHeaders(),
-				json: { restaurant: data.values },
+			.patch(`${getApiBaseUrl()}/api/v1/restaurants/${id}`, {
+				headers,
+				body: formData,
 			})
 			.json();
 	});

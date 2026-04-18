@@ -36,6 +36,27 @@ function getHttpErrorMessage(error: HTTPError, fallback: string): string {
 	return typeof data?.message === "string" ? data.message : fallback;
 }
 
+export function buildVoucherFormData(values: VoucherFormOutput): FormData {
+	const formData = new FormData();
+	for (const [key, value] of Object.entries(values)) {
+		if (key === "image") {
+			if (value instanceof File) {
+				formData.append("voucher[image]", value);
+			} else if (value === null) {
+				// Send a special value or just let the backend handle it if needed.
+				// For now, if we want to support deletion, we might need a separate field
+				// but let's see if sending an empty string works for Active Storage.
+				// Actually, many Rails setups use a virtual attribute like 'remove_image'.
+				formData.append("voucher[image]", "");
+			}
+			// If it's a string (URL), we skip it so we don't overwrite with a string.
+		} else if (value !== undefined && value !== null) {
+			formData.append(`voucher[${key}]`, String(value));
+		}
+	}
+	return formData;
+}
+
 export const getVouchersFn = createServerFn({ method: "GET" })
 	.inputValidator((d: { restaurantId: string; search: VoucherSearch }) => d)
 	.handler(
@@ -74,33 +95,32 @@ export const getVoucherFn = createServerFn({ method: "GET" })
 	});
 
 export const createVoucherFn = createServerFn({ method: "POST" })
-	.inputValidator(
-		(data: { restaurantId: string; values: VoucherFormOutput }) => data,
-	)
-	.handler(async ({ data }): Promise<{ data: Voucher }> => {
+	.inputValidator((data: unknown) => data as FormData)
+	.handler(async ({ data: formData }): Promise<{ data: Voucher }> => {
+		const restaurantId = formData.get("restaurant_id") as string;
+		const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
+
 		return ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { voucher: data.values },
-				},
-			)
+			.post(`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/vouchers`, {
+				headers,
+				body: formData,
+			})
 			.json();
 	});
 
 export const updateVoucherFn = createServerFn({ method: "POST" })
-	.inputValidator(
-		(data: { restaurantId: string; id: string; values: VoucherFormOutput }) =>
-			data,
-	)
-	.handler(async ({ data }): Promise<{ data: Voucher }> => {
+	.inputValidator((data: unknown) => data as FormData)
+	.handler(async ({ data: formData }): Promise<{ data: Voucher }> => {
+		const restaurantId = formData.get("restaurant_id") as string;
+		const id = formData.get("id") as string;
+		const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
+
 		return ky
 			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/${data.id}`,
+				`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/vouchers/${id}`,
 				{
-					headers: getAuthJsonHeaders(),
-					json: { voucher: data.values },
+					headers,
+					body: formData,
 				},
 			)
 			.json();
