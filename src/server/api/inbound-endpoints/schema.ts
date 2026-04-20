@@ -38,32 +38,28 @@ export const inboundEndpointSchema = z.object({
 
 export type InboundEndpoint = z.infer<typeof inboundEndpointSchema>;
 
+const liveContextItemSchema = z.object({
+	public_id: z.string(),
+	name: z.string(),
+	code: z.string().optional(),
+	description: z.string().nullable().optional(),
+});
+
 export const voucherContextSchema = z.object({
-	active_vouchers: z.array(
-		z.object({
-			public_id: z.string(),
-			name: z.string(),
-			code: z.string(),
-			description: z.string().nullable(),
-		}),
-	),
+	active_vouchers: z.array(liveContextItemSchema.extend({ code: z.string() })),
 });
 
 export type VoucherContext = z.infer<typeof voucherContextSchema>;
 
+export const inboundEndpointContextSchema = z
+	.object({
+		active_vouchers: z.array(liveContextItemSchema.extend({ code: z.string() })).optional(),
+		custom_labels: z.array(liveContextItemSchema).optional(),
+	})
+	.optional();
+
 export const inboundEndpointDetailSchema = inboundEndpointSchema.extend({
-	context: z
-		.object({
-			active_vouchers: z.array(
-				z.object({
-					public_id: z.string(),
-					name: z.string(),
-					code: z.string(),
-					description: z.string().nullable(),
-				}),
-			),
-		})
-		.optional(),
+	context: inboundEndpointContextSchema,
 });
 
 export type InboundEndpointDetail = z.infer<typeof inboundEndpointDetailSchema>;

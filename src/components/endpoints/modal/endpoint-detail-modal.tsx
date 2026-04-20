@@ -18,6 +18,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { inboundEndpointDetailOptions } from "@/server/api/inbound-endpoints";
+import { restaurantQueryOptions } from "@/server/api/restaurants";
 
 const EMPTY_LIVE_DATA: LiveContextItem[] = [];
 
@@ -55,6 +56,10 @@ function EndpointDetailModalContent({
 	const { data: endpoint } = useSuspenseQuery(
 		inboundEndpointDetailOptions(restaurantId, slug),
 	);
+	const { data: restaurantResponse } = useSuspenseQuery(
+		restaurantQueryOptions(restaurantId),
+	);
+	const restaurant = restaurantResponse.data;
 
 	const [activeOptionalFields, setActiveOptionalFields] = useState<string[]>(
 		[],
@@ -105,6 +110,18 @@ function EndpointDetailModalContent({
 		response_scenarios,
 	} = endpoint;
 
+	const customLabelContext = useMemo(() => {
+		if (endpoint.context?.custom_labels?.length) {
+			return endpoint.context.custom_labels;
+		}
+
+		return (restaurant.custom_labels ?? []).map((label) => ({
+			public_id: label.payload,
+			name: label.label,
+			description: label.payload,
+		}));
+	}, [endpoint.context?.custom_labels, restaurant.custom_labels]);
+
 	const processedPayload = useMemo(() => {
 		if (!payload_example) return {} as Record<string, unknown>;
 
@@ -112,6 +129,16 @@ function EndpointDetailModalContent({
 
 		if (payload.restaurant_public_id) {
 			payload.restaurant_public_id = restaurantId;
+		}
+
+		if (slug === "onboarding-register" && payload.labels !== undefined) {
+			const labelEntries = selectedItems.map((label) => [label.public_id, "string"]);
+
+			if (labelEntries.length > 0) {
+				payload.labels = Object.fromEntries(labelEntries);
+			} else {
+				delete payload.labels;
+			}
 		}
 
 		if (selectedItems.length > 0) {
@@ -173,6 +200,8 @@ function EndpointDetailModalContent({
 		optional_fields,
 		category,
 		restaurantId,
+		slug,
+		customLabelContext,
 		selectedItems,
 		activeOptionalFields,
 	]);
@@ -193,7 +222,10 @@ function EndpointDetailModalContent({
 		return `${lines.join(" \\\n")}`;
 	}, [method, full_url, processedPayload, payload_example]);
 
-	const liveData = endpoint.context?.active_vouchers ?? EMPTY_LIVE_DATA;
+	const liveData =
+		slug === "onboarding-register"
+			? customLabelContext
+			: (endpoint.context?.active_vouchers ?? EMPTY_LIVE_DATA);
 
 	response_scenarios.find((s) => s.label === activeScenario);
 
@@ -316,10 +348,12 @@ function EndpointDetailModalContent({
 							<div>
 								<LiveContext
 									title={
-										category === "vouchers"
-											? "Vouchers"
-											: category === "reservations"
-												? "Bookings"
+										slug === "onboarding-register"
+											? "Custom Labels"
+											: category === "vouchers"
+												? "Vouchers"
+												: category === "reservations"
+													? "Bookings"
 												: "Data"
 									}
 									items={liveData}
