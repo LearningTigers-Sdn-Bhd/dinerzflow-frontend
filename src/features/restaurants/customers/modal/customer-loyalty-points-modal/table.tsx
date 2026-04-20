@@ -22,7 +22,9 @@ export function CustomerLoyaltyPointsTable() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle className="font-medium text-base">Transaction History</CardTitle>
+				<CardTitle className="font-medium text-base">
+					Transaction History
+				</CardTitle>
 			</CardHeader>
 			<CardContent>
 				{transactions.length === 0 ? (
@@ -36,55 +38,57 @@ export function CustomerLoyaltyPointsTable() {
 					<div className="overflow-hidden rounded-xl border border-border">
 						<Table>
 							<TableHeader className="bg-muted/40">
-							<TableRow className="hover:bg-transparent">
-								<TableHead className="font-bold text-muted-foreground">
-									Reference ID
-								</TableHead>
-								<TableHead className="font-bold text-muted-foreground">
-									Date
-								</TableHead>
-								<TableHead className="font-bold text-muted-foreground">
-									Type
-								</TableHead>
-								<TableHead className="font-bold text-muted-foreground">
-									Points
-								</TableHead>
-								<TableHead className="font-bold text-muted-foreground">
-									Note
-								</TableHead>
-							</TableRow>
+								<TableRow className="hover:bg-transparent">
+									<TableHead className="font-bold text-muted-foreground">
+										Reference ID
+									</TableHead>
+									<TableHead className="font-bold text-muted-foreground">
+										Date
+									</TableHead>
+									<TableHead className="font-bold text-muted-foreground">
+										Type
+									</TableHead>
+									<TableHead className="font-bold text-muted-foreground">
+										Points
+									</TableHead>
+									<TableHead className="font-bold text-muted-foreground">
+										Note
+									</TableHead>
+								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{transactions.map((transaction) => {
-									const eventLabel = formatEventLabel(transaction.metadata.event);
+									const eventLabel = formatEventLabel(
+										transaction.metadata.event,
+									);
 
-								return (
-									<TableRow key={transaction.id}>
+									return (
+										<TableRow key={transaction.id}>
 											<TableCell className="py-3 font-mono text-muted-foreground text-xs uppercase">
 												{transaction.reference_id}
 											</TableCell>
 											<TableCell className="py-3 text-muted-foreground">
 												{new Date(transaction.created_at).toLocaleString()}
 											</TableCell>
-										<TableCell className="py-3 font-medium">
-											{getTransactionLabel(transaction.transaction_type)}
-										</TableCell>
-										<TableCell
-											className={`py-3 font-semibold ${getPointsClassName(transaction)}`}
-										>
-											{getSignedPoints(transaction)}
-										</TableCell>
-										<TableCell className="py-3">
-											<div className="space-y-1">
-												<div>{transaction.note || "-"}</div>
-												{eventLabel ? (
-													<div className="text-muted-foreground text-xs">
-														{eventLabel}
-													</div>
-												) : null}
-											</div>
-										</TableCell>
-									</TableRow>
+											<TableCell className="py-3 font-medium">
+												{getTransactionLabel(transaction.transaction_type)}
+											</TableCell>
+											<TableCell
+												className={`py-3 font-semibold ${getPointsClassName(transaction)}`}
+											>
+												{getSignedPoints(transaction)}
+											</TableCell>
+											<TableCell className="py-3">
+												<div className="space-y-1">
+													<div>{transaction.note || "-"}</div>
+													{eventLabel ? (
+														<div className="text-muted-foreground text-xs">
+															{eventLabel}
+														</div>
+													) : null}
+												</div>
+											</TableCell>
+										</TableRow>
 									);
 								})}
 							</TableBody>

@@ -17,6 +17,8 @@ export type CustomersActionsContextValue = {
 	openVouchersModal: (customer: Customer) => void;
 	openLoyaltyPointsModal: (customer: Customer) => void;
 	openReviewModal: (customer: Customer) => void;
+	openExportModal: () => void;
+	openImportModal: () => void;
 	openBulkArchiveConfirm: (ids: string[], onSuccess?: () => void) => void;
 	openBulkRestoreConfirm: (ids: string[], onSuccess?: () => void) => void;
 	openBulkForceDeleteConfirm: (ids: string[], onSuccess?: () => void) => void;

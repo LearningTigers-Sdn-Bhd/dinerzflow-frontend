@@ -53,7 +53,9 @@ export type VoucherContext = z.infer<typeof voucherContextSchema>;
 
 export const inboundEndpointContextSchema = z
 	.object({
-		active_vouchers: z.array(liveContextItemSchema.extend({ code: z.string() })).optional(),
+		active_vouchers: z
+			.array(liveContextItemSchema.extend({ code: z.string() }))
+			.optional(),
 		custom_labels: z.array(liveContextItemSchema).optional(),
 	})
 	.optional();

@@ -8,10 +8,12 @@ type CustomerLoyaltyPointsModalContextValue = {
 	transactions: CustomerLoyaltyPoints["transactions"];
 };
 
-const [useCustomerLoyaltyPointsModal, CustomerLoyaltyPointsModalContextProvider] =
-	createFeatureContext<CustomerLoyaltyPointsModalContextValue>(
-		"CustomerLoyaltyPointsModal",
-	);
+const [
+	useCustomerLoyaltyPointsModal,
+	CustomerLoyaltyPointsModalContextProvider,
+] = createFeatureContext<CustomerLoyaltyPointsModalContextValue>(
+	"CustomerLoyaltyPointsModal",
+);
 
 export function CustomerLoyaltyPointsModalProvider({
 	value,

@@ -4,12 +4,110 @@ import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
 import type {
 	Customer,
+	CustomerExport,
 	CustomerForField,
 	CustomerFormOutput,
+	CustomerImportAction,
+	CustomerImportResponse,
+	CustomerImportValidation,
 	CustomerLoyaltyPoints,
 	CustomerReviewItem,
 	CustomerSearch,
 } from "./schema";
+
+export const validateImportCustomersFn = createServerFn({
+	method: "POST",
+})
+	.inputValidator((data: unknown) => data as FormData)
+	.handler(
+		async ({ data }: { data: FormData }): Promise<CustomerImportValidation> => {
+			const restaurantId = data.get("restaurantId") as string;
+
+			const headers = getAuthJsonHeaders();
+			delete headers["Content-Type"];
+
+			const response = await ky.post(
+				`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/customers/import_spreadsheets/validate`,
+				{
+					headers,
+					body: data, // Pass the FormData directly to ky
+				},
+			);
+			return response.json();
+		},
+	);
+
+export const importCustomersFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(d: { restaurantId: string; data: CustomerImportAction }) => d,
+	)
+	.handler(async ({ data }): Promise<CustomerImportResponse> => {
+		const response = await ky.post(
+			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/import_spreadsheets`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: data.data,
+			},
+		);
+		return response.json();
+	});
+
+export const getCustomerExportsFn = createServerFn({ method: "GET" })
+	.inputValidator((d: { restaurantId: string }) => d)
+	.handler(async ({ data }): Promise<{ data: CustomerExport[] }> => {
+		const response = await ky.get(
+			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/export_spreadsheets`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
+		return response.json();
+	});
+
+export const createCustomerExportFn = createServerFn({ method: "POST" })
+	.inputValidator((d: { restaurantId: string; format?: string }) => d)
+	.handler(async ({ data }) => {
+		const response = await ky.post(
+			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/export_spreadsheets`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: { format: data.format || "xlsx" },
+			},
+		);
+
+		const blob = await response.blob();
+		return new Response(blob, {
+			headers: {
+				"Content-Type":
+					response.headers.get("Content-Type") || "application/octet-stream",
+				"Content-Disposition":
+					response.headers.get("Content-Disposition") || "attachment",
+			},
+		});
+	});
+
+export const getCustomerExportFileFn = createServerFn({ method: "GET" })
+	.inputValidator(
+		(d: { restaurantId: string; exportId: number; format?: string }) => d,
+	)
+	.handler(async ({ data }) => {
+		const response = await ky.get(
+			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/export_spreadsheets/${data.exportId}?format=${data.format || "xlsx"}`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
+
+		const blob = await response.blob();
+		return new Response(blob, {
+			headers: {
+				"Content-Type":
+					response.headers.get("Content-Type") || "application/octet-stream",
+				"Content-Disposition":
+					response.headers.get("Content-Disposition") || "attachment",
+			},
+		});
+	});
 
 type CustomersIndexRawResponse = {
 	success?: boolean;

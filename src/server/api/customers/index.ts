@@ -6,21 +6,31 @@ import {
 	bulkArchiveCustomersFn,
 	bulkForceDeleteCustomersFn,
 	bulkRestoreCustomersFn,
+	createCustomerExportFn,
 	createCustomerFn,
 	forceDeleteCustomerFn,
+	getCustomerExportFileFn,
+	getCustomerExportsFn,
 	getCustomerFn,
 	getCustomerLoyaltyPointsFn,
 	getCustomerReviewFn,
 	getCustomerReviewsFn,
 	getCustomersFn,
 	getForCustomerFieldFn,
+	importCustomersFn,
 	restoreCustomerFn,
 	updateCustomerFn,
+	validateImportCustomersFn,
 } from "./functions";
 import type {
 	Customer,
+	CustomerExport,
 	CustomerForField,
 	CustomerFormOutput,
+	CustomerImportAction,
+	CustomerImportEntry,
+	CustomerImportResponse,
+	CustomerImportValidation,
 	CustomerLoyaltyPoints,
 	CustomerLoyaltyPointsTransaction,
 	CustomerReviewItem,
@@ -55,6 +65,8 @@ export const customersKeys = {
 		] as const,
 	loyaltyPoints: (restaurantId: string, customerId: string) =>
 		["customers", "loyalty-points", restaurantId, customerId] as const,
+	exports: (restaurantId: string) =>
+		["customers", "exports", restaurantId] as const,
 };
 
 export const customersListQueryOptions = (
@@ -64,6 +76,12 @@ export const customersListQueryOptions = (
 	queryOptions({
 		queryKey: customersKeys.list(restaurantId, search),
 		queryFn: () => getCustomersFn({ data: { restaurantId, search } }),
+	});
+
+export const customerExportsQueryOptions = (restaurantId: string) =>
+	queryOptions({
+		queryKey: customersKeys.exports(restaurantId),
+		queryFn: () => getCustomerExportsFn({ data: { restaurantId } }),
 	});
 
 export const customerQueryOptions = (restaurantId: string, id: string) =>
@@ -228,10 +246,64 @@ export async function bulkForceDeleteCustomers(
 	return result;
 }
 
+export async function createCustomerExport(
+	restaurantId: string,
+	format: "csv" | "xlsx" = "xlsx",
+) {
+	const response = await createCustomerExportFn({
+		data: { restaurantId, format },
+	});
+	queryClient.invalidateQueries({
+		queryKey: customersKeys.exports(restaurantId),
+	});
+	return response;
+}
+
+export async function getCustomerExportFile(
+	restaurantId: string,
+	exportId: number,
+	format: "csv" | "xlsx" = "xlsx",
+) {
+	return getCustomerExportFileFn({
+		data: { restaurantId, exportId, format },
+	});
+}
+
+export async function validateImportCustomers(
+	restaurantId: string,
+	file: File,
+) {
+	const formData = new FormData();
+	formData.append("file", file);
+	formData.append("restaurantId", restaurantId);
+
+	return validateImportCustomersFn({
+		data: formData,
+	});
+}
+
+export async function importCustomers(
+	restaurantId: string,
+	data: CustomerImportAction,
+) {
+	const result = await importCustomersFn({
+		data: { restaurantId, data },
+	});
+	queryClient.invalidateQueries({
+		queryKey: customersKeys.lists(restaurantId),
+	});
+	return result;
+}
+
 export type {
 	Customer,
+	CustomerExport,
 	CustomerForField,
 	CustomerFormOutput,
+	CustomerImportAction,
+	CustomerImportEntry,
+	CustomerImportResponse,
+	CustomerImportValidation,
 	CustomerLoyaltyPoints,
 	CustomerLoyaltyPointsTransaction,
 	CustomerReviewItem,

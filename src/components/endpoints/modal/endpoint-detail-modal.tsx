@@ -132,7 +132,10 @@ function EndpointDetailModalContent({
 		}
 
 		if (slug === "onboarding-register" && payload.labels !== undefined) {
-			const labelEntries = selectedItems.map((label) => [label.public_id, "string"]);
+			const labelEntries = selectedItems.map((label) => [
+				label.public_id,
+				"string",
+			]);
 
 			if (labelEntries.length > 0) {
 				payload.labels = Object.fromEntries(labelEntries);
@@ -201,7 +204,6 @@ function EndpointDetailModalContent({
 		category,
 		restaurantId,
 		slug,
-		customLabelContext,
 		selectedItems,
 		activeOptionalFields,
 	]);
@@ -354,7 +356,7 @@ function EndpointDetailModalContent({
 												? "Vouchers"
 												: category === "reservations"
 													? "Bookings"
-												: "Data"
+													: "Data"
 									}
 									items={liveData}
 									selectedIds={selectedItems.map((i) => i.public_id)}

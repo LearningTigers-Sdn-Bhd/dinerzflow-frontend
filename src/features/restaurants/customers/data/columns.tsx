@@ -113,7 +113,7 @@ export const getCustomerColumns = (
 				<div className="flex w-full justify-center">
 					<button
 						type="button"
-						className="cursor-pointer rounded-md px-2 py-1 font-semibold text-sm text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+						className="cursor-pointer rounded-md px-2 py-1 font-semibold text-primary text-sm hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 						onClick={(event) => {
 							event.stopPropagation();
 							actions.onOpenLoyaltyPoints(row.original);

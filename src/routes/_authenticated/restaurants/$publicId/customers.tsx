@@ -12,6 +12,8 @@ import { CustomersActionsProvider } from "@/features/restaurants/customers/custo
 import { CustomersHeader } from "@/features/restaurants/customers/customers-header";
 import { CustomersTable } from "@/features/restaurants/customers/customers-table";
 import { CustomerLoyaltyPointsModal } from "@/features/restaurants/customers/modal/customer-loyalty-points-modal";
+import { ExportSpreadsheetsModal } from "@/features/restaurants/customers/modal/export-spreadsheets-modal";
+import { ImportCustomersModal } from "@/features/restaurants/customers/modal/import-customers-modal";
 import { ReviewModal } from "@/features/restaurants/customers/modal/review-modal";
 import { VouchersModal } from "@/features/restaurants/customers/modal/vouchers-modal";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
@@ -263,6 +265,29 @@ function CustomersPageComponent() {
 					payload: {
 						restaurantId: publicId,
 						customer,
+					},
+				});
+			},
+			openExportModal: () => {
+				open({
+					title: "Export Customer Spreadsheets",
+					description: "View past exports or generate a new one.",
+					size: "lg",
+					Content: ExportSpreadsheetsModal,
+					payload: {
+						restaurantId: publicId,
+					},
+				});
+			},
+			openImportModal: () => {
+				open({
+					title: "Import Customers",
+					description:
+						"Upload a spreadsheet to bulk create or update customers.",
+					size: "lg",
+					Content: ImportCustomersModal,
+					payload: {
+						restaurantId: publicId,
 					},
 				});
 			},

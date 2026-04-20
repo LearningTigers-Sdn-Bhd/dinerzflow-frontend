@@ -3,8 +3,8 @@ import { Gem, Loader2 } from "lucide-react";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Button } from "@/components/ui/button";
 import {
-	customerLoyaltyPointsQueryOptions,
 	type Customer,
+	customerLoyaltyPointsQueryOptions,
 } from "@/server/api/customers";
 import {
 	CustomerLoyaltyPointsModalProvider,
