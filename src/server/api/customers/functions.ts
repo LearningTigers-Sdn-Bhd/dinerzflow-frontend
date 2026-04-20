@@ -6,6 +6,7 @@ import type {
 	Customer,
 	CustomerForField,
 	CustomerFormOutput,
+	CustomerLoyaltyPoints,
 	CustomerReviewItem,
 	CustomerSearch,
 } from "./schema";
@@ -230,6 +231,19 @@ export const getCustomerReviewFn = createServerFn({ method: "GET" })
 		return ky
 			.get(
 				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.customerId}/customer_reviews/${data.reviewId}`,
+				{
+					headers: getAuthJsonHeaders(),
+				},
+			)
+			.json();
+	});
+
+export const getCustomerLoyaltyPointsFn = createServerFn({ method: "GET" })
+	.inputValidator((data: { restaurantId: string; customerId: string }) => data)
+	.handler(async ({ data }): Promise<{ data: CustomerLoyaltyPoints }> => {
+		return ky
+			.get(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.customerId}/customer_loyalty_points`,
 				{
 					headers: getAuthJsonHeaders(),
 				},

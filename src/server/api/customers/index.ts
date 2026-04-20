@@ -9,6 +9,7 @@ import {
 	createCustomerFn,
 	forceDeleteCustomerFn,
 	getCustomerFn,
+	getCustomerLoyaltyPointsFn,
 	getCustomerReviewFn,
 	getCustomerReviewsFn,
 	getCustomersFn,
@@ -20,6 +21,8 @@ import type {
 	Customer,
 	CustomerForField,
 	CustomerFormOutput,
+	CustomerLoyaltyPoints,
+	CustomerLoyaltyPointsTransaction,
 	CustomerReviewItem,
 	CustomerSearch,
 } from "./schema";
@@ -50,6 +53,8 @@ export const customersKeys = {
 			customerId,
 			reviewId,
 		] as const,
+	loyaltyPoints: (restaurantId: string, customerId: string) =>
+		["customers", "loyalty-points", restaurantId, customerId] as const,
 };
 
 export const customersListQueryOptions = (
@@ -85,6 +90,16 @@ export const customerReviewQueryOptions = (
 		queryKey: customersKeys.reviewDetail(restaurantId, customerId, reviewId),
 		queryFn: () =>
 			getCustomerReviewFn({ data: { restaurantId, customerId, reviewId } }),
+	});
+
+export const customerLoyaltyPointsQueryOptions = (
+	restaurantId: string,
+	customerId: string,
+) =>
+	queryOptions({
+		queryKey: customersKeys.loyaltyPoints(restaurantId, customerId),
+		queryFn: () =>
+			getCustomerLoyaltyPointsFn({ data: { restaurantId, customerId } }),
 	});
 
 export const getForCustomerFieldQueryOptions = (
@@ -217,6 +232,8 @@ export type {
 	Customer,
 	CustomerForField,
 	CustomerFormOutput,
+	CustomerLoyaltyPoints,
+	CustomerLoyaltyPointsTransaction,
 	CustomerReviewItem,
 	CustomerSearch,
 	PaginationMeta,

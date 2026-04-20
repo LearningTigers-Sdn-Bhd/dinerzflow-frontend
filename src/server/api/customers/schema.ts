@@ -33,6 +33,37 @@ export const customerReviewItemSchema = z.object({
 	updated_at: z.string(),
 });
 
+export const customerLoyaltyPointsSummarySchema = z.object({
+	current_points: z.number().int(),
+	lifetime_earned_points: z.number().int(),
+	lifetime_redeemed_points: z.number().int(),
+	lifetime_expired_points: z.number().int(),
+});
+
+const customerLoyaltyPointsMetadataValueSchema = z.union([
+	z.string(),
+	z.number(),
+	z.boolean(),
+	z.null(),
+]);
+
+export const customerLoyaltyPointsTransactionSchema = z.object({
+	id: z.number().int(),
+	reference_id: z.string(),
+	transaction_type: z.enum(["earned", "redeemed", "expired", "adjusted"]),
+	points: z.number().int(),
+	note: z.string().nullable(),
+	metadata: z
+		.record(z.string(), customerLoyaltyPointsMetadataValueSchema)
+		.default({}),
+	created_at: z.string(),
+});
+
+export const customerLoyaltyPointsSchema = z.object({
+	summary: customerLoyaltyPointsSummarySchema,
+	transactions: z.array(customerLoyaltyPointsTransactionSchema).default([]),
+});
+
 export const customerSchema = z.object({
 	id: z.number(),
 	public_id: z.string(),
@@ -42,6 +73,7 @@ export const customerSchema = z.object({
 	gender: z.enum(["male", "female", "other"]).nullable(),
 	age: z.number().nullable(),
 	birth_date: z.string().nullable(),
+	current_loyalty_points: z.number().int().default(0),
 	is_completed_review: z.boolean(),
 	customer_review: customerReviewSchema.nullable().default(null),
 	deleted_at: z.string().nullable(),
@@ -53,6 +85,13 @@ export const customerSchema = z.object({
 export type CustomerLabel = z.infer<typeof customerLabelSchema>;
 export type CustomerReview = z.infer<typeof customerReviewSchema>;
 export type CustomerReviewItem = z.infer<typeof customerReviewItemSchema>;
+export type CustomerLoyaltyPointsSummary = z.infer<
+	typeof customerLoyaltyPointsSummarySchema
+>;
+export type CustomerLoyaltyPointsTransaction = z.infer<
+	typeof customerLoyaltyPointsTransactionSchema
+>;
+export type CustomerLoyaltyPoints = z.infer<typeof customerLoyaltyPointsSchema>;
 export type Customer = z.infer<typeof customerSchema>;
 
 export const customerForFieldSchema = z.object({

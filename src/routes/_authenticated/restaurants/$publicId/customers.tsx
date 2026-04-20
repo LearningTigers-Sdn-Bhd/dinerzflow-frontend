@@ -11,6 +11,7 @@ import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { CustomersActionsProvider } from "@/features/restaurants/customers/customers-actions-context";
 import { CustomersHeader } from "@/features/restaurants/customers/customers-header";
 import { CustomersTable } from "@/features/restaurants/customers/customers-table";
+import { CustomerLoyaltyPointsModal } from "@/features/restaurants/customers/modal/customer-loyalty-points-modal";
 import { ReviewModal } from "@/features/restaurants/customers/modal/review-modal";
 import { VouchersModal } from "@/features/restaurants/customers/modal/vouchers-modal";
 import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
@@ -234,6 +235,19 @@ function CustomersPageComponent() {
 					description: `Vouchers currently held by ${customer.name || customer.phone}`,
 					size: "md",
 					Content: VouchersModal,
+					payload: {
+						restaurantId: publicId,
+						customer,
+					},
+				});
+			},
+			openLoyaltyPointsModal: (customer: Customer) => {
+				open({
+					title: "Customer Loyalty Points",
+					description: `Loyalty points summary and transaction history for ${customer.name || customer.phone}`,
+					size: "full",
+					showCloseButton: true,
+					Content: CustomerLoyaltyPointsModal,
 					payload: {
 						restaurantId: publicId,
 						customer,

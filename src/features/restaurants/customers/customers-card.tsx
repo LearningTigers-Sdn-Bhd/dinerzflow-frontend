@@ -72,6 +72,18 @@ export function CustomerCard({
 						type="button"
 						onClick={(event) => {
 							event.stopPropagation();
+							actions.onOpenLoyaltyPoints(customer);
+						}}
+						className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+					>
+						<Badge variant="outline">
+							{customer.current_loyalty_points} Loyalty Points
+						</Badge>
+					</button>
+					<button
+						type="button"
+						onClick={(event) => {
+							event.stopPropagation();
 							actions.onOpenReview(customer);
 						}}
 						className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

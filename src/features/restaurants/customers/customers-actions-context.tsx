@@ -15,6 +15,7 @@ export type CustomersActionsContextValue = {
 	openRestoreConfirm: (customer: Customer) => void;
 	openForceDeleteConfirm: (customer: Customer) => void;
 	openVouchersModal: (customer: Customer) => void;
+	openLoyaltyPointsModal: (customer: Customer) => void;
 	openReviewModal: (customer: Customer) => void;
 	openBulkArchiveConfirm: (ids: string[], onSuccess?: () => void) => void;
 	openBulkRestoreConfirm: (ids: string[], onSuccess?: () => void) => void;

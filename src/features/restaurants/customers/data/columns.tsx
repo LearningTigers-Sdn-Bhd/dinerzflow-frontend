@@ -104,6 +104,27 @@ export const getCustomerColumns = (
 			},
 		},
 		{
+			accessorKey: "current_loyalty_points",
+			meta: { title: "Loyalty Points" },
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Loyalty Points" />
+			),
+			cell: ({ row }) => (
+				<div className="flex w-full justify-center">
+					<button
+						type="button"
+						className="cursor-pointer rounded-md px-2 py-1 font-semibold text-sm text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+						onClick={(event) => {
+							event.stopPropagation();
+							actions.onOpenLoyaltyPoints(row.original);
+						}}
+					>
+						{row.original.current_loyalty_points}
+					</button>
+				</div>
+			),
+		},
+		{
 			accessorKey: "is_completed_review",
 			meta: { title: "Restaurant Review" },
 			header: ({ column }) => (
