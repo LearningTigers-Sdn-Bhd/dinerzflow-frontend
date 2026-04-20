@@ -27,7 +27,9 @@ async function generateVoucherImageCore(
 		);
 
 		// 1. Parallelize data preparation with React-aware caching
-		console.log(`[generateVoucherImageCore] Preparing assets for ${data.public_id}...`);
+		console.log(
+			`[generateVoucherImageCore] Preparing assets for ${data.public_id}...`,
+		);
 		const [qrCodeDataUrl, fontData, voucherImageBase64] = await Promise.all([
 			generateQRCode(data.public_id).catch((e) => {
 				console.error("[generateVoucherImageCore] QR Generation failed:", e);
@@ -39,7 +41,10 @@ async function generateVoucherImageCore(
 			}),
 			data.image_url
 				? getImageDataUrl(data.image_url).then((res) => {
-						if (!res) console.warn(`[generateVoucherImageCore] Background image fetch returned null for ${data.image_url}`);
+						if (!res)
+							console.warn(
+								`[generateVoucherImageCore] Background image fetch returned null for ${data.image_url}`,
+							);
 						return res;
 					})
 				: data.image_token

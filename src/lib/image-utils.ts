@@ -55,7 +55,7 @@ export async function getImageDataUrl(imageUrl: string) {
 		});
 
 		const contentType = response.headers.get("content-type") || "image/jpeg";
-		
+
 		if (!contentType.startsWith("image/")) {
 			console.error(`[getImageDataUrl] Invalid content type: ${contentType}`);
 			return null;
@@ -64,7 +64,10 @@ export async function getImageDataUrl(imageUrl: string) {
 		const imgBuffer = await response.arrayBuffer();
 		return `data:${contentType};base64,${Buffer.from(imgBuffer).toString("base64")}`;
 	} catch (error) {
-		console.error(`[getImageDataUrl] Failed to fetch image from ${imageUrl}:`, error);
+		console.error(
+			`[getImageDataUrl] Failed to fetch image from ${imageUrl}:`,
+			error,
+		);
 		return null; // Return null instead of throwing to allow generation to continue without background
 	}
 }
