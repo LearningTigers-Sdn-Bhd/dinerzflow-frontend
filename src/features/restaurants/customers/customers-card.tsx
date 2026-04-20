@@ -82,6 +82,9 @@ export function CustomerCard({
 					{customer.age !== null && customer.age !== undefined && (
 						<Badge variant="outline">Age {customer.age}</Badge>
 					)}
+					{customer.birth_date && (
+						<Badge variant="outline">Birth Date {customer.birth_date}</Badge>
+					)}
 					{isArchived && (
 						<Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
 					)}

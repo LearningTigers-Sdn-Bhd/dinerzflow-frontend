@@ -4,6 +4,7 @@ import {
 	DataTableTimestampCell,
 } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
+import { formatDateOnlyInZone } from "@/lib/datetime";
 import type { Customer } from "@/server/api/customers/schema";
 import type { CustomLabel } from "@/server/api/restaurants/schema";
 import {
@@ -82,6 +83,21 @@ export const getCustomerColumns = (
 				const age = row.original.age;
 				return age !== null && age !== undefined ? (
 					<span className="text-sm">{age}</span>
+				) : (
+					<span className="text-muted-foreground text-xs italic">Not Set</span>
+				);
+			},
+		},
+		{
+			accessorKey: "birth_date",
+			meta: { title: "Birth Date" },
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Birth Date" />
+			),
+			cell: ({ row }) => {
+				const birthDate = row.original.birth_date;
+				return birthDate ? (
+					<span className="text-sm">{formatDateOnlyInZone(birthDate)}</span>
 				) : (
 					<span className="text-muted-foreground text-xs italic">Not Set</span>
 				);

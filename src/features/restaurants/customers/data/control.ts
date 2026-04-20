@@ -34,10 +34,11 @@ export const customersTableConfig: DataTableConfig = {
 		{ columnId: "created_at", label: "Joined" },
 		{ columnId: "email", label: "Email" },
 		{ columnId: "age", label: "Age" },
+		{ columnId: "birth_date", label: "Birth Date" },
 	],
 	skeleton: {
 		rows: 5,
-		columns: 6,
+		columns: 7,
 		cards: 4,
 		filterCount: 1,
 	},
