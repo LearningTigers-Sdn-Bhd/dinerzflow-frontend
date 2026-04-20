@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { FooterSection } from "@/features/landing/footer-section";
-import { NavbarSection } from "@/features/landing/navbar-section";
+import { FooterSection } from "@/features/landing-v2/footer-section";
+import { NavbarSection } from "@/features/landing-v2/navbar-section";
 
 export const Route = createFileRoute("/_public")({
 	component: RouteComponent,
@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_public")({
 
 function RouteComponent() {
 	return (
-		<div className="relative overflow-x-clip bg-white text-slate-900">
+		<div className="relative bg-white text-slate-900">
 			{/* Grainy Noise Overlay */}
 			<div
 				className="pointer-events-none fixed inset-0 z-[100] opacity-[0.05] brightness-100 contrast-150 transition-opacity"

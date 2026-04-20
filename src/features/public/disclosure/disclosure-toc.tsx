@@ -1,6 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Link as LinkIcon } from "lucide-react";
+import { List, X } from "lucide-react";
+import { motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
+import {
+	Sheet,
+	SheetClose,
+	SheetContent,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type { MarkdownHeading } from "@/utils/markdown";
 
@@ -14,6 +23,12 @@ export function DisclosureToc({ headings }: DisclosureTocProps) {
 		[headings],
 	);
 	const [activeId, setActiveId] = useState(tocItems[0]?.id ?? "");
+	const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+	const activeHeading = useMemo(
+		() => tocItems.find((item) => item.id === activeId) ?? tocItems[0],
+		[tocItems, activeId],
+	);
 
 	useEffect(() => {
 		setActiveId(tocItems[0]?.id ?? "");
@@ -116,43 +131,120 @@ export function DisclosureToc({ headings }: DisclosureTocProps) {
 		return null;
 	}
 
-	return (
-		<nav aria-label="Table of contents" className="w-full">
-			<p className="mb-3 inline-flex items-center gap-2 font-semibold text-slate-900 text-sm">
-				<LinkIcon className="size-4 text-slate-500" aria-hidden="true" />
-				On This Page
-			</p>
-			<ul className="border-slate-200 border-l pl-3 text-sm">
-				{tocItems.map((heading) => {
-					const isActive = activeId === heading.id;
+	const TocList = ({ mobile = false }: { mobile?: boolean }) => (
+		<ul
+			className={cn(
+				"space-y-4 border-slate-200 border-l pl-4",
+				mobile && "border-slate-100",
+			)}
+		>
+			{tocItems.map((heading) => {
+				const isActive = activeId === heading.id;
 
-					return (
-						<li
-							key={`${heading.id}-${heading.level}`}
-							className="relative my-1"
+				return (
+					<li key={`${heading.id}-${heading.level}`} className="relative">
+						{isActive && (
+							<motion.div
+								layoutId={
+									mobile ? "active-indicator-mobile" : "active-indicator"
+								}
+								className="absolute top-1/2 left-[-17px] h-[1px] w-4 -translate-y-1/2 bg-rose-600"
+								transition={{
+									type: "spring",
+									stiffness: 300,
+									damping: 30,
+								}}
+							/>
+						)}
+						<Link
+							to="."
+							hash={heading.id}
+							resetScroll={false}
+							hashScrollIntoView={{ behavior: "smooth", block: "start" }}
+							onClick={() => {
+								setActiveId(heading.id);
+								if (mobile) {
+									setIsMobileOpen(false);
+								}
+							}}
+							aria-current={isActive ? "location" : undefined}
+							className={cn(
+								"block transition-all focus-visible:outline-none",
+								heading.level === 2 &&
+									"font-serif text-lg text-slate-600 italic",
+								heading.level === 3 &&
+									"pl-4 font-sans text-slate-400 text-xs uppercase tracking-widest",
+								isActive && "text-slate-900",
+								!isActive && "hover:text-slate-900",
+							)}
 						>
-							<Link
-								to="."
-								hash={heading.id}
-								resetScroll={false}
-								hashScrollIntoView={{ behavior: "smooth", block: "start" }}
-								onClick={() => setActiveId(heading.id)}
-								aria-current={isActive ? "location" : undefined}
-								className={cn(
-									"block rounded-r-md px-2 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
-									heading.level === 2 && "font-medium text-slate-700",
-									heading.level === 3 && "pl-5 text-slate-500 text-xs",
-									isActive &&
-										"bg-rose-50 font-semibold text-rose-800 before:absolute before:top-1/2 before:left-[-13px] before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-rose-500",
-									!isActive && "hover:text-slate-900",
-								)}
+							{heading.text}
+						</Link>
+					</li>
+				);
+			})}
+		</ul>
+	);
+
+	return (
+		<>
+			{/* Mobile Floating Bottom Pill */}
+			<div className="fixed bottom-10 left-1/2 z-[90] -translate-x-1/2 lg:hidden">
+				<Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
+					<SheetTrigger
+						render={
+							<button
+								type="button"
+								className="flex items-center gap-4 rounded-full border border-rose-100 bg-rose-50 px-6 py-3 shadow-2xl transition-all active:scale-95"
 							>
-								{heading.text}
-							</Link>
-						</li>
-					);
-				})}
-			</ul>
-		</nav>
+								<div className="flex items-center gap-2">
+									<List className="size-4 text-rose-600" />
+									<span className="font-bold font-sans text-[10px] text-rose-600 uppercase tracking-[0.2em]">
+										Contents
+									</span>
+								</div>
+								<div className="h-3 w-[1px] bg-rose-200" />
+								<span className="max-w-[120px] truncate font-serif text-rose-900 text-xs italic">
+									{activeHeading?.text}
+								</span>
+							</button>
+						}
+					/>
+					<SheetContent
+						side="bottom"
+						showCloseButton={false}
+						className="!h-[70vh] z-[200] rounded-t-3xl border-slate-200 border-t bg-[#faf9f8] p-0 shadow-2xl"
+					>
+						<SheetHeader className="relative border-slate-100 border-b p-8">
+							<SheetTitle className="font-bold font-sans text-[10px] text-rose-600 uppercase tracking-[0.3em]">
+								On This Page
+							</SheetTitle>
+							<SheetClose
+								render={
+									<button
+										type="button"
+										className="absolute top-1/2 right-8 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-900"
+									>
+										<X className="size-5" />
+										<span className="sr-only">Close</span>
+									</button>
+								}
+							/>
+						</SheetHeader>
+						<div className="flex-1 overflow-y-auto px-8 py-10 pb-20">
+							<TocList mobile />
+						</div>
+					</SheetContent>
+				</Sheet>
+			</div>
+
+			{/* Desktop Sidebar TOC */}
+			<nav aria-label="Table of contents" className="hidden w-full lg:block">
+				<h3 className="mb-8 font-bold font-sans text-[10px] text-rose-600 uppercase tracking-[0.3em]">
+					On This Page
+				</h3>
+				<TocList />
+			</nav>
+		</>
 	);
 }
