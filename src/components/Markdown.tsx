@@ -5,6 +5,7 @@ import parse, {
 	type Element,
 	type HTMLReactParserOptions,
 } from "html-react-parser";
+import { cn } from "@/lib/utils";
 
 const APP_ORIGIN = "https://dinerzflow.com";
 const SAFE_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
@@ -56,9 +57,9 @@ const HEADING_STYLES: Record<"default" | "landing", Record<string, string>> = {
 		h3: "mt-10 mb-4 scroll-mt-28 text-balance font-semibold text-[1.3rem] text-slate-900 leading-tight",
 	},
 	landing: {
-		h1: "mt-2 mb-6 scroll-mt-28 text-balance font-semibold text-[2rem] text-rose-700 leading-tight tracking-tight",
-		h2: "mt-14 mb-5 scroll-mt-28 border-rose-200/70 border-t pt-7 text-balance font-semibold text-[1.75rem] text-rose-700 leading-tight tracking-tight",
-		h3: "mt-10 mb-4 scroll-mt-28 text-balance font-semibold text-[1.3rem] text-rose-700 leading-tight",
+		h1: "mt-2 mb-10 scroll-mt-28 text-balance font-medium font-serif text-[2.5rem] text-slate-900 leading-tight tracking-tight",
+		h2: "mt-16 mb-8 scroll-mt-28 border-slate-900 border-t pt-10 text-balance font-medium font-serif text-[2rem] text-slate-900 leading-tight tracking-tight italic",
+		h3: "mt-12 mb-6 scroll-mt-28 text-balance font-bold font-sans text-[10px] text-rose-600 uppercase tracking-[0.3em]",
 	},
 };
 
@@ -66,7 +67,7 @@ const LINK_STYLES: Record<"default" | "landing", string> = {
 	default:
 		"font-medium text-sky-700 underline decoration-sky-300/70 decoration-1 underline-offset-4 transition-colors hover:text-sky-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2",
 	landing:
-		"font-medium text-rose-700 underline decoration-rose-300/70 decoration-1 underline-offset-4 transition-colors hover:text-rose-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
+		"font-serif italic text-slate-900 underline decoration-slate-300 decoration-1 underline-offset-4 transition-colors hover:text-rose-600 hover:decoration-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
 };
 
 const HEADING_LINK_STYLES: Record<"default" | "landing", string> = {
@@ -161,28 +162,42 @@ export function Markdown({
 				}
 				if (domNode.name === "p") {
 					return (
-						<p className="my-5 text-[1.06rem] text-slate-700 leading-8">
+						<p
+							className={cn(
+								"my-5 text-[1.06rem] leading-8",
+								variant === "landing"
+									? "text-justify font-sans text-slate-500"
+									: "text-slate-700",
+							)}
+						>
 							{domToReact(domNode.children as DOMNode[], options)}
 						</p>
 					);
 				}
 				if (domNode.name === "ul") {
 					return (
-						<ul className="my-5 list-disc space-y-2 pl-7 marker:text-slate-400">
+						<ul className="my-5 list-disc space-y-4 pl-7 marker:text-rose-400">
 							{domToReact(domNode.children as DOMNode[], options)}
 						</ul>
 					);
 				}
 				if (domNode.name === "ol") {
 					return (
-						<ol className="my-5 list-decimal space-y-2 pl-7 marker:font-medium marker:text-slate-500">
+						<ol className="my-5 list-decimal space-y-4 pl-7 marker:font-bold marker:font-sans marker:text-[10px] marker:text-rose-600 marker:uppercase">
 							{domToReact(domNode.children as DOMNode[], options)}
 						</ol>
 					);
 				}
 				if (domNode.name === "li") {
 					return (
-						<li className="pl-1 text-[1.04rem] text-slate-700 leading-8">
+						<li
+							className={cn(
+								"pl-1 text-[1.04rem] leading-8",
+								variant === "landing"
+									? "text-justify font-sans text-slate-500"
+									: "text-slate-700",
+							)}
+						>
 							{domToReact(domNode.children as DOMNode[], options)}
 						</li>
 					);
