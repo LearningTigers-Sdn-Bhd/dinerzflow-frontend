@@ -1,24 +1,23 @@
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { BusinessImpactSection } from "@/features/landing/business-impact-section";
 import { GradientPulseBall } from "@/features/landing/components/gradient-pulse-ball";
-import { EarlyTestimonySection } from "@/features/landing/early-testimony-section";
-import { FinalCtaSection } from "@/features/landing/final-cta-section";
-import { FooterSection } from "@/features/landing/footer-section";
-import { HeroSection } from "@/features/landing/hero-section";
-import { HowItWorksSection } from "@/features/landing/how-it-works-section";
-import { NavbarSection } from "@/features/landing/navbar-section";
-import { PricingSection } from "@/features/landing/pricing-section";
-import { TheProblemSection } from "@/features/landing/the-problem-section";
-import { TheSolutionSection } from "@/features/landing/the-solution-section";
-import { WhyWhatsappSection } from "@/features/landing/why-whatsapp-section";
+import { BusinessImpactSection } from "@/features/landing-v2/business-impact-section";
+import { EarlyTestimonySection } from "@/features/landing-v2/early-testimony-section";
+import { FinalCtaSection } from "@/features/landing-v2/final-cta-section";
+import { FooterSection } from "@/features/landing-v2/footer-section";
+import { HeroSection } from "@/features/landing-v2/hero-section";
+import { HowItWorksSection } from "@/features/landing-v2/how-it-works-section";
+import { NavbarSection } from "@/features/landing-v2/navbar-section";
+import { PricingSection } from "@/features/landing-v2/pricing-section";
+import { TheProblemSection } from "@/features/landing-v2/the-problem-section";
+import { TheSolutionSection } from "@/features/landing-v2/the-solution-section";
+import { WhyWhatsappSection } from "@/features/landing-v2/why-whatsapp-section";
 
 export const Route = createFileRoute("/")({
 	head: () => {
-		const title =
-			"DinerzFlow - Malaysia-first & Borneo-first Restaurant Management Automation";
+		const title = "DinerzFlow - The Growth & Retention Engine for Restaurants";
 		const description =
-			"DinerzFlow: The ultimate Malaysia-first & Borneo-first Restaurant Management Automation. WhatsApp based table reservation, restaurant customer loyalty, and voucher automation.";
+			"Stop losing customers after their first visit. DinerzFlow is the WhatsApp-powered growth engine that helps restaurants capture diners, fill tables, and drive repeat revenue automatically.";
 		const ogImageUrl = `/api/image/og?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`;
 		const canonicalUrl = "https://dinerzflow.com";
 
@@ -75,10 +74,10 @@ export const Route = createFileRoute("/")({
 						applicationCategory: "BusinessApplication",
 						description: description,
 						featureList: [
-							"Malaysia-first & Borneo-first Restaurant Management Automation",
-							"WhatsApp Based Table Reservation",
-							"Restaurant Customer Management",
-							"Restaurant Voucher Automation",
+							"WhatsApp-powered Growth & Retention Engine",
+							"Automated Customer Database Building",
+							"Instant WhatsApp Table Reservations",
+							"Targeted Voucher & Loyalty Automation",
 						],
 						aggregateRating: {
 							"@type": "AggregateRating",
@@ -179,21 +178,6 @@ function App() {
 				<BusinessImpactSection />
 				<EarlyTestimonySection />
 				<div className="relative isolate overflow-hidden">
-					<svg
-						viewBox="0 0 1440 390"
-						preserveAspectRatio="none"
-						aria-hidden="true"
-						className="block h-[110px] w-full"
-					>
-						<path
-							d="M 0,400 L 0,150 C 157.7333333333333,164.39999999999998 315.4666666666666,178.79999999999998 467,169 C 618.5333333333334,159.20000000000002 763.8666666666666,125.2 925,118 C 1086.1333333333334,110.8 1263.0666666666666,130.4 1440,150 L 1440,400 L 0,400 Z"
-							stroke="none"
-							strokeWidth="0"
-							fill="#171717"
-							fillOpacity="1"
-						/>
-					</svg>
-
 					<div className="relative -mt-px bg-gradient-to-b from-neutral-900 via-stone-900 to-stone-950">
 						<div className="pointer-events-none absolute inset-0 z-0 hidden xl:block">
 							<div className="absolute inset-y-0 right-10 left-10">

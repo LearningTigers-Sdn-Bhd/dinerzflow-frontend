@@ -71,22 +71,30 @@ function RouteComponent() {
 	const hasToc = tocHeadings.length > 0;
 
 	return (
-		<div
-			className={`mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:py-20 lg:gap-12 ${hasToc ? "lg:grid-cols-[280px_1fr]" : "lg:grid-cols-1"}`}
-		>
-			{hasToc ? (
-				<div className="lg:sticky lg:top-24 lg:self-start">
-					<DisclosureToc headings={tocHeadings} />
-				</div>
-			) : null}
+		<div className="mx-auto max-w-7xl px-6 py-12 sm:py-32">
+			<div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-24">
+				{hasToc ? (
+					<div className="hidden lg:sticky lg:top-24 lg:col-span-4 lg:block lg:self-start">
+						<DisclosureToc headings={tocHeadings} />
+					</div>
+				) : null}
 
-			<div className="min-w-0">
-				<DisclosureHeader
-					title={disclosure.title}
-					date={disclosure.date}
-					description={disclosure.description}
-				/>
-				<DisclosureBody html={disclosure.html} variant="landing" />
+				<div
+					className={`min-w-0 ${hasToc ? "lg:col-span-8" : "lg:col-span-12"}`}
+				>
+					{/* On mobile, DisclosureToc will render its sticky button here */}
+					{hasToc && (
+						<div className="lg:hidden">
+							<DisclosureToc headings={tocHeadings} />
+						</div>
+					)}
+					<DisclosureHeader
+						title={disclosure.title}
+						date={disclosure.date}
+						description={disclosure.description}
+					/>
+					<DisclosureBody html={disclosure.html} variant="landing" />
+				</div>
 			</div>
 		</div>
 	);
