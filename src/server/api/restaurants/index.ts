@@ -12,18 +12,25 @@ import {
 	bulkArchiveRestaurantsFn,
 	bulkForceDeleteRestaurantsFn,
 	bulkRestoreRestaurantsFn,
+	createRestaurantFeatureFn,
 	createRestaurantFn,
+	disableRestaurantFeatureFn,
 	forceDeleteRestaurantFn,
 	getPublicRestaurantFn,
+	getRestaurantFeatureFn,
+	getRestaurantFeaturesFn,
 	getRestaurantFn,
 	getRestaurantsFn,
 	restoreRestaurantFn,
 	updateReservationConfigFn,
+	updateRestaurantFeatureFn,
 	updateRestaurantFn,
 } from "./functions";
 import type {
 	Restaurant,
-	RestaurantFormOutput,
+	RestaurantFeatureDetail,
+	RestaurantFeatureName,
+	RestaurantMutationOutput,
 	RestaurantSearch,
 } from "./schema";
 
@@ -58,7 +65,7 @@ export const publicRestaurantQueryOptions = (id: string) =>
 
 const { queryClient } = getContext();
 
-export async function createRestaurant(values: RestaurantFormOutput) {
+export async function createRestaurant(values: RestaurantMutationOutput) {
 	const formData = buildRestaurantFormData(values);
 	const result = await createRestaurantFn({ data: formData });
 	queryClient.invalidateQueries({
@@ -69,7 +76,7 @@ export async function createRestaurant(values: RestaurantFormOutput) {
 
 export async function updateRestaurant(params: {
 	id: string;
-	values: RestaurantFormOutput;
+	values: RestaurantMutationOutput;
 }) {
 	const formData = buildRestaurantFormData(params.values);
 	formData.append("id", params.id);
@@ -81,6 +88,53 @@ export async function updateRestaurant(params: {
 	});
 	queryClient.invalidateQueries({
 		queryKey: restaurantsKeys.lists(),
+	});
+	return result;
+}
+
+export async function getRestaurantFeature(params: {
+	restaurantId: string;
+	feature: RestaurantFeatureName;
+}) {
+	return getRestaurantFeatureFn({ data: params });
+}
+
+export async function getRestaurantFeatures(restaurantId: string) {
+	return getRestaurantFeaturesFn({ data: restaurantId });
+}
+
+export async function createRestaurantFeature(params: {
+	restaurantId: string;
+	feature: RestaurantFeatureName;
+	config?: Record<string, unknown>;
+}) {
+	const result = await createRestaurantFeatureFn({ data: params });
+	queryClient.invalidateQueries({
+		queryKey: restaurantsKeys.detail(params.restaurantId),
+	});
+	return result;
+}
+
+export async function updateRestaurantFeature(params: {
+	restaurantId: string;
+	feature: RestaurantFeatureName;
+	config: Record<string, unknown>;
+}) {
+	const result = await updateRestaurantFeatureFn({ data: params });
+	queryClient.invalidateQueries({
+		queryKey: restaurantsKeys.detail(params.restaurantId),
+	});
+	return result;
+}
+
+export async function disableRestaurantFeature(params: {
+	restaurantId: string;
+	feature: RestaurantFeatureName;
+	wipe?: boolean;
+}) {
+	const result = await disableRestaurantFeatureFn({ data: params });
+	queryClient.invalidateQueries({
+		queryKey: restaurantsKeys.detail(params.restaurantId),
 	});
 	return result;
 }
@@ -186,6 +240,7 @@ export function useUpdateReservationConfigMutation(restaurantPublicId: string) {
 export type {
 	PaginationMeta,
 	Restaurant,
-	RestaurantFormOutput,
+	RestaurantFeatureDetail,
+	RestaurantMutationOutput,
 	RestaurantSearch,
 };
