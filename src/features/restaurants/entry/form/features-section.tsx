@@ -1,8 +1,77 @@
-import { BookOpen, LayoutPanelTop, Sparkles } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import {
+	BookOpen,
+	ChevronDown,
+	LayoutPanelTop,
+	PlugZap,
+	Sparkles,
+} from "lucide-react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { RestaurantFormValues } from "@/server/api/restaurants/schema";
 import { withForm } from "./form-context";
+
+const POS_BRAND_OPTIONS = [
+	{ label: "Eats365", value: "eats365" },
+	{ label: "AI Order Pos", value: "ai-order-pos" },
+	{ label: "Xilnex", value: "xilnex" },
+] as const;
+
+type FeatureCardProps = {
+	title: string;
+	description: string;
+	icon: LucideIcon;
+	checked: boolean;
+	onCheckedChange: (checked: boolean) => void;
+	children?: ReactNode;
+};
+
+function FeatureCard({
+	title,
+	description,
+	icon: Icon,
+	checked,
+	onCheckedChange,
+	children,
+}: FeatureCardProps) {
+	return (
+		<Collapsible open={checked} className="rounded-lg border shadow-sm">
+			<div className="flex flex-row items-center justify-between p-4">
+				<div className="space-y-0.5">
+					<div className="flex items-center gap-2">
+						<Icon className="size-4 text-primary" />
+						<Label className="font-semibold text-base">{title}</Label>
+					</div>
+					<p className="text-muted-foreground text-sm">{description}</p>
+				</div>
+				<Switch checked={checked} onCheckedChange={onCheckedChange} />
+			</div>
+			{children ? (
+				<CollapsibleContent>
+					<div className="space-y-4 border-t px-4 py-4">{children}</div>
+				</CollapsibleContent>
+			) : null}
+		</Collapsible>
+	);
+}
+
+function getPosBrandLabel(value: string) {
+	return (
+		POS_BRAND_OPTIONS.find((option) => option.value === value)?.label ||
+		"Select brand"
+	);
+}
 
 export const FeaturesSection = withForm({
 	defaultValues: {} as RestaurantFormValues,
@@ -10,204 +79,131 @@ export const FeaturesSection = withForm({
 		return (
 			<div className="space-y-6">
 				<div className="grid gap-6">
-					<div className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm">
-						<div className="space-y-0.5">
-							<div className="flex items-center gap-2">
-								<LayoutPanelTop className="size-4 text-primary" />
-								<Label className="font-semibold text-base">
-									Enable Table Reservation
-								</Label>
-							</div>
-							<p className="text-muted-foreground text-sm">
-								The feature to manage restaurants table planning and
-								reservations.
-							</p>
-						</div>
-						<form.Field name="restaurant_features_attributes" mode="array">
-							{(field) => {
-								const currentFeatures = field.state.value || [];
-								const tableResFeature = currentFeatures.find(
-									(f) => f.feature === "table_reservation" && !f._destroy,
-								);
-								const existingFeature = currentFeatures.find(
-									(f) => f.feature === "table_reservation",
-								);
+					<form.Field name="features.table_reservation.enabled">
+						{(field) => (
+							<FeatureCard
+								title="Enable Table Reservation"
+								description="The feature to manage restaurants table planning and reservations."
+								icon={LayoutPanelTop}
+								checked={field.state.value ?? false}
+								onCheckedChange={field.handleChange}
+							/>
+						)}
+					</form.Field>
 
-								return (
-									<Switch
-										checked={!!tableResFeature}
-										onCheckedChange={(checked) => {
-											if (checked) {
-												if (existingFeature?.id) {
-													// If it already existed but was marked for destruction, restore it
-													const updatedFeatures = currentFeatures.map((f) =>
-														f.feature === "table_reservation"
-															? { ...f, _destroy: false }
-															: f,
-													);
-													field.handleChange(updatedFeatures);
-												} else if (!existingFeature) {
-													// If it's completely new, add it
-													field.pushValue({
-														feature: "table_reservation",
-														_destroy: false,
-													});
-												}
-											} else {
-												if (existingFeature?.id) {
-													// If it exists on backend, mark it for destruction
-													const updatedFeatures = currentFeatures.map((f) =>
-														f.feature === "table_reservation"
-															? { ...f, _destroy: true }
-															: f,
-													);
-													field.handleChange(updatedFeatures);
-												} else {
-													// If it's new and never saved, just remove it from array
-													const index = currentFeatures.findIndex(
-														(f) => f.feature === "table_reservation",
-													);
-													if (index > -1) {
-														field.removeValue(index);
-													}
-												}
-											}
-										}}
-									/>
-								);
-							}}
-						</form.Field>
-					</div>
+					<form.Field name="features.surprise_mechanics.enabled">
+						{(field) => (
+							<FeatureCard
+								title="Enable Surprise Mechanics"
+								description="The feature enables the restaurant to utilize collected customers to participate lucky draw."
+								icon={Sparkles}
+								checked={field.state.value ?? false}
+								onCheckedChange={field.handleChange}
+							/>
+						)}
+					</form.Field>
 
-					<div className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm">
-						<div className="space-y-0.5">
-							<div className="flex items-center gap-2">
-								<Sparkles className="size-4 text-primary" />
-								<Label className="font-semibold text-base">
-									Enable Surprise Mechanics
-								</Label>
-							</div>
-							<p className="text-muted-foreground text-sm">
-								The feature enables the restaurant to utilize collected
-								customers to participate lucky draw.
-							</p>
-						</div>
-						<form.Field name="restaurant_features_attributes" mode="array">
-							{(field) => {
-								const currentFeatures = field.state.value || [];
-								const surpriseMechFeature = currentFeatures.find(
-									(f) => f.feature === "surprise_mechanics" && !f._destroy,
-								);
-								const existingFeature = currentFeatures.find(
-									(f) => f.feature === "surprise_mechanics",
-								);
+					<form.Field name="features.expose_api_docs.enabled">
+						{(field) => (
+							<FeatureCard
+								title="Expose API Docs"
+								description="Allow public access to restaurant API documentation for vouchers and other services."
+								icon={BookOpen}
+								checked={field.state.value ?? false}
+								onCheckedChange={field.handleChange}
+							/>
+						)}
+					</form.Field>
 
-								return (
-									<Switch
-										checked={!!surpriseMechFeature}
-										onCheckedChange={(checked) => {
-											if (checked) {
-												if (existingFeature?.id) {
-													const updatedFeatures = currentFeatures.map((f) =>
-														f.feature === "surprise_mechanics"
-															? { ...f, _destroy: false }
-															: f,
-													);
-													field.handleChange(updatedFeatures);
-												} else if (!existingFeature) {
-													field.pushValue({
-														feature: "surprise_mechanics",
-														_destroy: false,
-													});
-												}
-											} else {
-												if (existingFeature?.id) {
-													const updatedFeatures = currentFeatures.map((f) =>
-														f.feature === "surprise_mechanics"
-															? { ...f, _destroy: true }
-															: f,
-													);
-													field.handleChange(updatedFeatures);
-												} else {
-													const index = currentFeatures.findIndex(
-														(f) => f.feature === "surprise_mechanics",
-													);
-													if (index > -1) {
-														field.removeValue(index);
-													}
-												}
-											}
-										}}
-									/>
-								);
-							}}
-						</form.Field>
-					</div>
+					<form.Field name="features.pos_system_integration.enabled">
+						{(enabledField) => (
+							<form.Field name="features.pos_system_integration.config.domain_name">
+								{(domainField) => (
+									<form.Field name="features.pos_system_integration.config.brand_name">
+										{(brandField) => (
+											<FeatureCard
+												title="Enable POS System Integration"
+												description="Enable POS brand configuration for this restaurant."
+												icon={PlugZap}
+												checked={enabledField.state.value ?? false}
+												onCheckedChange={enabledField.handleChange}
+											>
+												<div className="grid gap-4 md:grid-cols-2">
+													<div className="space-y-1">
+														<Label htmlFor={domainField.name}>
+															Domain Name
+														</Label>
+														<Input
+															id={domainField.name}
+															name={domainField.name}
+															value={domainField.state.value}
+															onBlur={domainField.handleBlur}
+															onChange={(e) =>
+																domainField.handleChange(e.target.value)
+															}
+															placeholder="pos.example.com"
+														/>
+														{domainField.state.meta.errors?.length ? (
+															<p className="text-destructive text-xs">
+																{domainField.state.meta.errors.join(", ")}
+															</p>
+														) : null}
+													</div>
 
-					<div className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm">
-						<div className="space-y-0.5">
-							<div className="flex items-center gap-2">
-								<BookOpen className="size-4 text-primary" />
-								<Label className="font-semibold text-base">
-									Expose API Docs
-								</Label>
-							</div>
-							<p className="text-muted-foreground text-sm">
-								Allow public access to restaurant API documentation for vouchers
-								and other services.
-							</p>
-						</div>
-						<form.Field name="restaurant_features_attributes" mode="array">
-							{(field) => {
-								const currentFeatures = field.state.value || [];
-								const exposeApiDocsFeature = currentFeatures.find(
-									(f) => f.feature === "expose_api_docs" && !f._destroy,
-								);
-								const existingFeature = currentFeatures.find(
-									(f) => f.feature === "expose_api_docs",
-								);
-
-								return (
-									<Switch
-										checked={!!exposeApiDocsFeature}
-										onCheckedChange={(checked) => {
-											if (checked) {
-												if (existingFeature?.id) {
-													const updatedFeatures = currentFeatures.map((f) =>
-														f.feature === "expose_api_docs"
-															? { ...f, _destroy: false }
-															: f,
-													);
-													field.handleChange(updatedFeatures);
-												} else if (!existingFeature) {
-													field.pushValue({
-														feature: "expose_api_docs",
-														_destroy: false,
-													});
-												}
-											} else {
-												if (existingFeature?.id) {
-													const updatedFeatures = currentFeatures.map((f) =>
-														f.feature === "expose_api_docs"
-															? { ...f, _destroy: true }
-															: f,
-													);
-													field.handleChange(updatedFeatures);
-												} else {
-													const index = currentFeatures.findIndex(
-														(f) => f.feature === "expose_api_docs",
-													);
-													if (index > -1) {
-														field.removeValue(index);
-													}
-												}
-											}
-										}}
-									/>
-								);
-							}}
-						</form.Field>
-					</div>
+													<div className="space-y-1">
+														<Label htmlFor={brandField.name}>POS Brand</Label>
+														<DropdownMenu>
+															<DropdownMenuTrigger
+																render={
+																	<Button
+																		id={brandField.name}
+																		variant="outline"
+																		className="w-full justify-between font-normal"
+																	>
+																		{getPosBrandLabel(
+																			brandField.state.value ?? "",
+																		)}
+																		<ChevronDown className="ml-2 size-4 opacity-50" />
+																	</Button>
+																}
+															/>
+															<DropdownMenuContent className="min-w-[var(--anchor-width)]">
+																<DropdownMenuRadioGroup
+																	value={brandField.state.value ?? ""}
+																	onValueChange={(value) =>
+																		brandField.handleChange(
+																			value as
+																				| "eats365"
+																				| "ai-order-pos"
+																				| "xilnex",
+																		)
+																	}
+																>
+																	{POS_BRAND_OPTIONS.map((option) => (
+																		<DropdownMenuRadioItem
+																			key={option.value}
+																			value={option.value}
+																		>
+																			{option.label}
+																		</DropdownMenuRadioItem>
+																	))}
+																</DropdownMenuRadioGroup>
+															</DropdownMenuContent>
+														</DropdownMenu>
+														{brandField.state.meta.errors?.length ? (
+															<p className="text-destructive text-xs">
+																{brandField.state.meta.errors.join(", ")}
+															</p>
+														) : null}
+													</div>
+												</div>
+											</FeatureCard>
+										)}
+									</form.Field>
+								)}
+							</form.Field>
+						)}
+					</form.Field>
 				</div>
 			</div>
 		);

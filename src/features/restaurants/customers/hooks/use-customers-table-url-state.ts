@@ -16,6 +16,18 @@ const COLUMN_FILTERS: ColumnFilterConfig[] = [
 		type: "array",
 		default: "all",
 	},
+	{
+		columnId: "age",
+		searchKey: "age",
+		type: "array",
+		default: "all",
+	},
+	{
+		columnId: "birth_date",
+		searchKey: "birth_month",
+		type: "array",
+		default: "all",
+	},
 	{ columnId: "email", searchKey: "q", type: "string" },
 ];
 
@@ -25,7 +37,7 @@ export function useCustomersTableUrlState(search: CustomerSearch) {
 		search,
 		navigate: navigate as NavigateFn,
 		pagination: { defaultPage: 1, defaultPageSize: 10 },
-		sorting: { defaultSortBy: "created_at", defaultSortOrder: "desc" },
+		sorting: { defaultSortBy: "loyalty_points", defaultSortOrder: "desc" },
 		columnFilters: COLUMN_FILTERS,
 	});
 }
