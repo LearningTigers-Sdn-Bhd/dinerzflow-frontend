@@ -1,11 +1,10 @@
 {
 	"include": [
+		"src",
 		"**/*.ts",
 		"**/*.tsx",
-		"eslint.config.js",
-		"prettier.config.js",
-		"vite.config.js",
-		"src/routes/api/image/voucher.$publicIdtsx"
+		"vite.config.ts",
+		"vitest.config.ts"
 	],
 
 	"compilerOptions": {
@@ -28,8 +27,11 @@
 		"noUnusedParameters": true,
 		"noFallthroughCasesInSwitch": true,
 		"noUncheckedSideEffectImports": true,
-		"baseUrl": ".",
-		"ignoreDeprecations": "6.0",
+
+		"forceConsistentCasingInFileNames": true,
+		"resolveJsonModule": true,
+		"isolatedModules": true,
+		"useDefineForClassFields": true,
 		"paths": {
 			"@/*": ["./src/*"],
 			"content-collections": ["./.content-collections/generated"]
