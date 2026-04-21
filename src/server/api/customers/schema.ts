@@ -122,6 +122,7 @@ export const customerFormSchema = z.object({
 		.min(1, "Age must be at least 1")
 		.optional()
 		.nullable(),
+	birth_date: z.string().optional().nullable(),
 	customer_labels_attributes: z
 		.array(
 			z.object({
