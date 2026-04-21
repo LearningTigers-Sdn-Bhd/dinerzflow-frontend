@@ -46,6 +46,7 @@ export function CustomerForm({
 			phone: payload.initialData?.phone ?? "",
 			gender: payload.initialData?.gender ?? null,
 			age: payload.initialData?.age ?? undefined,
+			birth_date: payload.initialData?.birth_date ?? "",
 			customer_labels_attributes: availableLabels.map((al) => {
 				const existing = payload.initialData?.labels?.find(
 					(l) => l.custom_label_id === al.id,

@@ -93,6 +93,28 @@ export const GeneralSection = withForm({
 					)}
 				</form.Field>
 
+				{/* Birth Date */}
+				<form.Field name="birth_date">
+					{(field) => (
+						<div className="space-y-1">
+							<Label htmlFor={field.name}>Birth Date</Label>
+							<Input
+								id={field.name}
+								name={field.name}
+								type="date"
+								value={field.state.value ?? ""}
+								onBlur={field.handleBlur}
+								onChange={(e) => field.handleChange(e.target.value || null)}
+							/>
+							{field.state.meta.errors.length > 0 && (
+								<p className="text-destructive text-xs">
+									{field.state.meta.errors.join(", ")}
+								</p>
+							)}
+						</div>
+					)}
+				</form.Field>
+
 				{/* Gender and Age grid */}
 				<div className="grid grid-cols-2 gap-4">
 					{/* Gender */}
