@@ -12,8 +12,11 @@ import {
 import type { PaginationMeta } from "@/server/lib/types";
 import {
 	type Restaurant,
-	type RestaurantFormOutput,
+	type RestaurantFeatureDetail,
+	type RestaurantFeatureName,
+	type RestaurantMutationOutput,
 	type RestaurantSearch,
+	restaurantFeatureDetailSchema,
 	restaurantSchema,
 } from "./schema";
 
@@ -44,7 +47,7 @@ function normalizePaginationMeta(
 }
 
 export function buildRestaurantFormData(
-	values: RestaurantFormOutput,
+	values: RestaurantMutationOutput,
 ): FormData {
 	const formData = new FormData();
 	for (const [key, value] of Object.entries(values)) {
@@ -54,6 +57,14 @@ export function buildRestaurantFormData(
 	}
 	return formData;
 }
+
+type RestaurantFeatureResponse = {
+	data: RestaurantFeatureDetail;
+};
+
+type RestaurantFeaturesResponse = {
+	data: Array<{ feature: RestaurantFeatureName; enabled: boolean }>;
+};
 
 export const getRestaurantsFn = createServerFn({ method: "GET" })
 	.inputValidator((d: RestaurantSearch) => d)
@@ -128,6 +139,121 @@ export const updateRestaurantFn = createServerFn({ method: "POST" })
 				body: formData,
 			})
 			.json();
+	});
+
+export const getRestaurantFeatureFn = createServerFn({ method: "GET" })
+	.inputValidator(
+		(data: { restaurantId: string; feature: RestaurantFeatureName }) => data,
+	)
+	.handler(async ({ data }): Promise<RestaurantFeatureResponse> => {
+		const response = await ky
+			.get(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/features/${data.feature}`,
+				{
+					headers: getAuthJsonHeaders(),
+				},
+			)
+			.json<RestaurantFeatureResponse>();
+
+		return {
+			data: restaurantFeatureDetailSchema.parse(response.data),
+		};
+	});
+
+export const getRestaurantFeaturesFn = createServerFn({ method: "GET" })
+	.inputValidator((restaurantId: string) => restaurantId)
+	.handler(
+		async ({ data: restaurantId }): Promise<RestaurantFeaturesResponse> => {
+			return ky
+				.get(`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/features`, {
+					headers: getAuthJsonHeaders(),
+				})
+				.json<RestaurantFeaturesResponse>();
+		},
+	);
+
+export const createRestaurantFeatureFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(data: {
+			restaurantId: string;
+			feature: RestaurantFeatureName;
+			config?: Record<string, unknown>;
+		}) => data,
+	)
+	.handler(async ({ data }): Promise<RestaurantFeatureResponse> => {
+		const response = await ky
+			.post(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/features`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: {
+						feature: {
+							feature: data.feature,
+							...(data.config ? { config: data.config } : {}),
+						},
+					},
+				},
+			)
+			.json<RestaurantFeatureResponse>();
+
+		return {
+			data: restaurantFeatureDetailSchema.parse(response.data),
+		};
+	});
+
+export const updateRestaurantFeatureFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(data: {
+			restaurantId: string;
+			feature: RestaurantFeatureName;
+			config: Record<string, unknown>;
+		}) => data,
+	)
+	.handler(async ({ data }): Promise<RestaurantFeatureResponse> => {
+		const response = await ky
+			.patch(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/features/${data.feature}`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: {
+						feature: {
+							config: data.config,
+						},
+					},
+				},
+			)
+			.json<RestaurantFeatureResponse>();
+
+		return {
+			data: restaurantFeatureDetailSchema.parse(response.data),
+		};
+	});
+
+export const disableRestaurantFeatureFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(data: {
+			restaurantId: string;
+			feature: RestaurantFeatureName;
+			wipe?: boolean;
+		}) => data,
+	)
+	.handler(async ({ data }): Promise<RestaurantFeatureResponse> => {
+		const searchParams = new URLSearchParams();
+		if (data.wipe) searchParams.set("wipe", "true");
+
+		const suffix = searchParams.size > 0 ? `?${searchParams}` : "";
+		const response = await ky
+			.delete(
+				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/features/${data.feature}${suffix}`,
+				{
+					headers: getAuthJsonHeaders(),
+				},
+			)
+			.json<RestaurantFeatureResponse>();
+
+		return {
+			data: restaurantFeatureDetailSchema.parse(response.data),
+		};
 	});
 
 export const archiveRestaurantFn = createServerFn({ method: "POST" })

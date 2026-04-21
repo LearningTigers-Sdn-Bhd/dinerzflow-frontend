@@ -37,7 +37,7 @@ export function ActivityFeed({ activity }: ActivityFeedProps) {
 										<span className="font-bold">{item.customer_name}</span>
 										{item.type === "customer_log" ? (
 											<span className="ml-1 text-muted-foreground">
-												[{item.action_name}]
+												{item.action_description || item.action_name}
 											</span>
 										) : (
 											<span className="ml-1 text-muted-foreground">

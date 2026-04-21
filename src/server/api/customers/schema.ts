@@ -4,7 +4,7 @@ export const customerSearchDefaults = {
 	page: 1,
 	per_page: 10,
 	status: "active",
-	sort_by: "created_at",
+	sort_by: "loyalty_points",
 	sort_order: "desc",
 } as const;
 
@@ -33,6 +33,37 @@ export const customerReviewItemSchema = z.object({
 	updated_at: z.string(),
 });
 
+export const customerLoyaltyPointsSummarySchema = z.object({
+	current_points: z.number().int(),
+	lifetime_earned_points: z.number().int(),
+	lifetime_redeemed_points: z.number().int(),
+	lifetime_expired_points: z.number().int(),
+});
+
+const customerLoyaltyPointsMetadataValueSchema = z.union([
+	z.string(),
+	z.number(),
+	z.boolean(),
+	z.null(),
+]);
+
+export const customerLoyaltyPointsTransactionSchema = z.object({
+	id: z.number().int(),
+	reference_id: z.string(),
+	transaction_type: z.enum(["earned", "redeemed", "expired", "adjusted"]),
+	points: z.number().int(),
+	note: z.string().nullable(),
+	metadata: z
+		.record(z.string(), customerLoyaltyPointsMetadataValueSchema)
+		.default({}),
+	created_at: z.string(),
+});
+
+export const customerLoyaltyPointsSchema = z.object({
+	summary: customerLoyaltyPointsSummarySchema,
+	transactions: z.array(customerLoyaltyPointsTransactionSchema).default([]),
+});
+
 export const customerSchema = z.object({
 	id: z.number(),
 	public_id: z.string(),
@@ -41,6 +72,8 @@ export const customerSchema = z.object({
 	phone: z.string().nullable(),
 	gender: z.enum(["male", "female", "other"]).nullable(),
 	age: z.number().nullable(),
+	birth_date: z.string().nullable(),
+	current_loyalty_points: z.number().int().default(0),
 	is_completed_review: z.boolean(),
 	customer_review: customerReviewSchema.nullable().default(null),
 	deleted_at: z.string().nullable(),
@@ -52,7 +85,22 @@ export const customerSchema = z.object({
 export type CustomerLabel = z.infer<typeof customerLabelSchema>;
 export type CustomerReview = z.infer<typeof customerReviewSchema>;
 export type CustomerReviewItem = z.infer<typeof customerReviewItemSchema>;
+export type CustomerLoyaltyPointsSummary = z.infer<
+	typeof customerLoyaltyPointsSummarySchema
+>;
+export type CustomerLoyaltyPointsTransaction = z.infer<
+	typeof customerLoyaltyPointsTransactionSchema
+>;
+export type CustomerLoyaltyPoints = z.infer<typeof customerLoyaltyPointsSchema>;
 export type Customer = z.infer<typeof customerSchema>;
+
+export const customerExportSchema = z.object({
+	id: z.number().int(),
+	filename: z.string(),
+	created_at: z.string(),
+});
+
+export type CustomerExport = z.infer<typeof customerExportSchema>;
 
 export const customerForFieldSchema = z.object({
 	public_id: z.string(),
@@ -105,6 +153,8 @@ export const customerSearchSchema = z.object({
 		.default(customerSearchDefaults.status)
 		.catch(customerSearchDefaults.status),
 	gender: z.enum(["male", "female", "other", "all"]).optional(),
+	age: z.enum(["below_18", "20s", "30s", "40s", "above_50", "all"]).optional(),
+	birth_month: z.string().optional(),
 	sort_by: z
 		.string()
 		.default(customerSearchDefaults.sort_by)
@@ -116,3 +166,48 @@ export const customerSearchSchema = z.object({
 });
 
 export type CustomerSearch = z.infer<typeof customerSearchSchema>;
+
+export const customerImportEntrySchema = z.object({
+	index: z.number(),
+	id: z.string().optional(),
+	current_name: z.string().optional(),
+	data: z.record(z.string(), z.string().nullable()),
+	diff: z
+		.record(
+			z.string(),
+			z.object({ old: z.any().nullable(), new: z.any().nullable() }),
+		)
+		.optional(),
+});
+
+export type CustomerImportEntry = z.infer<typeof customerImportEntrySchema>;
+
+export const customerImportValidationSchema = z.object({
+	new: z.array(customerImportEntrySchema),
+	modify: z.array(customerImportEntrySchema),
+	no_change: z.array(customerImportEntrySchema),
+});
+
+export type CustomerImportValidation = z.infer<
+	typeof customerImportValidationSchema
+>;
+
+export const customerImportActionSchema = z.object({
+	action_type: z.enum(["save_all", "save_selected", "create_only"]),
+	new_entries: z.array(customerImportEntrySchema),
+	modify_entries: z.array(customerImportEntrySchema),
+	selected_ids: z.array(z.string()).optional(),
+	include_new: z.boolean().optional(),
+});
+
+export type CustomerImportAction = z.infer<typeof customerImportActionSchema>;
+
+export const customerImportResponseSchema = z.object({
+	success: z.boolean(),
+	created_count: z.number(),
+	updated_count: z.number(),
+});
+
+export type CustomerImportResponse = z.infer<
+	typeof customerImportResponseSchema
+>;

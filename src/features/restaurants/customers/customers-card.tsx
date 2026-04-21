@@ -72,6 +72,18 @@ export function CustomerCard({
 						type="button"
 						onClick={(event) => {
 							event.stopPropagation();
+							actions.onOpenLoyaltyPoints(customer);
+						}}
+						className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+					>
+						<Badge variant="outline">
+							{customer.current_loyalty_points} Loyalty Points
+						</Badge>
+					</button>
+					<button
+						type="button"
+						onClick={(event) => {
+							event.stopPropagation();
 							actions.onOpenReview(customer);
 						}}
 						className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -81,6 +93,9 @@ export function CustomerCard({
 					<Badge variant={genderBadge.variant}>{genderBadge.label}</Badge>
 					{customer.age !== null && customer.age !== undefined && (
 						<Badge variant="outline">Age {customer.age}</Badge>
+					)}
+					{customer.birth_date && (
+						<Badge variant="outline">Birth Date {customer.birth_date}</Badge>
 					)}
 					{isArchived && (
 						<Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>

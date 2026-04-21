@@ -4,6 +4,7 @@ import {
 	DataTableTimestampCell,
 } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
+import { formatDateOnlyInZone } from "@/lib/datetime";
 import type { Customer } from "@/server/api/customers/schema";
 import type { CustomLabel } from "@/server/api/restaurants/schema";
 import {
@@ -86,6 +87,43 @@ export const getCustomerColumns = (
 					<span className="text-muted-foreground text-xs italic">Not Set</span>
 				);
 			},
+		},
+		{
+			accessorKey: "birth_date",
+			meta: { title: "Birth Date" },
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Birth Date" />
+			),
+			cell: ({ row }) => {
+				const birthDate = row.original.birth_date;
+				return birthDate ? (
+					<span className="text-sm">{formatDateOnlyInZone(birthDate)}</span>
+				) : (
+					<span className="text-muted-foreground text-xs italic">Not Set</span>
+				);
+			},
+		},
+		{
+			accessorKey: "current_loyalty_points",
+			id: "loyalty_points",
+			meta: { title: "Loyalty Points" },
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Loyalty Points" />
+			),
+			cell: ({ row }) => (
+				<div className="flex w-full justify-center">
+					<button
+						type="button"
+						className="cursor-pointer rounded-md px-2 py-1 font-semibold text-primary text-sm hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+						onClick={(event) => {
+							event.stopPropagation();
+							actions.onOpenLoyaltyPoints(row.original);
+						}}
+					>
+						{row.original.current_loyalty_points}
+					</button>
+				</div>
+			),
 		},
 		{
 			accessorKey: "is_completed_review",

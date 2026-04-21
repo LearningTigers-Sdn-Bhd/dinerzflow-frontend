@@ -3,11 +3,15 @@ import {
 	ChevronsUpDown,
 	Key,
 	LogOut,
+	Monitor,
+	Moon,
 	Settings,
 	ShieldCheck,
+	Sun,
 	User,
 } from "lucide-react";
 import { Image } from "@/components/image-handler";
+import { useTheme } from "@/components/provider/theme-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
@@ -15,7 +19,11 @@ import {
 	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,
+	DropdownMenuPortal,
 	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -111,6 +119,7 @@ export function UserInfo({ user, className }: UserInfoProps) {
 export function NavUser({ user, mode = "dropdown" }: UserProps) {
 	const { logout, isPending } = useLogout();
 	const { isMobile, setOpenMobile } = useSidebar();
+	const { setTheme } = useTheme();
 
 	const closeMobileSheet = () => {
 		if (isMobile) {
@@ -191,6 +200,32 @@ export function NavUser({ user, mode = "dropdown" }: UserProps) {
 									{item.title}
 								</DropdownMenuItem>
 							))}
+						</DropdownMenuGroup>
+						<DropdownMenuSeparator />
+						<DropdownMenuGroup>
+							<DropdownMenuSub>
+								<DropdownMenuSubTrigger>
+									<Sun className="h-4 w-4 dark:hidden" />
+									<Moon className="hidden h-4 w-4 dark:block" />
+									<span>Theme</span>
+								</DropdownMenuSubTrigger>
+								<DropdownMenuPortal>
+									<DropdownMenuSubContent>
+										<DropdownMenuItem onClick={() => setTheme("light")}>
+											<Sun className="mr-2 h-4 w-4" />
+											<span>Light</span>
+										</DropdownMenuItem>
+										<DropdownMenuItem onClick={() => setTheme("dark")}>
+											<Moon className="mr-2 h-4 w-4" />
+											<span>Dark</span>
+										</DropdownMenuItem>
+										<DropdownMenuItem onClick={() => setTheme("system")}>
+											<Monitor className="mr-2 h-4 w-4" />
+											<span>System</span>
+										</DropdownMenuItem>
+									</DropdownMenuSubContent>
+								</DropdownMenuPortal>
+							</DropdownMenuSub>
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />
 						<DropdownMenuGroup>

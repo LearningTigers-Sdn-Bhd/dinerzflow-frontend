@@ -1,6 +1,7 @@
 import {
 	Archive,
 	Edit,
+	Gem,
 	MessageSquareText,
 	MoreHorizontal,
 	RotateCcw,
@@ -25,6 +26,7 @@ export type CustomerActionHandlers = {
 	onRestore: (customer: Customer) => void;
 	onForceDelete: (customer: Customer) => void;
 	onOpenVouchers: (customer: Customer) => void;
+	onOpenLoyaltyPoints: (customer: Customer) => void;
 	onOpenReview: (customer: Customer) => void;
 };
 
@@ -64,6 +66,12 @@ export function CustomerActionMenu({
 			<DropdownMenuContent align="end" className="w-56">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel>Actions</DropdownMenuLabel>
+					<DropdownMenuItem
+						onClick={() => actions.onOpenLoyaltyPoints(customer)}
+					>
+						<Gem className="mr-2 h-4 w-4" />
+						View Loyalty Points
+					</DropdownMenuItem>
 					<DropdownMenuItem onClick={() => actions.onOpenReview(customer)}>
 						<MessageSquareText className="mr-2 h-4 w-4" />
 						View Review
