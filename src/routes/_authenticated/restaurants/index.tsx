@@ -12,20 +12,15 @@ import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useModal } from "@/hooks/use-modal";
 import { useUserPermissions } from "@/hooks/use-user-permissions";
 import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
-import type {
-	Restaurant,
-	RestaurantFormOutput,
-} from "@/server/api/restaurants";
+import type { Restaurant } from "@/server/api/restaurants";
 import {
 	archiveRestaurant,
 	bulkArchiveRestaurants,
 	bulkForceDeleteRestaurants,
 	bulkRestoreRestaurants,
-	createRestaurant,
 	forceDeleteRestaurant,
 	restaurantsQueryOptions,
 	restoreRestaurant,
-	updateRestaurant,
 } from "@/server/api/restaurants";
 import {
 	restaurantSearchDefaults,
@@ -78,13 +73,7 @@ function RestaurantsPageComponent() {
 					size: "full",
 					showCloseButton: true,
 					Content: RestaurantFormModal,
-					payload: {
-						onSubmit: async (values: RestaurantFormOutput) => {
-							await createRestaurant(values);
-							toast.success("Restaurant created successfully");
-							close();
-						},
-					},
+					payload: {},
 				});
 			},
 			openEditModal: (restaurant: Restaurant) => {
@@ -96,11 +85,6 @@ function RestaurantsPageComponent() {
 					Content: RestaurantFormModal,
 					payload: {
 						initialData: restaurant,
-						onSubmit: async (values: RestaurantFormOutput) => {
-							await updateRestaurant({ id: restaurant.public_id, values });
-							toast.success("Restaurant updated successfully");
-							close();
-						},
 					},
 				});
 			},

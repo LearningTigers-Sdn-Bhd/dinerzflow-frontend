@@ -19,6 +19,40 @@ export const customLabelSchema = z.object({
 	updated_at: z.string(),
 });
 
+export const restaurantFeatureNameSchema = z.enum([
+	"table_reservation",
+	"surprise_mechanics",
+	"expose_api_docs",
+	"pos_system_integration",
+]);
+
+export const posSystemBrandNameSchema = z.enum([
+	"eats365",
+	"ai-order-pos",
+	"xilnex",
+]);
+
+export const posSystemFeatureConfigSchema = z.object({
+	domain_name: z.string().default(""),
+	brand_name: z.union([posSystemBrandNameSchema, z.literal("")]).default(""),
+});
+
+const restaurantFeatureFormSchema = z.object({
+	table_reservation: z.object({
+		enabled: z.boolean().default(false),
+	}),
+	surprise_mechanics: z.object({
+		enabled: z.boolean().default(false),
+	}),
+	expose_api_docs: z.object({
+		enabled: z.boolean().default(false),
+	}),
+	pos_system_integration: z.object({
+		enabled: z.boolean().default(false),
+		config: posSystemFeatureConfigSchema,
+	}),
+});
+
 export type CustomLabel = z.infer<typeof customLabelSchema>;
 
 export const restaurantSchema = z.object({
@@ -85,37 +119,68 @@ export const restaurantSchema = z.object({
 
 export type Restaurant = z.infer<typeof restaurantSchema>;
 
-export const restaurantFormSchema = z
-	.object({
-		name: z.string().min(1, "Name is required"),
-		slug: z.string().optional().nullable(),
-		description: z.string().optional().nullable(),
-		timezone: z.string().trim().min(1).default(DEFAULT_RESTAURANT_TIMEZONE),
-		active_status: z.boolean().default(true),
-		custom_labels_attributes: z
-			.array(
-				z.object({
-					id: z.number().optional(),
-					label: z.string().min(1, "Label is required"),
-					_destroy: z.boolean().optional(),
-					_key: z.string().optional(),
-				}),
-			)
-			.max(10, "A maximum of 10 custom labels are allowed")
-			.optional(),
-		restaurant_features_attributes: z
-			.array(
-				z.object({
-					id: z.number().optional(),
-					feature: z.string(),
-					_destroy: z.boolean().optional(),
-				}),
-			)
-			.optional(),
+const restaurantMutationBaseSchema = z.object({
+	name: z.string().min(1, "Name is required"),
+	slug: z.string().optional().nullable(),
+	description: z.string().optional().nullable(),
+	timezone: z.string().trim().min(1).default(DEFAULT_RESTAURANT_TIMEZONE),
+	active_status: z.boolean().default(true),
+	custom_labels_attributes: z
+		.array(
+			z.object({
+				id: z.number().optional(),
+				label: z.string().min(1, "Label is required"),
+				_destroy: z.boolean().optional(),
+				_key: z.string().optional(),
+			}),
+		)
+		.max(10, "A maximum of 10 custom labels are allowed")
+		.optional(),
+});
+
+export const restaurantMutationSchema = restaurantMutationBaseSchema.transform(
+	(data) => ({
+		...data,
+		timezone: data.timezone || DEFAULT_RESTAURANT_TIMEZONE,
+		slug: data.slug?.trim().toLowerCase(),
+	}),
+);
+
+export const restaurantFeatureDetailSchema = z.object({
+	feature: restaurantFeatureNameSchema,
+	enabled: z.boolean(),
+	config: z.record(z.string(), z.any()).nullable(),
+});
+
+export const restaurantFeatureSummarySchema = z.object({
+	feature: restaurantFeatureNameSchema,
+	enabled: z.boolean(),
+});
+
+export const restaurantFormSchema = restaurantMutationBaseSchema
+	.extend({
+		features: restaurantFeatureFormSchema,
+	})
+	.superRefine((data, ctx) => {
+		if (!data.features.pos_system_integration.enabled) return;
+
+		if (!data.features.pos_system_integration.config.domain_name.trim()) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: "Domain name is required",
+				path: ["features", "pos_system_integration", "config", "domain_name"],
+			});
+		}
+
+		if (!data.features.pos_system_integration.config.brand_name) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: "Brand name is required",
+				path: ["features", "pos_system_integration", "config", "brand_name"],
+			});
+		}
 	})
 	.transform((data) => {
-		// Mapping to restaurant_features_attributes is handled in the form component.
-
 		return {
 			...data,
 			timezone: data.timezone || DEFAULT_RESTAURANT_TIMEZONE,
@@ -125,6 +190,17 @@ export const restaurantFormSchema = z
 
 export type RestaurantFormValues = z.input<typeof restaurantFormSchema>;
 export type RestaurantFormOutput = z.output<typeof restaurantFormSchema>;
+export type RestaurantMutationOutput = z.output<
+	typeof restaurantMutationSchema
+>;
+export type RestaurantFeatureDetail = z.infer<
+	typeof restaurantFeatureDetailSchema
+>;
+export type RestaurantFeatureSummary = z.infer<
+	typeof restaurantFeatureSummarySchema
+>;
+export type RestaurantFeatureName = z.infer<typeof restaurantFeatureNameSchema>;
+export type PosSystemBrandName = z.infer<typeof posSystemBrandNameSchema>;
 
 export const restaurantSearchSchema = z.object({
 	page: z.coerce
