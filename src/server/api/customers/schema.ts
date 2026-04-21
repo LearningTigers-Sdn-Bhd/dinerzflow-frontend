@@ -4,7 +4,7 @@ export const customerSearchDefaults = {
 	page: 1,
 	per_page: 10,
 	status: "active",
-	sort_by: "created_at",
+	sort_by: "loyalty_points",
 	sort_order: "desc",
 } as const;
 
@@ -153,6 +153,8 @@ export const customerSearchSchema = z.object({
 		.default(customerSearchDefaults.status)
 		.catch(customerSearchDefaults.status),
 	gender: z.enum(["male", "female", "other", "all"]).optional(),
+	age: z.enum(["below_18", "20s", "30s", "40s", "above_50", "all"]).optional(),
+	birth_month: z.string().optional(),
 	sort_by: z
 		.string()
 		.default(customerSearchDefaults.sort_by)

@@ -105,6 +105,7 @@ export const getCustomerColumns = (
 		},
 		{
 			accessorKey: "current_loyalty_points",
+			id: "loyalty_points",
 			meta: { title: "Loyalty Points" },
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Loyalty Points" />

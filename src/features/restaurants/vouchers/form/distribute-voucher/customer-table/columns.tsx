@@ -5,6 +5,7 @@ import {
 	getCustomerArchivedBadgeMeta,
 	getCustomerGenderBadgeMeta,
 } from "@/features/restaurants/customers/lib/customer-badges";
+import { formatDateOnlyInZone } from "@/lib/datetime";
 import type { Customer } from "@/server/api/customers/schema";
 import type { CustomLabel } from "@/server/api/restaurants/schema";
 
@@ -110,6 +111,34 @@ export function buildCustomerColumns(
 					<span className="text-muted-foreground text-xs italic">Not Set</span>
 				);
 			},
+		},
+		{
+			accessorKey: "birth_date",
+			meta: { title: "Birth Date" },
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Birth Date" />
+			),
+			cell: ({ row }) => {
+				const birthDate = row.original.birth_date;
+				return birthDate ? (
+					<span className="text-sm">{formatDateOnlyInZone(birthDate)}</span>
+				) : (
+					<span className="text-muted-foreground text-xs italic">Not Set</span>
+				);
+			},
+		},
+		{
+			accessorKey: "current_loyalty_points",
+			id: "loyalty_points",
+			meta: { title: "Loyalty Points" },
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Points" />
+			),
+			cell: ({ row }) => (
+				<span className="font-semibold text-primary text-sm">
+					{row.original.current_loyalty_points}
+				</span>
+			),
 		},
 		{
 			accessorKey: "status",

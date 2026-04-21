@@ -66,7 +66,7 @@ export const DetailsStep = withForm({
 				<div className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor="ota" className="font-bold text-sm">
-							Original Transaction Amount (RM)
+							Total Spent (RM)
 						</Label>
 						<NumberInput
 							id="ota"
@@ -115,7 +115,7 @@ export const DetailsStep = withForm({
 								</div>
 								<div className="space-y-1.5">
 									<Label className="font-bold text-muted-foreground text-xs uppercase tracking-wider">
-										Final Payable
+										Final Spent (After Discount) (RM)
 									</Label>
 									<div className="flex h-12 items-center rounded-md border border-primary/20 bg-primary/10 px-4 font-bold text-lg text-primary">
 										RM{final}
