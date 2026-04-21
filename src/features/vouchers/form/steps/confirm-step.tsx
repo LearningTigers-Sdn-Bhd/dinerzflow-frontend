@@ -72,7 +72,9 @@ export const ConfirmStep = withForm({
 							</span>
 						</div>
 						<div className="mt-1 flex items-center justify-between border-t pt-3">
-							<span className="font-bold text-base">Final Spent (After Discount)</span>
+							<span className="font-bold text-base">
+								Final Spent (After Discount)
+							</span>
 							<span className="font-extrabold text-2xl text-primary">
 								RM{form.getFieldValue("finalPrice")}
 							</span>
