@@ -15,17 +15,13 @@ import { createCustomer } from "@/server/api/customers";
 import type { CustomerFormOutput } from "@/server/api/customers/schema";
 import { createRestaurantMember } from "@/server/api/restaurant-team";
 import type { CreateMemberValues } from "@/server/api/restaurant-team/index";
-import type {
-	Restaurant,
-	RestaurantFormOutput,
-} from "@/server/api/restaurants";
+import type { Restaurant } from "@/server/api/restaurants";
 import {
 	archiveRestaurant,
 	forceDeleteRestaurant,
 	restaurantQueryOptions,
 	restaurantsKeys,
 	restoreRestaurant,
-	updateRestaurant,
 } from "@/server/api/restaurants";
 import { createVoucher } from "@/server/api/vouchers";
 import type { VoucherFormOutput } from "@/server/api/vouchers/schema";
@@ -98,11 +94,6 @@ function RouteComponent() {
 					Content: RestaurantFormModal,
 					payload: {
 						initialData: r,
-						onSubmit: async (values: RestaurantFormOutput) => {
-							await updateRestaurant({ id: r.public_id, values });
-							toast.success("Restaurant updated successfully");
-							close();
-						},
 					},
 				});
 			},
