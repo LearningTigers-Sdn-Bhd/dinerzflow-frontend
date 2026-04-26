@@ -25,9 +25,12 @@ const apiKy = ky.create({
 		],
 		afterResponse: [
 			async ({ request, options, response }) => {
+				const isRefreshRequest = request.url.includes("/api/v2/auth/refresh");
+
 				if (
 					response.status === 401 &&
-					!request.headers.has(AUTH_RETRY_HEADER)
+					!request.headers.has(AUTH_RETRY_HEADER) &&
+					!isRefreshRequest
 				) {
 					try {
 						// Attempt to refresh the token

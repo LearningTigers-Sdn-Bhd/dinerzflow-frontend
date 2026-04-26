@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import ky from "@/server/lib/ky";
+import { apiRequest } from "@/server/lib/api-client";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { Reservation, ReservationFormOutput } from "./schema";
 
@@ -13,17 +13,20 @@ export const getReservationsFn = createServerFn({ method: "GET" })
 	.inputValidator((d: { restaurantId: string; search: ReservationSearch }) => d)
 	.handler(async ({ data }): Promise<{ data: Reservation[] }> => {
 		const searchParams = new URLSearchParams();
+		searchParams.append("restaurant_id", data.restaurantId);
 		if (data.search.date) searchParams.append("date", data.search.date);
 		if (data.search.section_id)
 			searchParams.append("section_id", data.search.section_id);
 		if (data.search.shift) searchParams.append("shift", data.search.shift);
 
-		return ky
-			.get(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations?${searchParams}`,
-				{ headers: getAuthJsonHeaders() },
-			)
-			.json();
+		const result = await apiRequest.get<Reservation[]>(
+			`${getApiBaseUrl()}/api/v2/tables/reservations/reservations`,
+			{
+				headers: getAuthJsonHeaders(),
+				searchParams,
+			},
+		);
+		return { data: result.data ?? [] };
 	});
 
 export const createReservationFn = createServerFn({ method: "POST" })
@@ -31,73 +34,76 @@ export const createReservationFn = createServerFn({ method: "POST" })
 		(d: { restaurantId: string; values: ReservationFormOutput }) => d,
 	)
 	.handler(async ({ data }): Promise<{ data: Reservation }> => {
-		const { table_ids, end_time: _endTime, ...rest } = data.values;
-		return ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: {
-						reservation: rest,
-						table_ids: table_ids,
-					},
+		const result = await apiRequest.post<Reservation>(
+			`${getApiBaseUrl()}/api/v2/tables/reservations/reservations`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					...data.values,
+					restaurant_id: data.restaurantId,
 				},
-			)
-			.json();
+			},
+		);
+		return { data: result.data };
 	});
 
 export const updateReservationFn = createServerFn({ method: "POST" })
 	.inputValidator(
 		(d: {
 			restaurantId: string;
-			id: number;
+			id: string;
 			values: Partial<ReservationFormOutput>;
 		}) => d,
 	)
 	.handler(async ({ data }): Promise<{ data: Reservation }> => {
-		const { table_ids, end_time: _endTime, ...rest } = data.values;
-		return ky
-			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations/${data.id}`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: {
-						reservation: rest,
-						table_ids: table_ids,
-					},
+		const result = await apiRequest.patch<Reservation>(
+			`${getApiBaseUrl()}/api/v2/tables/reservations/reservations/${data.id}`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					...data.values,
+					restaurant_id: data.restaurantId,
 				},
-			)
-			.json();
+			},
+		);
+		return { data: result.data };
 	});
 
 export const deleteReservationFn = createServerFn({ method: "POST" })
-	.inputValidator((d: { restaurantId: string; id: number }) => d)
+	.inputValidator((d: { restaurantId: string; id: string }) => d)
 	.handler(async ({ data }): Promise<{ success: boolean }> => {
-		return ky
-			.delete(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations/${data.id}`,
-				{ headers: getAuthJsonHeaders() },
-			)
-			.json();
+		await apiRequest.patch(
+			`${getApiBaseUrl()}/api/v2/tables/reservations/reservations/${data.id}/status`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					restaurant_id: data.restaurantId,
+					status: "cancelled",
+				},
+			},
+		);
+		return { success: true };
 	});
 
 export const extendReservationDurationFn = createServerFn({ method: "POST" })
 	.inputValidator(
-		(d: { restaurantId: string; id: number; additional_minutes: number }) => d,
+		(d: { restaurantId: string; id: string; additional_minutes: number }) => d,
 	)
 	.handler(async ({ data }): Promise<{ data: Reservation }> => {
-		return ky
-			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations/${data.id}/extend_duration`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { additional_minutes: data.additional_minutes },
+		const result = await apiRequest.post<Reservation>(
+			`${getApiBaseUrl()}/api/v2/tables/reservations/reservations/${data.id}/extensions`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					restaurant_id: data.restaurantId,
+					additional_minutes: data.additional_minutes,
 				},
-			)
-			.json();
+			},
+		);
+		return { data: result.data };
 	});
 
-export const suggestTablesFn = createServerFn({ method: "POST" })
+export const suggestTablesFn = createServerFn({ method: "GET" })
 	.inputValidator(
 		(d: {
 			restaurantId: string;
@@ -108,13 +114,19 @@ export const suggestTablesFn = createServerFn({ method: "POST" })
 		}) => d,
 	)
 	.handler(async ({ data }): Promise<{ data: { table_ids: number[] } }> => {
-		return ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/reservations/suggest_tables`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: data,
-				},
-			)
-			.json();
+		const searchParams = new URLSearchParams();
+		searchParams.append("restaurant_id", data.restaurantId);
+		searchParams.append("date", data.date);
+		searchParams.append("shift", data.shift);
+		searchParams.append("time", data.time);
+		searchParams.append("party_size", String(data.party_size));
+
+		const result = await apiRequest.get<{ table_ids: number[] }>(
+			`${getApiBaseUrl()}/api/v2/tables/reservations/availability`,
+			{
+				headers: getAuthJsonHeaders(),
+				searchParams,
+			},
+		);
+		return { data: result.data };
 	});

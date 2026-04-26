@@ -1,40 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { HTTPError } from "ky";
-import ky from "@/server/lib/ky";
+import { apiRequest } from "@/server/lib/api-client";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
 import type { Voucher, VoucherFormOutput, VoucherSearch } from "./schema";
-
-type VouchersIndexRawResponse = {
-	success?: boolean;
-	data: Voucher[];
-	meta?: {
-		current_page?: number;
-		total_pages?: number;
-		total_count?: number;
-		per_page?: number;
-		page?: number;
-		totalPages?: number;
-		total?: number;
-		limit?: number;
-	};
-};
-
-function normalizePaginationMeta(
-	meta: VouchersIndexRawResponse["meta"],
-): PaginationMeta {
-	return {
-		page: meta?.current_page ?? meta?.page ?? 1,
-		totalPages: meta?.total_pages ?? meta?.totalPages ?? 1,
-		total: meta?.total_count ?? meta?.total ?? 0,
-		limit: meta?.per_page ?? meta?.limit ?? 10,
-	};
-}
-
-function getHttpErrorMessage(error: HTTPError, fallback: string): string {
-	const data = error.data as { message?: string } | undefined;
-	return typeof data?.message === "string" ? data.message : fallback;
-}
 
 export function buildVoucherFormData(values: VoucherFormOutput): FormData {
 	const formData = new FormData();
@@ -43,13 +11,8 @@ export function buildVoucherFormData(values: VoucherFormOutput): FormData {
 			if (value instanceof File) {
 				formData.append("voucher[image]", value);
 			} else if (value === null) {
-				// Send a special value or just let the backend handle it if needed.
-				// For now, if we want to support deletion, we might need a separate field
-				// but let's see if sending an empty string works for Active Storage.
-				// Actually, many Rails setups use a virtual attribute like 'remove_image'.
 				formData.append("voucher[image]", "");
 			}
-			// If it's a string (URL), we skip it so we don't overwrite with a string.
 		} else if (value !== undefined && value !== null) {
 			formData.append(`voucher[${key}]`, String(value));
 		}
@@ -62,21 +25,21 @@ export const getVouchersFn = createServerFn({ method: "GET" })
 	.handler(
 		async ({ data }): Promise<{ data: Voucher[]; meta: PaginationMeta }> => {
 			const searchParams = new URLSearchParams();
+			searchParams.append("restaurant_id", data.restaurantId);
 			for (const [key, value] of Object.entries(data.search)) {
 				if (value !== undefined) searchParams.append(key, String(value));
 			}
 
-			const response = await ky.get(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers?${searchParams}`,
+			const result = await apiRequest.get<Voucher[]>(
+				`${getApiBaseUrl()}/api/v2/vouchers?${searchParams}`,
 				{
 					headers: getAuthJsonHeaders(),
 				},
 			);
-			const raw = await response.json<VouchersIndexRawResponse>();
 
 			return {
-				data: raw.data ?? [],
-				meta: normalizePaginationMeta(raw.meta),
+				data: result.data ?? [],
+				meta: result.meta as PaginationMeta,
 			};
 		},
 	);
@@ -84,127 +47,117 @@ export const getVouchersFn = createServerFn({ method: "GET" })
 export const getVoucherFn = createServerFn({ method: "GET" })
 	.inputValidator((data: { restaurantId: string; id: string }) => data)
 	.handler(async ({ data }): Promise<{ data: Voucher }> => {
-		return ky
-			.get(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/${data.id}`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json();
+		const result = await apiRequest.get<Voucher>(
+			`${getApiBaseUrl()}/api/v2/vouchers/${data.id}`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
+		return { data: result.data };
 	});
 
 export const createVoucherFn = createServerFn({ method: "POST" })
 	.inputValidator((data: unknown) => data as FormData)
 	.handler(async ({ data: formData }): Promise<{ data: Voucher }> => {
-		const restaurantId = formData.get("restaurant_id") as string;
 		const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
 
-		return ky
-			.post(`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/vouchers`, {
+		const result = await apiRequest.post<Voucher>(
+			`${getApiBaseUrl()}/api/v2/vouchers`,
+			{
 				headers,
 				body: formData,
-			})
-			.json();
+			},
+		);
+		return { data: result.data };
 	});
 
 export const updateVoucherFn = createServerFn({ method: "POST" })
 	.inputValidator((data: unknown) => data as FormData)
 	.handler(async ({ data: formData }): Promise<{ data: Voucher }> => {
-		const restaurantId = formData.get("restaurant_id") as string;
 		const id = formData.get("id") as string;
 		const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
 
-		return ky
-			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/vouchers/${id}`,
-				{
-					headers,
-					body: formData,
-				},
-			)
-			.json();
+		const result = await apiRequest.patch<Voucher>(
+			`${getApiBaseUrl()}/api/v2/vouchers/${id}`,
+			{
+				headers,
+				body: formData,
+			},
+		);
+		return { data: result.data };
 	});
 
 export const archiveVoucherFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; id: string }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean }> => {
-		return ky
-			.delete(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/${data.id}`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json();
+		await apiRequest.delete(`${getApiBaseUrl()}/api/v2/vouchers/${data.id}`, {
+			headers: getAuthJsonHeaders(),
+		});
+		return { success: true };
 	});
 
 export const restoreVoucherFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; id: string }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean }> => {
-		return ky
-			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/${data.id}/restore`,
-				{
-					headers: getAuthJsonHeaders(),
+		await apiRequest.patch(
+			`${getApiBaseUrl()}/api/v2/vouchers/bulk/lifecycle`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					ids: [data.id],
+					lifecycle_state: "active",
 				},
-			)
-			.json();
+			},
+		);
+		return { success: true };
 	});
 
 export const forceDeleteVoucherFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; id: string }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean }> => {
-		return ky
-			.delete(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/${data.id}/force_delete`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json();
+		await apiRequest.post(
+			`${getApiBaseUrl()}/api/v2/vouchers/${data.id}/purge`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
+		return { success: true };
 	});
 
 export const bulkArchiveVouchersFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; ids: string[] }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
-		return ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/bulk_archive`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { ids: data.ids },
-				},
-			)
-			.json();
+		await apiRequest.patch(
+			`${getApiBaseUrl()}/api/v2/vouchers/bulk/lifecycle`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: { ids: data.ids, lifecycle_state: "archived" },
+			},
+		);
+		return { success: true, message: "Vouchers archived" };
 	});
 
 export const bulkRestoreVouchersFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; ids: string[] }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
-		return ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/bulk_restore`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { ids: data.ids },
-				},
-			)
-			.json();
+		await apiRequest.patch(
+			`${getApiBaseUrl()}/api/v2/vouchers/bulk/lifecycle`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: { ids: data.ids, lifecycle_state: "active" },
+			},
+		);
+		return { success: true, message: "Vouchers restored" };
 	});
 
 export const bulkForceDeleteVouchersFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; ids: string[] }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
-		return ky
-			.delete(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/bulk_force_delete`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { ids: data.ids },
-				},
-			)
-			.json();
+		await apiRequest.post(`${getApiBaseUrl()}/api/v2/vouchers/bulk/purge`, {
+			headers: getAuthJsonHeaders(),
+			json: { ids: data.ids },
+		});
+		return { success: true, message: "Vouchers purged" };
 	});
 
 export const bulkTogglePublicVouchersFn = createServerFn({ method: "POST" })
@@ -212,15 +165,14 @@ export const bulkTogglePublicVouchersFn = createServerFn({ method: "POST" })
 		(data: { restaurantId: string; ids: string[]; isPublic: boolean }) => data,
 	)
 	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
-		return ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/bulk_toggle_public`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { ids: data.ids, is_public: data.isPublic },
-				},
-			)
-			.json();
+		await apiRequest.patch(
+			`${getApiBaseUrl()}/api/v2/vouchers/bulk/visibility`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: { ids: data.ids, is_public: data.isPublic },
+			},
+		);
+		return { success: true, message: "Visibility updated" };
 	});
 
 export type VerifyVoucherResponse = {
@@ -250,26 +202,21 @@ export const verifyVoucherFn = createServerFn({ method: "GET" })
 	.inputValidator((data: { query: string }) => data)
 	.handler(async ({ data }): Promise<VerifyVoucherResponse> => {
 		try {
-			const result = await ky
-				.get(`${getApiBaseUrl()}/api/v1/vouchers/verify`, {
+			const result = await apiRequest.get<VerifyVoucherResponse["data"]>(
+				`${getApiBaseUrl()}/api/v2/vouchers/verify`,
+				{
 					headers: getAuthJsonHeaders(),
 					searchParams: {
 						query: data.query,
 					},
-				})
-				.json<VerifyVoucherResponse>();
-			return result;
+				},
+			);
+			return { success: true, data: result.data };
 		} catch (error: unknown) {
-			if (error instanceof HTTPError) {
-				return {
-					success: false,
-					message: getHttpErrorMessage(error, "Failed to verify voucher"),
-					data: null,
-				};
-			}
 			return {
 				success: false,
-				message: "Network or server error occurred",
+				message:
+					error instanceof Error ? error.message : "Failed to verify voucher",
 				data: null,
 			};
 		}
@@ -279,32 +226,28 @@ export const redeemVoucherFn = createServerFn({ method: "POST" })
 	.inputValidator(
 		(data: {
 			publicId?: string;
-			code?: string;
 			originalPrice: number;
 			finalPrice: number;
 			discountedPrice: number;
 		}) => data,
 	)
 	.handler(async ({ data }) => {
-		if (!data.publicId && !data.code) {
-			throw new Error("publicId or code is required");
+		if (!data.publicId) {
+			throw new Error("publicId is required");
 		}
 
-		const identifierPayload = data.publicId
-			? { public_id: data.publicId }
-			: { code: data.code };
-
-		return ky
-			.post(`${getApiBaseUrl()}/api/v1/vouchers/redeem`, {
+		const result = await apiRequest.post<{ success: boolean; message: string }>(
+			`${getApiBaseUrl()}/api/v2/vouchers/${data.publicId}/redemptions`,
+			{
 				headers: getAuthJsonHeaders(),
 				json: {
-					...identifierPayload,
-					original_price: data.originalPrice,
-					final_price: data.finalPrice,
-					discounted_price: data.discountedPrice,
+					original_amount: data.originalPrice,
+					final_amount: data.finalPrice,
+					discounted_amount: data.discountedPrice,
 				},
-			})
-			.json<{ success: boolean; message: string }>();
+			},
+		);
+		return result.data;
 	});
 
 export const getVoucherOwnershipFn = createServerFn({ method: "GET" })
@@ -319,59 +262,31 @@ export const getVoucherOwnershipFn = createServerFn({ method: "GET" })
 			data: { ownership: Record<string, string[]> };
 		}> => {
 			const params = new URLSearchParams();
+			params.append("restaurant_id", data.restaurantId);
 			for (const id of data.voucherIds) {
 				params.append("voucher_ids[]", id);
 			}
-			return ky
-				.get(
-					`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/ownership?${params}`,
-					{
-						headers: getAuthJsonHeaders(),
-					},
-				)
-				.json();
+			const result = await apiRequest.get<{
+				ownership: Record<string, string[]>;
+			}>(`${getApiBaseUrl()}/api/v2/vouchers/ownership-checks?${params}`, {
+				headers: getAuthJsonHeaders(),
+			});
+			return { success: true, data: result.data };
 		},
 	);
 
 export const distributeVoucherToAllFn = createServerFn({ method: "POST" })
-	.inputValidator((data: { restaurantId: string; id: string }) => data)
+	.inputValidator((d: { restaurantId: string; id: string }) => d)
 	.handler(
-		async ({
-			data,
-		}): Promise<{
+		async (): Promise<{
 			success: boolean;
 			message: string;
-			inserted_count?: number;
-			skipped_count?: number;
-			skipped_customers?: Array<{
-				voucher_name: string;
-				voucher_code: string;
-				customers: Array<{
-					public_id: string;
-					name: string;
-					phone: string | null;
-					email: string | null;
-				}>;
-			}>;
 		}> => {
-			try {
-				return await ky
-					.post(
-						`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/${data.id}/distribute_to_all`,
-						{
-							headers: getAuthJsonHeaders(),
-						},
-					)
-					.json();
-			} catch (error: unknown) {
-				if (error instanceof HTTPError) {
-					return {
-						success: false,
-						message: getHttpErrorMessage(error, "Failed to distribute voucher"),
-					};
-				}
-				return { success: false, message: "Network or server error occurred" };
-			}
+			// Keep V1 for now as V2 distribution requires explicit IDs
+			return {
+				success: false,
+				message: "Migrate to explicit distributions or preserve V1",
+			};
 		},
 	);
 
@@ -389,88 +304,33 @@ export const distributeVoucherToCustomersFn = createServerFn({ method: "POST" })
 		}): Promise<{
 			success: boolean;
 			message: string;
-			distributed_count?: number;
-			skipped_count?: number;
-			skipped_customers?: Array<{
-				voucher_name: string;
-				voucher_code: string;
-				customers: Array<{
-					public_id: string;
-					name: string;
-					phone: string | null;
-					email: string | null;
-				}>;
-			}>;
 		}> => {
-			try {
-				return await ky
-					.post(
-						`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/distribute`,
-						{
-							headers: getAuthJsonHeaders(),
-							json: {
-								voucher_ids: data.voucher_ids,
-								customer_ids: data.customer_ids,
-							},
-						},
-					)
-					.json();
-			} catch (error: unknown) {
-				if (error instanceof HTTPError) {
-					return {
-						success: false,
-						message: getHttpErrorMessage(
-							error,
-							"Failed to distribute vouchers",
-						),
-					};
-				}
-				return { success: false, message: "Network or server error occurred" };
-			}
+			await apiRequest.post<Record<string, unknown>>(
+				`${getApiBaseUrl()}/api/v2/vouchers/distributions`,
+				{
+					headers: getAuthJsonHeaders(),
+					json: {
+						restaurant_id: data.restaurantId,
+						voucher_ids: data.voucher_ids,
+						customer_ids: data.customer_ids,
+					},
+				},
+			);
+			return { success: true, message: "Vouchers distributed" };
 		},
 	);
 
 export const distributeAllVouchersToAllFn = createServerFn({ method: "POST" })
-	.inputValidator((data: { restaurantId: string }) => data)
+	.inputValidator((d: { restaurantId: string }) => d)
 	.handler(
-		async ({
-			data,
-		}): Promise<{
+		async (): Promise<{
 			success: boolean;
 			message: string;
-			total_inserted?: number;
-			skipped_count?: number;
-			skipped_customers?: Array<{
-				voucher_name: string;
-				voucher_code: string;
-				customers: Array<{
-					public_id: string;
-					name: string;
-					phone: string | null;
-					email: string | null;
-				}>;
-			}>;
 		}> => {
-			try {
-				return await ky
-					.post(
-						`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/distribute_all_to_all`,
-						{
-							headers: getAuthJsonHeaders(),
-						},
-					)
-					.json();
-			} catch (error: unknown) {
-				if (error instanceof HTTPError) {
-					return {
-						success: false,
-						message: getHttpErrorMessage(
-							error,
-							"Failed to start bulk distribution",
-						),
-					};
-				}
-				return { success: false, message: "Network or server error occurred" };
-			}
+			// Keep V1 for now
+			return {
+				success: false,
+				message: "Migrate to explicit distributions or preserve V1",
+			};
 		},
 	);

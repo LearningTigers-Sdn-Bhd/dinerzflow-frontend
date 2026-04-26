@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import ky from "@/server/lib/ky";
+import { apiRequest } from "@/server/lib/api-client";
 import {
 	getApiBaseUrl,
 	getAuthJsonHeaders,
@@ -17,17 +17,20 @@ export type UserSession = {
 
 export const getUserSessionsFn = createServerFn({ method: "GET" }).handler(
 	async () => {
-		const response = await ky.get(`${getApiBaseUrl()}/api/v1/user_sessions`, {
-			headers: getLogoutHeaders(), // Includes X-Refresh-Token to identify 'is_current'
-		});
-		return await response.json<{ success: boolean; data: UserSession[] }>();
+		const result = await apiRequest.get<UserSession[]>(
+			`${getApiBaseUrl()}/api/v2/me/sessions`,
+			{
+				headers: getLogoutHeaders(), // Includes X-Refresh-Token to identify 'is_current'
+			},
+		);
+		return { success: true, data: result.data };
 	},
 );
 
 export const revokeUserSessionFn = createServerFn({ method: "POST" })
 	.inputValidator((id: number) => id)
 	.handler(async ({ data: id }) => {
-		await ky.delete(`${getApiBaseUrl()}/api/v1/user_sessions/${id}`, {
+		await apiRequest.delete(`${getApiBaseUrl()}/api/v2/me/sessions/${id}`, {
 			headers: getAuthJsonHeaders(),
 		});
 		return { success: true };

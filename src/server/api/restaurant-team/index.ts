@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { getContext } from "@/components/provider/root-provider";
+import { permissionsQueryKey } from "@/server/api/permissions";
 import type { PaginationMeta } from "@/server/lib/types";
 import {
 	addRestaurantMemberFn,
@@ -48,6 +49,9 @@ export async function addRestaurantMember(
 	queryClient.invalidateQueries({
 		queryKey: restaurantTeamKeys.lists(publicId),
 	});
+	queryClient.invalidateQueries({
+		queryKey: permissionsQueryKey,
+	});
 	return result;
 }
 
@@ -71,6 +75,9 @@ export async function createRestaurantMember(
 	queryClient.invalidateQueries({
 		queryKey: restaurantTeamKeys.lists(publicId),
 	});
+	queryClient.invalidateQueries({
+		queryKey: permissionsQueryKey,
+	});
 	return result;
 }
 
@@ -84,6 +91,9 @@ export async function updateRestaurantMember(
 	queryClient.invalidateQueries({
 		queryKey: restaurantTeamKeys.lists(publicId),
 	});
+	queryClient.invalidateQueries({
+		queryKey: permissionsQueryKey,
+	});
 	return result;
 }
 
@@ -91,6 +101,9 @@ export async function removeRestaurantMember(publicId: string, id: number) {
 	const result = await removeRestaurantMemberFn({ data: id });
 	queryClient.invalidateQueries({
 		queryKey: restaurantTeamKeys.lists(publicId),
+	});
+	queryClient.invalidateQueries({
+		queryKey: permissionsQueryKey,
 	});
 	return result;
 }

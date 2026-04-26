@@ -5,8 +5,7 @@ export const DEFAULT_RESTAURANT_TIMEZONE = "Asia/Kuala_Lumpur";
 export const restaurantSearchDefaults = {
 	page: 1,
 	per_page: 10,
-	status: "active",
-	active_status: "all",
+	lifecycle_state: "active",
 	sort_by: "created_at",
 	sort_order: "desc",
 } as const;
@@ -22,7 +21,6 @@ export const customLabelSchema = z.object({
 export const restaurantFeatureNameSchema = z.enum([
 	"table_reservation",
 	"surprise_mechanics",
-	"expose_api_docs",
 	"pos_system_integration",
 ]);
 
@@ -44,9 +42,6 @@ const restaurantFeatureFormSchema = z.object({
 	surprise_mechanics: z.object({
 		enabled: z.boolean().default(false),
 	}),
-	expose_api_docs: z.object({
-		enabled: z.boolean().default(false),
-	}),
 	pos_system_integration: z.object({
 		enabled: z.boolean().default(false),
 		config: posSystemFeatureConfigSchema,
@@ -56,27 +51,15 @@ const restaurantFeatureFormSchema = z.object({
 export type CustomLabel = z.infer<typeof customLabelSchema>;
 
 export const restaurantSchema = z.object({
-	id: z.number(),
-	public_id: z.string(),
+	id: z.string(),
 	slug: z.string(),
 	name: z.string(),
 	description: z.string().nullable(),
 	timezone: z.string().default(DEFAULT_RESTAURANT_TIMEZONE),
-	active_status: z.boolean(),
+	lifecycle_state: z.enum(["active", "archived", "purged"]).default("active"),
 	payment_status: z.boolean(),
-	deleted_at: z.string().nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
-	current_user_role: z
-		.enum([
-			"super_admin",
-			"admin",
-			"restaurant_owner",
-			"restaurant_admin",
-			"restaurant_member",
-		])
-		.nullable()
-		.optional(),
 	custom_labels: z.array(customLabelSchema).optional(),
 	features: z
 		.array(
@@ -124,7 +107,7 @@ const restaurantMutationBaseSchema = z.object({
 	slug: z.string().optional().nullable(),
 	description: z.string().optional().nullable(),
 	timezone: z.string().trim().min(1).default(DEFAULT_RESTAURANT_TIMEZONE),
-	active_status: z.boolean().default(true),
+	lifecycle_state: z.enum(["active", "archived", "purged"]).default("active"),
 	custom_labels_attributes: z
 		.array(
 			z.object({
@@ -212,14 +195,10 @@ export const restaurantSearchSchema = z.object({
 		.default(restaurantSearchDefaults.per_page)
 		.catch(restaurantSearchDefaults.per_page),
 	q: z.string().optional(),
-	status: z
+	lifecycle_state: z
 		.enum(["active", "archived", "all"])
-		.default(restaurantSearchDefaults.status)
-		.catch(restaurantSearchDefaults.status),
-	active_status: z
-		.enum(["active", "inactive", "all"])
-		.default(restaurantSearchDefaults.active_status)
-		.catch(restaurantSearchDefaults.active_status),
+		.default(restaurantSearchDefaults.lifecycle_state)
+		.catch(restaurantSearchDefaults.lifecycle_state),
 	sort_by: z
 		.string()
 		.default(restaurantSearchDefaults.sort_by)
