@@ -73,13 +73,14 @@ export function VouchersTable({
 		openBulkForceDeleteConfirm,
 		openBulkTogglePublicConfirm,
 		canCreateVouchers: permissions.canCreateVouchers,
+		canDistributeVouchers: permissions.canDistributeVouchers,
 		canArchiveVouchers: permissions.canArchiveVouchers,
 		canEditVouchers: permissions.canEditVouchers,
 		canForceDeleteVouchers: permissions.canForceDeleteVouchers,
 		isFiltered: tableUrlState.isFiltered,
 	});
 
-	const getRowId = useCallback((row: Voucher) => row.public_id, []);
+	const getRowId = useCallback((row: Voucher) => row.id, []);
 
 	return (
 		<DataTableProvider

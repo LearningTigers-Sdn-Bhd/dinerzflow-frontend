@@ -1,4 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import {
+	hasRestaurantPermission,
+	permissionsQueryOptions,
+} from "@/server/api/permissions";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 import { sectionsQueryOptions } from "@/server/api/table-planning";
 
@@ -6,9 +10,9 @@ export const Route = createFileRoute(
 	"/_authenticated/restaurants/$publicId/table-planning",
 )({
 	loader: async ({ context, params }) => {
-		// Fire both requests in parallel; only the restaurant result is needed
-		// for the feature-gate redirect check.
-		const [restaurantData] = await Promise.all([
+		// Fire requests in parallel
+		const [permissions, restaurantData] = await Promise.all([
+			context.queryClient.ensureQueryData(permissionsQueryOptions),
 			context.queryClient.ensureQueryData(
 				restaurantQueryOptions(params.publicId),
 			),
@@ -17,10 +21,22 @@ export const Route = createFileRoute(
 			),
 		]);
 
-		const features = restaurantData.data.features || [];
-		const isEnabled = features.some((f) => f.feature === "table_reservation");
+		if (
+			!hasRestaurantPermission(
+				permissions,
+				params.publicId,
+				"feature:table_reservation",
+			)
+		) {
+			throw redirect({
+				to: "/restaurants/$publicId",
+				params: { publicId: params.publicId },
+			});
+		}
 
-		if (!isEnabled) {
+		if (
+			!hasRestaurantPermission(permissions, params.publicId, "sections:view")
+		) {
 			throw redirect({
 				to: "/restaurants/$publicId",
 				params: { publicId: params.publicId },

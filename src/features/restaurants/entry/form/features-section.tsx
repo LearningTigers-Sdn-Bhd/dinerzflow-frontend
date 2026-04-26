@@ -1,11 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import {
-	BookOpen,
-	ChevronDown,
-	LayoutPanelTop,
-	PlugZap,
-	Sparkles,
-} from "lucide-react";
+import { ChevronDown, LayoutPanelTop, PlugZap, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
@@ -97,18 +91,6 @@ export const FeaturesSection = withForm({
 								title="Enable Surprise Mechanics"
 								description="The feature enables the restaurant to utilize collected customers to participate lucky draw."
 								icon={Sparkles}
-								checked={field.state.value ?? false}
-								onCheckedChange={field.handleChange}
-							/>
-						)}
-					</form.Field>
-
-					<form.Field name="features.expose_api_docs.enabled">
-						{(field) => (
-							<FeatureCard
-								title="Expose API Docs"
-								description="Allow public access to restaurant API documentation for vouchers and other services."
-								icon={BookOpen}
 								checked={field.state.value ?? false}
 								onCheckedChange={field.handleChange}
 							/>

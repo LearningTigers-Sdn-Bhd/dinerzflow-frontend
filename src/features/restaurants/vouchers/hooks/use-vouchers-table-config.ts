@@ -18,6 +18,7 @@ type UseVouchersTableConfigParams = {
 		onSuccess?: () => void,
 	) => void;
 	canCreateVouchers: boolean;
+	canDistributeVouchers: boolean;
 	canArchiveVouchers: boolean;
 	canEditVouchers: boolean;
 	canForceDeleteVouchers: boolean;
@@ -33,6 +34,7 @@ export function useVouchersTableConfig({
 	openBulkForceDeleteConfirm,
 	openBulkTogglePublicConfirm,
 	canCreateVouchers,
+	canDistributeVouchers,
 	canArchiveVouchers,
 	canEditVouchers,
 	canForceDeleteVouchers,
@@ -57,16 +59,14 @@ export function useVouchersTableConfig({
 					label: "Send Selected",
 					variant: "default",
 					when: ({ selectedRows }) =>
-						canEditVouchers &&
+						canDistributeVouchers &&
 						selectedRows.some(
-							(row) =>
-								(row.original.deleted_at ?? null) === null &&
-								row.original.active_status,
+							(row) => row.original.lifecycle_state === "active",
 						),
 					onClick: ({ table, selectedRows }) => {
 						const vouchers = selectedRows
 							.map((row) => row.original)
-							.filter((v) => v.deleted_at === null && v.active_status);
+							.filter((v) => v.lifecycle_state === "active");
 
 						if (vouchers.length > 0) {
 							openDistributeModal(vouchers);
@@ -85,7 +85,7 @@ export function useVouchersTableConfig({
 						const ids = selectedRows
 							.map((row) => row.original)
 							.filter((v) => !v.is_public)
-							.map((v) => v.public_id);
+							.map((v) => v.id);
 
 						if (ids.length > 0) {
 							openBulkTogglePublicConfirm(ids, true, () => {
@@ -105,7 +105,7 @@ export function useVouchersTableConfig({
 						const ids = selectedRows
 							.map((row) => row.original)
 							.filter((v) => v.is_public)
-							.map((v) => v.public_id);
+							.map((v) => v.id);
 
 						if (ids.length > 0) {
 							openBulkTogglePublicConfirm(ids, false, () => {
@@ -121,13 +121,13 @@ export function useVouchersTableConfig({
 					when: ({ selectedRows }) =>
 						canArchiveVouchers &&
 						selectedRows.some(
-							(row) => (row.original.deleted_at ?? null) === null,
+							(row) => row.original.lifecycle_state !== "archived",
 						),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
-							.filter((v) => v.deleted_at === null)
-							.map((v) => v.public_id);
+							.filter((v) => v.lifecycle_state !== "archived")
+							.map((v) => v.id);
 
 						if (ids.length > 0) {
 							openBulkArchiveConfirm(ids, () => {
@@ -143,13 +143,13 @@ export function useVouchersTableConfig({
 					when: ({ selectedRows }) =>
 						canArchiveVouchers &&
 						selectedRows.some(
-							(row) => (row.original.deleted_at ?? null) !== null,
+							(row) => row.original.lifecycle_state === "archived",
 						),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
-							.filter((v) => v.deleted_at !== null)
-							.map((v) => v.public_id);
+							.filter((v) => v.lifecycle_state === "archived")
+							.map((v) => v.id);
 
 						if (ids.length > 0) {
 							openBulkRestoreConfirm(ids, () => {
@@ -165,13 +165,13 @@ export function useVouchersTableConfig({
 					when: ({ selectedRows }) =>
 						canForceDeleteVouchers &&
 						selectedRows.some(
-							(row) => (row.original.deleted_at ?? null) !== null,
+							(row) => row.original.lifecycle_state === "archived",
 						),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
-							.filter((v) => v.deleted_at !== null)
-							.map((v) => v.public_id);
+							.filter((v) => v.lifecycle_state === "archived")
+							.map((v) => v.id);
 
 						if (ids.length > 0) {
 							openBulkForceDeleteConfirm(ids, () => {
@@ -190,6 +190,7 @@ export function useVouchersTableConfig({
 			openCreateModal,
 			openDistributeModal,
 			canCreateVouchers,
+			canDistributeVouchers,
 			canArchiveVouchers,
 			canEditVouchers,
 			canForceDeleteVouchers,

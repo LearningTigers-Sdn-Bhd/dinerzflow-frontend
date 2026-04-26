@@ -6,6 +6,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { useRestaurantPermissionContext } from "@/hooks/use-permissions";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import { useOverviewContext } from "../overview-context";
 import { QuickButton } from "./quick-button";
@@ -16,8 +17,10 @@ interface NavigationActionsProps {
 
 export function NavigationActions({ restaurant }: NavigationActionsProps) {
 	const {
-		permissions: { canViewWebhooks },
+		permissions: { canViewWebhookIntegrations },
 	} = useOverviewContext();
+
+	const { has } = useRestaurantPermissionContext(restaurant.id);
 
 	return (
 		<Card className="flex flex-col border-rose-100/50 shadow-sm">
@@ -31,28 +34,32 @@ export function NavigationActions({ restaurant }: NavigationActionsProps) {
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="grid gap-2">
-				<QuickButton
-					to="/restaurants/$publicId/reservations"
-					params={{ publicId: restaurant.public_id }}
-					icon={Calendar}
-					title="Manage Reservations"
-					description="View and handle guest bookings"
-					variant="default"
-				/>
-				<QuickButton
-					to="/restaurants/$publicId/table-planning"
-					params={{ publicId: restaurant.public_id }}
-					icon={Building2}
-					title="Plan Table Layout"
-					description="Configure floorplan and sections"
-					variant="default"
-				/>
-				{canViewWebhooks && (
+				{has("feature:table_reservation") && (
+					<>
+						<QuickButton
+							to="/restaurants/$publicId/reservations"
+							params={{ publicId: restaurant.id }}
+							icon={Calendar}
+							title="Manage Reservations"
+							description="View and handle guest bookings"
+							variant="default"
+						/>
+						<QuickButton
+							to="/restaurants/$publicId/table-planning"
+							params={{ publicId: restaurant.id }}
+							icon={Building2}
+							title="Plan Table Layout"
+							description="Configure floorplan and sections"
+							variant="default"
+						/>
+					</>
+				)}
+				{canViewWebhookIntegrations && (
 					<QuickButton
-						to="/restaurants/$publicId/webhooks"
-						params={{ publicId: restaurant.public_id }}
+						to="/restaurants/$publicId/webhook-integrations"
+						params={{ publicId: restaurant.id }}
 						icon={Webhook}
-						title="Webhooks"
+						title="Webhook Integrations"
 						description="External integration settings"
 						variant="default"
 					/>

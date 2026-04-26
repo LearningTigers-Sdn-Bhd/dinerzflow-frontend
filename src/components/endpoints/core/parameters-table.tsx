@@ -7,7 +7,16 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import type { Parameter } from "@/server/api/api-docs/vouchers/schema";
+
+type Parameter = {
+	name: string;
+	type: string;
+	required: boolean;
+	description: string;
+	example?: unknown;
+	enum?: string[];
+	default?: unknown;
+};
 
 interface ParametersTableProps {
 	pathParams?: Parameter[];

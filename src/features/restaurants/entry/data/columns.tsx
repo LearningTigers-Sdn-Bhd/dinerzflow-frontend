@@ -26,21 +26,6 @@ export const getRestaurantColumns = (
 
 	if (isSystemStaff) {
 		columns.push({
-			accessorKey: "status",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Visibility" />
-			),
-			cell: ({ row }) => {
-				const isArchived = row.original.deleted_at !== null;
-				return (
-					<Badge variant={isArchived ? "outline" : "default"}>
-						{isArchived ? "Archived" : "Visible"}
-					</Badge>
-				);
-			},
-		});
-
-		columns.push({
 			accessorKey: "payment_status",
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Payment" />
@@ -58,15 +43,15 @@ export const getRestaurantColumns = (
 
 	columns.push(
 		{
-			accessorKey: "active_status",
+			accessorKey: "lifecycle_state",
 			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Activity" />
+				<DataTableColumnHeader column={column} title="Restaurant Status" />
 			),
 			cell: ({ row }) => {
-				const isActive = row.getValue("active_status") as boolean;
+				const isActive = row.original.lifecycle_state === "active";
 				return (
 					<Badge variant={isActive ? "default" : "secondary"}>
-						{isActive ? "Active" : "Inactive"}
+						{isActive ? "Active" : "Archived"}
 					</Badge>
 				);
 			},

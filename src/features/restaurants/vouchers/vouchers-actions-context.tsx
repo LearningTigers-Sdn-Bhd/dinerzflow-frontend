@@ -3,11 +3,11 @@ import type { Voucher } from "@/server/api/vouchers/schema";
 
 export type VouchersPermissions = {
 	canCreateVouchers: boolean;
+	canDistributeVouchers: boolean;
 	canEditVouchers: boolean;
 	canArchiveVouchers: boolean;
 	canForceDeleteVouchers: boolean;
 	canRedeemVouchers: boolean;
-	canViewVoucherEndpoints: boolean;
 };
 
 export type VouchersActionsContextValue = {

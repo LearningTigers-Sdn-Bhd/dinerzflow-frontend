@@ -1,13 +1,12 @@
 import { Building2, LayoutDashboard, Ticket, UsersRound } from "lucide-react";
+import type { PermissionKey } from "@/server/api/permissions/schema";
 import type { NavMainItem } from "./nav-main";
 
-export type AppRole = "member" | "super_admin" | "admin" | "organizer";
-
-export type NavMainItemWithRoles = NavMainItem & {
-	roles?: AppRole[];
+export type NavMainItemWithPermissions = NavMainItem & {
+	permission?: PermissionKey;
 };
 
-export const navMainItems: NavMainItemWithRoles[] = [
+export const navMainItems: NavMainItemWithPermissions[] = [
 	{
 		title: "Dashboard",
 		url: "/dashboard",
@@ -17,43 +16,28 @@ export const navMainItems: NavMainItemWithRoles[] = [
 		title: "Restaurants",
 		url: "/restaurants",
 		icon: Building2,
-		roles: ["super_admin", "admin", "organizer", "member"],
 	},
 	{
 		title: "Scan Vouchers",
 		url: "/vouchers",
 		icon: Ticket,
-		roles: ["super_admin", "admin", "organizer", "member"],
 	},
 ];
 
 export const mobilePrimaryItems = navMainItems;
 
-export const toolsNavItems: NavMainItemWithRoles[] = [
+export const toolsNavItems: NavMainItemWithPermissions[] = [
 	{
 		title: "Manage Users",
 		url: "/manage-user",
 		icon: UsersRound,
-		roles: ["super_admin", "admin"],
+		permission: "system:manage_users",
 	},
 ];
 
-export function mapAppRole(role: string): AppRole | null {
-	if (
-		role === "member" ||
-		role === "super_admin" ||
-		role === "admin" ||
-		role === "organizer"
-	) {
-		return role;
-	}
-
-	return null;
-}
-
 export function filterNavItemsByAccess(
-	items: NavMainItemWithRoles[],
-	userRole: AppRole | null,
+	items: NavMainItemWithPermissions[],
+	hasPermission: (p: PermissionKey) => boolean,
 	hasEligibleRestaurant: boolean,
 ) {
 	return items.filter((item) => {
@@ -61,14 +45,10 @@ export function filterNavItemsByAccess(
 			return false;
 		}
 
-		if (!item.roles) {
+		if (!item.permission) {
 			return true;
 		}
 
-		if (!userRole) {
-			return false;
-		}
-
-		return item.roles.includes(userRole);
+		return hasPermission(item.permission);
 	});
 }

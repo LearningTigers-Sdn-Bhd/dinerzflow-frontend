@@ -69,7 +69,7 @@ export function RestaurantsTable({
 		isFiltered: tableUrlState.isFiltered,
 	});
 
-	const getRowId = useCallback((row: Restaurant) => row.public_id, []);
+	const getRowId = useCallback((row: Restaurant) => row.id, []);
 
 	return (
 		<DataTableProvider

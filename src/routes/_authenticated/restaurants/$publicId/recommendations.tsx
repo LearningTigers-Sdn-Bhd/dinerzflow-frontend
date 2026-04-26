@@ -3,7 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
-import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
+import { useRecommendationPermissions } from "@/features/restaurants/recommendations/hooks/use-recommendation-permissions";
 import { RecommendationForm } from "@/features/restaurants/recommendations/recommendation-form";
 import { RecommendationsActionsProvider } from "@/features/restaurants/recommendations/recommendations-actions-context";
 import { RecommendationsPage } from "@/features/restaurants/recommendations/recommendations-page";
@@ -69,14 +69,7 @@ function RecommendationsRouteComponent() {
 		restaurantQueryOptions(publicId),
 	);
 	const restaurant = restaurantResponse.data;
-	const permissions = useRestaurantPermissions(restaurant);
-
-	if (!permissions.canViewRecommendations) {
-		throw redirect({
-			to: "/restaurants/$publicId",
-			params: { publicId },
-		});
-	}
+	const permissions = useRecommendationPermissions(restaurant.id);
 
 	const breadcrumbs = useMemo(
 		() => [
@@ -120,7 +113,7 @@ function RecommendationsRouteComponent() {
 						initialData: recommendation,
 						onSubmit: async (formData: FormData) => {
 							formData.append("restaurant_id", publicId);
-							formData.append("public_id", recommendation.public_id);
+							formData.append("id", recommendation.id);
 							await updateMutation.mutateAsync(formData);
 							toast.success("Recommendation updated successfully");
 							close();
@@ -138,7 +131,7 @@ function RecommendationsRouteComponent() {
 						variant: "destructive",
 						confirmLabel: "Delete",
 						onConfirm: async () => {
-							await deleteMutation.mutateAsync(recommendation.public_id);
+							await deleteMutation.mutateAsync(recommendation.id);
 							toast.success("Recommendation deleted successfully");
 						},
 					},
@@ -151,6 +144,7 @@ function RecommendationsRouteComponent() {
 				canCreateRecommendations: permissions.canCreateRecommendations,
 				canEditRecommendations: permissions.canEditRecommendations,
 				canDeleteRecommendations: permissions.canDeleteRecommendations,
+				canReorderRecommendations: permissions.canReorderRecommendations,
 			},
 		}),
 		[
@@ -163,6 +157,7 @@ function RecommendationsRouteComponent() {
 			permissions.canCreateRecommendations,
 			permissions.canEditRecommendations,
 			permissions.canDeleteRecommendations,
+			permissions.canReorderRecommendations,
 			publicId,
 		],
 	);

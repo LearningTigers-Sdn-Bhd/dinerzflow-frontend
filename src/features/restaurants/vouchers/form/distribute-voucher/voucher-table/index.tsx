@@ -18,12 +18,12 @@ const voucherTableConfig: DataTableConfig<Voucher> = {
 	},
 	filters: [
 		{
-			columnId: "active_status",
+			columnId: "lifecycle_state",
 			title: "Status",
 			variant: "single",
 			options: [
-				{ label: "Running", value: "active", icon: Power },
-				{ label: "Closed", value: "inactive", icon: PowerOff },
+				{ label: "Active", value: "active", icon: Power },
+				{ label: "Archived", value: "archived", icon: PowerOff },
 				{ label: "All", value: "all", icon: LayoutGrid },
 			],
 		},

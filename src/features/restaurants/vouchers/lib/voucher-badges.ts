@@ -1,15 +1,9 @@
 import type { BadgeMeta } from "@/lib/badge-variants";
 
-export function getVoucherVisibilityBadgeMeta(isArchived: boolean): BadgeMeta {
-	return isArchived
-		? { label: "Archived", variant: "info" }
-		: { label: "Visible", variant: "success" };
-}
-
 export function getVoucherActiveStatusBadgeMeta(isActive: boolean): BadgeMeta {
 	return isActive
-		? { label: "Running", variant: "success" }
-		: { label: "Closed", variant: "warning" };
+		? { label: "Active", variant: "success" }
+		: { label: "Archived", variant: "warning" };
 }
 
 export function getVoucherRemainingBadgeMeta(

@@ -23,11 +23,7 @@ export function RestaurantDetailsModal({
 			<div className="grid gap-5">
 				<CopyableField label="Slug" value={restaurant.slug} icon={Link2} />
 
-				<CopyableField
-					label="Public ID"
-					value={restaurant.public_id}
-					icon={Hash}
-				/>
+				<CopyableField label="Public ID" value={restaurant.id} icon={Hash} />
 			</div>
 
 			<div className="mt-4 flex items-start gap-3 rounded-xl border border-primary/10 bg-primary/5 p-4">

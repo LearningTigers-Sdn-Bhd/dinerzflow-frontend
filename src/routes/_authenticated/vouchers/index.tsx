@@ -7,7 +7,7 @@ import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 
 const restaurantLookupSearch = {
 	...restaurantSearchDefaults,
-	status: "all" as const,
+	lifecycle_state: "all" as const,
 	per_page: 100,
 };
 

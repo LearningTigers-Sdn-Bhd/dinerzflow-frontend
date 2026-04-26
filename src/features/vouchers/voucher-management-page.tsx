@@ -19,7 +19,7 @@ import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 
 const restaurantLookupSearch = {
 	...restaurantSearchDefaults,
-	status: "all" as const,
+	lifecycle_state: "all" as const,
 	per_page: 100,
 };
 
@@ -90,7 +90,7 @@ function VoucherManagementContent({
 			return selectedRestaurantId;
 		}
 
-		return restaurants[0]?.public_id ?? "";
+		return restaurants[0]?.id ?? "";
 	}, [selectedRestaurantId, restaurants]);
 
 	const breadcrumbs = useMemo(

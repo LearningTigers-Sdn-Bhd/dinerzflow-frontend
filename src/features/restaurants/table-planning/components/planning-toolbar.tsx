@@ -52,7 +52,7 @@ export function PlanningToolbar() {
 	const { isEditMode, setActiveSection, clearPendingChanges, setEditMode } =
 		useTablePlanningStore();
 
-	const firstSectionId = sections[0]?.public_id ?? null;
+	const firstSectionId = sections[0]?.id ?? null;
 
 	// Auto-select the first section once when sections first load. We guard with
 	// getState() so this never re-fires just because activeSectionId changed —
@@ -116,10 +116,10 @@ export function PlanningToolbar() {
 				</DropdownMenuTrigger>
 				<DropdownMenuContent className="w-56" align="start">
 					{sections.map((s: Section) => (
-						<div key={s.public_id} className="flex items-center">
+						<div key={s.id} className="flex items-center">
 							<DropdownMenuItem
 								className="flex-1"
-								onClick={() => handleSectionChange(s.public_id)}
+								onClick={() => handleSectionChange(s.id)}
 							>
 								{s.name}
 							</DropdownMenuItem>

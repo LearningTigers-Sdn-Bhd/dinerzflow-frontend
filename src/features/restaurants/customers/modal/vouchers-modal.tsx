@@ -26,7 +26,7 @@ export function VouchersModal({
 	close,
 }: ModalContentProps<VouchersModalPayload>) {
 	const { data, isLoading, error } = useQuery(
-		customerVouchersQueryOptions(restaurantId, customer.public_id),
+		customerVouchersQueryOptions(restaurantId, customer.id),
 	);
 
 	const handleDownload = async (
@@ -103,7 +103,7 @@ export function VouchersModal({
 					}
 
 					return (
-						<Item key={cv.public_id} className="relative overflow-hidden">
+						<Item key={cv.id} className="relative overflow-hidden">
 							<ItemContent>
 								<ItemTitle className="flex items-center gap-2">
 									{cv.voucher.name}
@@ -136,9 +136,7 @@ export function VouchersModal({
 									variant="outline"
 									size="sm"
 									className="h-8"
-									onClick={(e) =>
-										handleDownload(cv.public_id, cv.voucher.code, e)
-									}
+									onClick={(e) => handleDownload(cv.id, cv.voucher.code, e)}
 								>
 									<Download className="mr-2 h-4 w-4" />
 									Download

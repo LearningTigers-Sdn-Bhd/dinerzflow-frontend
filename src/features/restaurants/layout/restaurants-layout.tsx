@@ -27,8 +27,8 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useRestaurantFeatures } from "@/features/restaurants/hooks/use-restaurant-features";
-import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
+import { useWebhookPermissions } from "@/features/restaurants/webhook-integrations/hooks/use-webhook-permissions";
+import { useRestaurantPermissionContext } from "@/hooks/use-permissions";
 import { cn } from "@/lib/utils";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 
@@ -40,13 +40,14 @@ export function RestaurantsLayout({
 	children: React.ReactNode;
 }) {
 	const matchRoute = useMatchRoute();
-	const { isTableReservationEnabled, isSurpriseMechanicsEnabled } =
-		useRestaurantFeatures(publicId);
+	const { has } = useRestaurantPermissionContext(publicId);
 
 	const { data: restaurantData } = useSuspenseQuery(
 		restaurantQueryOptions(publicId),
 	);
-	const permissions = useRestaurantPermissions(restaurantData.data);
+	const { canViewWebhookIntegrations } = useWebhookPermissions(
+		restaurantData.data.id,
+	);
 
 	const navItems = useMemo(() => {
 		const items = [
@@ -87,7 +88,15 @@ export function RestaurantsLayout({
 			},
 		];
 
-		if (isTableReservationEnabled) {
+		if (has("feature:surprise_mechanics")) {
+			items.push({
+				title: "Surprise Mechanics",
+				href: `/restaurants/${publicId}/surprise-mechanics`,
+				icon: Sparkles,
+			});
+		}
+
+		if (has("feature:table_reservation")) {
 			items.push({
 				title: "Reservations",
 				href: `/restaurants/${publicId}/reservations`,
@@ -100,29 +109,16 @@ export function RestaurantsLayout({
 			});
 		}
 
-		if (isSurpriseMechanicsEnabled) {
+		if (canViewWebhookIntegrations) {
 			items.push({
-				title: "Surprise Mechanics",
-				href: `/restaurants/${publicId}/surprise-mechanics`,
-				icon: Sparkles,
-			});
-		}
-
-		if (permissions.canViewWebhooks) {
-			items.push({
-				title: "Webhooks",
-				href: `/restaurants/${publicId}/webhooks`,
+				title: "Webhook Integrations",
+				href: `/restaurants/${publicId}/webhook-integrations`,
 				icon: Webhook,
 			});
 		}
 
 		return items;
-	}, [
-		publicId,
-		isTableReservationEnabled,
-		isSurpriseMechanicsEnabled,
-		permissions.canViewWebhooks,
-	]);
+	}, [publicId, has, canViewWebhookIntegrations]);
 
 	const activeItem =
 		navItems.find((item) =>

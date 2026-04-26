@@ -34,7 +34,6 @@ interface RestaurantFormPayload {
 const FEATURE_NAMES: RestaurantFeatureName[] = [
 	"table_reservation",
 	"surprise_mechanics",
-	"expose_api_docs",
 	"pos_system_integration",
 ];
 
@@ -54,7 +53,6 @@ export function RestaurantForm({
 	>({
 		table_reservation: false,
 		surprise_mechanics: false,
-		expose_api_docs: false,
 		pos_system_integration: false,
 	});
 
@@ -64,7 +62,7 @@ export function RestaurantForm({
 			slug: payload.initialData?.slug ?? "",
 			description: payload.initialData?.description ?? "",
 			timezone: payload.initialData?.timezone ?? DEFAULT_RESTAURANT_TIMEZONE,
-			active_status: payload.initialData?.active_status ?? true,
+			lifecycle_state: payload.initialData?.lifecycle_state ?? "active",
 			custom_labels_attributes:
 				payload.initialData?.custom_labels?.map((cl) => ({
 					id: cl.id,
@@ -83,12 +81,6 @@ export function RestaurantForm({
 					enabled:
 						payload.initialData?.features?.some(
 							(f) => f.feature === "surprise_mechanics",
-						) ?? false,
-				},
-				expose_api_docs: {
-					enabled:
-						payload.initialData?.features?.some(
-							(f) => f.feature === "expose_api_docs",
 						) ?? false,
 				},
 				pos_system_integration: {
@@ -140,12 +132,12 @@ export function RestaurantForm({
 
 				const result = payload.initialData
 					? await updateRestaurant({
-							id: payload.initialData.public_id,
+							id: payload.initialData.id,
 							values: restaurantValues,
 						})
 					: await createRestaurant(restaurantValues);
 
-				const restaurantId = result.data.public_id;
+				const restaurantId = result.data.id;
 				const currentPosConfig = {
 					domain_name:
 						validatedValue.features.pos_system_integration.config.domain_name.trim(),
@@ -231,7 +223,7 @@ export function RestaurantForm({
 
 	useEffect(() => {
 		if (!payload.initialData) return;
-		const restaurantId = payload.initialData.public_id;
+		const restaurantId = payload.initialData.id;
 
 		let cancelled = false;
 
@@ -243,7 +235,6 @@ export function RestaurantForm({
 				const nextInitialState: Record<RestaurantFeatureName, boolean> = {
 					table_reservation: false,
 					surprise_mechanics: false,
-					expose_api_docs: false,
 					pos_system_integration: false,
 				};
 

@@ -41,10 +41,10 @@ export function ReservationsFloorMap() {
 
 	// Reset viewport whenever the active section changes
 	useEffect(() => {
-		if (section?.public_id) {
+		if (section?.id) {
 			useReservationsCanvasStore.getState().resetViewport();
 		}
-	}, [section?.public_id]);
+	}, [section?.id]);
 
 	const borderColor = isDark ? "#334155" : "#cbd5e1";
 	const bgFill = isDark ? "#09090b" : "#f8fafc";

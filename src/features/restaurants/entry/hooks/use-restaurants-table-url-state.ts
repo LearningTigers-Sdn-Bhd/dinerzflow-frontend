@@ -9,12 +9,11 @@ import type { RestaurantSearch } from "@/server/api/restaurants/schema";
 const routeApi = getRouteApi("/_authenticated/restaurants/");
 
 const COLUMN_FILTERS: ColumnFilterConfig[] = [
-	{ columnId: "status", searchKey: "status", type: "array", default: "active" },
 	{
-		columnId: "active_status",
-		searchKey: "active_status",
+		columnId: "lifecycle_state",
+		searchKey: "lifecycle_state",
 		type: "array",
-		default: "all",
+		default: "active",
 	},
 	{ columnId: "name", searchKey: "q", type: "string" },
 ];

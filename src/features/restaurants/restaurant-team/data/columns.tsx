@@ -17,15 +17,15 @@ export const getRestaurantTeamColumns = (
 ): ColumnDef<RestaurantMember>[] => [
 	{
 		id: "name",
-		accessorFn: (row) => row.user_details.name,
+		accessorFn: (row) => row.user.name,
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="Name" />
 		),
 		cell: ({ row }) => (
 			<div className="flex flex-col">
-				<span className="font-medium">{row.original.user_details.name}</span>
+				<span className="font-medium">{row.original.user.name}</span>
 				<span className="text-muted-foreground text-xs">
-					{row.original.user_details.email}
+					{row.original.user.email}
 				</span>
 			</div>
 		),

@@ -1,8 +1,5 @@
 import type { BadgeMeta } from "@/lib/badge-variants";
-import {
-	getActiveArchivedBadgeMeta,
-	getCompletedPendingBadgeMeta,
-} from "@/lib/badge-variants";
+import { getCompletedPendingBadgeMeta } from "@/lib/badge-variants";
 import type { Customer } from "@/server/api/customers/schema";
 
 type CustomerGender = NonNullable<Customer["gender"]>;
@@ -17,10 +14,6 @@ export function getCustomerReviewBadgeMeta(
 	isCompletedReview: boolean,
 ): BadgeMeta {
 	return getCompletedPendingBadgeMeta(isCompletedReview);
-}
-
-export function getCustomerArchivedBadgeMeta(isArchived: boolean): BadgeMeta {
-	return getActiveArchivedBadgeMeta(isArchived);
 }
 
 export function getCustomerGenderBadgeMeta(

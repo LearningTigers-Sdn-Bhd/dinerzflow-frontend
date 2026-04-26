@@ -24,10 +24,7 @@ export function CustomerVoucherConfirmationList({
 	onToggle,
 }: CustomerVoucherConfirmationListProps) {
 	const initialOpenByCustomer = useMemo(
-		() =>
-			Object.fromEntries(
-				customers.map((customer) => [customer.public_id, true]),
-			),
+		() => Object.fromEntries(customers.map((customer) => [customer.id, true])),
 		[customers],
 	);
 	const [openByCustomer, setOpenByCustomer] = useState(initialOpenByCustomer);
@@ -51,14 +48,14 @@ export function CustomerVoucherConfirmationList({
 		<div className="overflow-hidden rounded-md border bg-card">
 			{customers.map((customer) => (
 				<CustomerConfirmationSection
-					key={customer.public_id}
+					key={customer.id}
 					customer={customer}
-					cells={rowsByCustomer.get(customer.public_id) ?? []}
-					open={openByCustomer[customer.public_id] ?? true}
+					cells={rowsByCustomer.get(customer.id) ?? []}
+					open={openByCustomer[customer.id] ?? true}
 					onOpenChange={(nextOpen) =>
 						setOpenByCustomer((prev) => ({
 							...prev,
-							[customer.public_id]: nextOpen,
+							[customer.id]: nextOpen,
 						}))
 					}
 					onToggle={onToggle}
