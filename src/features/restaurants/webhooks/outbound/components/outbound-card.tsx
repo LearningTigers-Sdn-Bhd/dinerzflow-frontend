@@ -17,15 +17,15 @@ import {
 	InputGroupButton,
 	InputGroupInput,
 } from "@/components/ui/input-group";
-import { useUpdateWebhookOutboundMutation } from "@/server/api/webhook-outbounds";
+import { useUpdateWebhookIntegrationMutation } from "@/server/api/webhook-integrations";
 import {
-	updateWebhookOutboundSchema,
-	type WebhookOutbound,
-} from "@/server/api/webhook-outbounds/schema";
+	updateWebhookIntegrationSchema,
+	type WebhookIntegration,
+} from "@/server/api/webhook-integrations/schema";
 
 interface OutboundCardProps {
 	publicId: string;
-	webhook: WebhookOutbound;
+	webhook: WebhookIntegration;
 }
 
 const FEATURE_LABELS: Record<string, string> = {
@@ -43,7 +43,7 @@ const FEATURE_DESCRIPTIONS: Record<string, string> = {
 export function OutboundCard({ publicId, webhook }: OutboundCardProps) {
 	const [isEditing, setIsEditing] = useState(false);
 	const [copied, setCopied] = useState(false);
-	const updateMutation = useUpdateWebhookOutboundMutation(publicId);
+	const updateMutation = useUpdateWebhookIntegrationMutation(publicId);
 
 	const handleCopy = () => {
 		navigator.clipboard.writeText(webhook.webhook_url || "");
@@ -59,7 +59,7 @@ export function OutboundCard({ publicId, webhook }: OutboundCardProps) {
 		},
 		validators: {
 			onChange: ({ value }) => {
-				const result = updateWebhookOutboundSchema.safeParse(value);
+				const result = updateWebhookIntegrationSchema.safeParse(value);
 				if (result.success) return undefined;
 				return {
 					form: undefined,
