@@ -17,8 +17,12 @@ export function OverviewHeader({ restaurant }: { restaurant: Restaurant }) {
 			description="Overview of your business location details and configuration."
 			icon={Building2}
 			badge={
-				<Badge variant={restaurant.active_status ? "default" : "secondary"}>
-					{restaurant.active_status ? "Active" : "Paused"}
+				<Badge
+					variant={
+						restaurant.lifecycle_state === "active" ? "default" : "secondary"
+					}
+				>
+					{restaurant.lifecycle_state === "active" ? "Active" : "Paused"}
 				</Badge>
 			}
 		>

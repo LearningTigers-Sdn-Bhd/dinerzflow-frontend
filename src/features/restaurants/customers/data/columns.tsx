@@ -8,7 +8,6 @@ import { formatDateOnlyInZone } from "@/lib/datetime";
 import type { Customer } from "@/server/api/customers/schema";
 import type { CustomLabel } from "@/server/api/restaurants/schema";
 import {
-	getCustomerArchivedBadgeMeta,
 	getCustomerGenderBadgeMeta,
 	getCustomerReviewBadgeMeta,
 } from "../lib/customer-badges";
@@ -181,16 +180,18 @@ export const getCustomerColumns = (
 
 	if (permissions.canArchiveCustomers) {
 		columns.push({
-			accessorKey: "status",
-			meta: { title: "Status" },
+			accessorKey: "lifecycle_state",
+			meta: { title: "Customer Status" },
 			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Status" />
+				<DataTableColumnHeader column={column} title="Customer Status" />
 			),
 			cell: ({ row }) => {
-				const isArchived = row.original.deleted_at !== null;
-				const statusBadge = getCustomerArchivedBadgeMeta(isArchived);
-
-				return <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>;
+				const isActive = row.original.lifecycle_state === "active";
+				return (
+					<Badge variant={isActive ? "success" : "warning"}>
+						{isActive ? "Active" : "Archived"}
+					</Badge>
+				);
 			},
 		});
 	}

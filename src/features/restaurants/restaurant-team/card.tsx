@@ -30,11 +30,9 @@ export function RestaurantMemberCard({
 			<CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
 				<div className="space-y-1">
 					<CardTitle className="font-bold text-base">
-						{member.user_details.name}
+						{member.user.name}
 					</CardTitle>
-					<p className="text-muted-foreground text-xs">
-						{member.user_details.email}
-					</p>
+					<p className="text-muted-foreground text-xs">{member.user.email}</p>
 				</div>
 				<RestaurantMemberActionMenu
 					member={member}

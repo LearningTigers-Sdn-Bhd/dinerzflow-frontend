@@ -4,6 +4,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { getContext } from "@/components/provider/root-provider";
+import { permissionsQueryKey } from "@/server/api/permissions";
 import type { ReservationConfigFormOutput } from "@/server/api/table-reservations/schema";
 import type { PaginationMeta } from "@/server/lib/types";
 import {
@@ -89,6 +90,9 @@ export async function updateRestaurant(params: {
 	queryClient.invalidateQueries({
 		queryKey: restaurantsKeys.lists(),
 	});
+	queryClient.invalidateQueries({
+		queryKey: permissionsQueryKey,
+	});
 	return result;
 }
 
@@ -112,6 +116,9 @@ export async function createRestaurantFeature(params: {
 	queryClient.invalidateQueries({
 		queryKey: restaurantsKeys.detail(params.restaurantId),
 	});
+	queryClient.invalidateQueries({
+		queryKey: permissionsQueryKey,
+	});
 	return result;
 }
 
@@ -124,6 +131,9 @@ export async function updateRestaurantFeature(params: {
 	queryClient.invalidateQueries({
 		queryKey: restaurantsKeys.detail(params.restaurantId),
 	});
+	queryClient.invalidateQueries({
+		queryKey: permissionsQueryKey,
+	});
 	return result;
 }
 
@@ -135,6 +145,9 @@ export async function disableRestaurantFeature(params: {
 	const result = await disableRestaurantFeatureFn({ data: params });
 	queryClient.invalidateQueries({
 		queryKey: restaurantsKeys.detail(params.restaurantId),
+	});
+	queryClient.invalidateQueries({
+		queryKey: permissionsQueryKey,
 	});
 	return result;
 }
@@ -232,6 +245,9 @@ export function useUpdateReservationConfigMutation(restaurantPublicId: string) {
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: restaurantsKeys.detail(restaurantPublicId),
+			});
+			queryClient.invalidateQueries({
+				queryKey: permissionsQueryKey,
 			});
 		},
 	});

@@ -66,7 +66,7 @@ export function ReservationConfigurationSheet({
 	canConfigure,
 }: ReservationConfigurationSheetProps) {
 	const [open, setOpen] = useState(false);
-	const updateConfig = useUpdateReservationConfigMutation(restaurant.public_id);
+	const updateConfig = useUpdateReservationConfigMutation(restaurant.id);
 
 	const form = useAppForm({
 		defaultValues: buildDefaultValues(restaurant),

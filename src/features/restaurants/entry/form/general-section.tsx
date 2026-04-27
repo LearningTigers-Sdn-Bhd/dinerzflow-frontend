@@ -84,13 +84,15 @@ export const GeneralSection = withForm({
 					)}
 				</form.Field>
 
-				<form.Field name="active_status">
+				<form.Field name="lifecycle_state">
 					{(field) => (
 						<div className="flex items-center gap-2 pt-2">
 							<Switch
 								id={field.name}
-								checked={field.state.value}
-								onCheckedChange={field.handleChange}
+								checked={field.state.value === "active"}
+								onCheckedChange={(checked) =>
+									field.handleChange(checked ? "active" : "archived")
+								}
 							/>
 							<Label htmlFor={field.name}>Activity (Active/Inactive)</Label>
 						</div>

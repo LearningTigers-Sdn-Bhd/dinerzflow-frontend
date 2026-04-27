@@ -57,7 +57,7 @@ export function CustomerLoyaltyPointsModal({
 	close,
 }: ModalContentProps<CustomerLoyaltyPointsModalPayload>) {
 	const { data, isLoading, error } = useQuery(
-		customerLoyaltyPointsQueryOptions(restaurantId, customer.public_id),
+		customerLoyaltyPointsQueryOptions(restaurantId, customer.id),
 	);
 
 	if (isLoading) {

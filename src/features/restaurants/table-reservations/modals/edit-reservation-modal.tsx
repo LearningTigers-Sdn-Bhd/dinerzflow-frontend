@@ -37,7 +37,7 @@ export function EditReservationModal({
 
 	const form = useAppForm({
 		defaultValues: {
-			customer_id: reservation.customer.public_id,
+			customer_id: reservation.customer.id,
 			party_size: reservation.party_size,
 			shift: shift,
 			start_time: initialStartTime,

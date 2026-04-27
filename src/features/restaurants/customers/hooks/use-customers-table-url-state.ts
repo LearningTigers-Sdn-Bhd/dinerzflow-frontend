@@ -9,7 +9,12 @@ import type { CustomerSearch } from "@/server/api/customers/schema";
 const routeApi = getRouteApi("/_authenticated/restaurants/$publicId/customers");
 
 const COLUMN_FILTERS: ColumnFilterConfig[] = [
-	{ columnId: "status", searchKey: "status", type: "array", default: "active" },
+	{
+		columnId: "lifecycle_state",
+		searchKey: "lifecycle_state",
+		type: "array",
+		default: "active",
+	},
 	{
 		columnId: "gender",
 		searchKey: "gender",

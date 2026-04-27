@@ -3,8 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { lazy, useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
-import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { OverviewHeader } from "@/features/restaurants/overview/header";
+import { useOverviewPermissions } from "@/features/restaurants/overview/hooks/use-overview-permissions";
 import { RestaurantDetailsModal } from "@/features/restaurants/overview/modal/restaurant-details-modal";
 import { OverviewDetails } from "@/features/restaurants/overview/overview";
 import { OverviewProvider } from "@/features/restaurants/overview/overview-context";
@@ -79,8 +79,8 @@ function RouteComponent() {
 	const queryClient = useQueryClient();
 	const { data: rawData } = useSuspenseQuery(restaurantQueryOptions(publicId));
 	const restaurant = rawData.data;
-	const { canEditRestaurant, canViewWebhooks } =
-		useRestaurantPermissions(restaurant);
+	const { canEditRestaurant, canViewWebhookIntegrations } =
+		useOverviewPermissions(restaurant.id);
 	const { open, close } = useModal();
 
 	const actions = useMemo(
@@ -107,7 +107,7 @@ function RouteComponent() {
 						variant: "destructive",
 						confirmLabel: "Archive",
 						onConfirm: async () => {
-							await archiveRestaurant(r.public_id);
+							await archiveRestaurant(r.id);
 							toast.success("Restaurant archived successfully");
 						},
 					},
@@ -122,7 +122,7 @@ function RouteComponent() {
 					payload: {
 						confirmLabel: "Restore",
 						onConfirm: async () => {
-							await restoreRestaurant(r.public_id);
+							await restoreRestaurant(r.id);
 							toast.success("Restaurant restored successfully");
 						},
 					},
@@ -138,7 +138,7 @@ function RouteComponent() {
 						variant: "destructive",
 						confirmLabel: "Delete Permanently",
 						onConfirm: async () => {
-							await forceDeleteRestaurant(r.public_id);
+							await forceDeleteRestaurant(r.id);
 							toast.success("Restaurant permanently deleted");
 						},
 					},
@@ -152,12 +152,12 @@ function RouteComponent() {
 					showCloseButton: true,
 					Content: VoucherFormModal,
 					payload: {
-						restaurantId: r.public_id,
+						restaurantId: r.id,
 						onSubmit: async (values: VoucherFormOutput) => {
-							await createVoucher(r.public_id, values);
+							await createVoucher(r.id, values);
 							toast.success("Voucher created successfully");
 							queryClient.invalidateQueries({
-								queryKey: restaurantsKeys.detail(r.public_id),
+								queryKey: restaurantsKeys.detail(r.id),
 							});
 							close();
 						},
@@ -172,12 +172,12 @@ function RouteComponent() {
 					showCloseButton: true,
 					Content: CustomerFormModal,
 					payload: {
-						restaurantId: r.public_id,
+						restaurantId: r.id,
 						onSubmit: async (values: CustomerFormOutput) => {
-							await createCustomer(r.public_id, values);
+							await createCustomer(r.id, values);
 							toast.success("Customer created successfully");
 							queryClient.invalidateQueries({
-								queryKey: restaurantsKeys.detail(r.public_id),
+								queryKey: restaurantsKeys.detail(r.id),
 							});
 							close();
 						},
@@ -192,12 +192,12 @@ function RouteComponent() {
 					showCloseButton: true,
 					Content: CreateMemberFormModal,
 					payload: {
-						restaurantId: r.public_id,
+						restaurantId: r.id,
 						onSubmit: async (values: CreateMemberValues) => {
-							await createRestaurantMember(r.public_id, values);
+							await createRestaurantMember(r.id, values);
 							toast.success("Member created successfully");
 							queryClient.invalidateQueries({
-								queryKey: restaurantsKeys.detail(r.public_id),
+								queryKey: restaurantsKeys.detail(r.id),
 							});
 							close();
 						},
@@ -234,7 +234,7 @@ function RouteComponent() {
 		<OverviewProvider
 			value={{
 				...actions,
-				permissions: { canEditRestaurant, canViewWebhooks },
+				permissions: { canEditRestaurant, canViewWebhookIntegrations },
 			}}
 		>
 			<div className="space-y-6">

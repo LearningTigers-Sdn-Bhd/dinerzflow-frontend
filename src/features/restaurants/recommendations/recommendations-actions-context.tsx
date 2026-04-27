@@ -5,7 +5,7 @@ export type RecommendationsActionsContextValue = {
 	openCreateModal: () => void;
 	openEditModal: (recommendation: RestaurantRecommendation) => void;
 	openDeleteModal: (recommendation: RestaurantRecommendation) => void;
-	reorderRecommendations: (orderedPublicIds: string[]) => Promise<void>;
+	reorderRecommendations: (orderedIds: string[]) => Promise<void>;
 	permissions: {
 		canCreateRecommendations: boolean;
 		canEditRecommendations: boolean;

@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import ky from "ky";
 import { generateVoucherImageResponse } from "@/features/restaurants/vouchers/public/server";
 import type { VoucherImageData } from "@/features/restaurants/vouchers/public/types";
 import { getImageFromStorage } from "@/lib/storage-utils";
+import { apiRequest } from "@/server/lib/api-client";
 import { getApiBaseUrl } from "@/server/lib/server-request";
 
 export const Route = createFileRoute("/api/image/vouchers/preview/$publicId")({
@@ -10,13 +10,12 @@ export const Route = createFileRoute("/api/image/vouchers/preview/$publicId")({
 		handlers: {
 			GET: async ({ params }) => {
 				try {
-					// 1. Fetch preview data from backend (needed for updated_at cache key)
-					const response = await ky
-						.get(
-							`${getApiBaseUrl()}/api/v1/generate-preview/${params.publicId}`,
-						)
-						.json<VoucherImageData>();
+					// 1. Fetch preview data from backend using V2 (needed for updated_at cache key)
+					const result = await apiRequest.get<VoucherImageData>(
+						`${getApiBaseUrl()}/api/v2/public/images/generate-preview/${params.publicId}`,
+					);
 
+					const response = result.data;
 					const updatedAt = response.updated_at || Date.now();
 					const storageId = `PREVIEW-${params.publicId}`;
 
@@ -43,18 +42,6 @@ export const Route = createFileRoute("/api/image/vouchers/preview/$publicId")({
 						isPreview: true,
 					});
 				} catch (error) {
-					if (error instanceof Error && "response" in error) {
-						const kyError = error as { response: Response };
-						if (kyError.response.status === 404) {
-							console.warn(
-								`[api/image/vouchers/preview] Voucher template not found: ${params.publicId}`,
-							);
-							return new Response("Voucher template not found", {
-								status: 404,
-							});
-						}
-					}
-
 					console.error(
 						"[api/image/vouchers/preview] Generation error:",
 						error,

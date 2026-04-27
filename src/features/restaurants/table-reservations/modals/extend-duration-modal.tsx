@@ -44,7 +44,7 @@ export function ExtendDurationModal({
 				await extendReservationDurationFn({
 					data: {
 						restaurantId,
-						id: Number.parseInt(reservationPublicId, 10),
+						id: reservationPublicId,
 						additional_minutes: value.additional_minutes,
 					},
 				});

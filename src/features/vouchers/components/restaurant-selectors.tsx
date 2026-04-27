@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface Restaurant {
-	public_id: string;
+	id: string;
 	name: string;
 }
 
@@ -49,8 +49,7 @@ export function RestaurantSelector({
 	const selectedRestaurantName =
 		value === "all"
 			? "All restaurants"
-			: (restaurants.find((r) => r.public_id === value)?.name ??
-				"Select restaurant");
+			: (restaurants.find((r) => r.id === value)?.name ?? "Select restaurant");
 
 	return (
 		<div className={`space-y-1 ${className ?? ""}`}>
@@ -95,8 +94,8 @@ export function RestaurantSelector({
 							)}
 							{filteredRestaurants.map((restaurant) => (
 								<ComboboxItem
-									key={restaurant.public_id}
-									value={restaurant.public_id}
+									key={restaurant.id}
+									value={restaurant.id}
 									className="py-2"
 								>
 									{restaurant.name}

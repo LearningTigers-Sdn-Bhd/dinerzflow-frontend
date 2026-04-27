@@ -10,7 +10,7 @@ import { lazy, useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { Button } from "@/components/ui/button";
-import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
+import { useVoucherPermissions } from "@/features/restaurants/vouchers/hooks/use-voucher-permissions";
 import { VouchersActionsProvider } from "@/features/restaurants/vouchers/vouchers-actions-context";
 import { VouchersHeader } from "@/features/restaurants/vouchers/vouchers-header";
 import { VoucherPreviewModal } from "@/features/restaurants/vouchers/vouchers-preview-modal";
@@ -20,7 +20,10 @@ import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useModal } from "@/hooks/use-modal";
 import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
 import { isForbiddenOrNotFoundError } from "@/lib/http-error";
-import { sessionQueryOptions } from "@/server/api/auth/query";
+import {
+	hasRestaurantPermission,
+	permissionsQueryOptions,
+} from "@/server/api/permissions";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 import type { Voucher, VoucherFormOutput } from "@/server/api/vouchers";
@@ -59,21 +62,6 @@ const DistributeVoucherFormModal = createLazyFormModal(
 	LazyDistributeVoucherForm,
 );
 
-function canViewVouchers(
-	sessionRole: string | undefined,
-	restaurantRole: string | null | undefined,
-) {
-	const isSystemStaff =
-		sessionRole === "super_admin" || sessionRole === "admin";
-	const isOrganizer = sessionRole === "organizer";
-	const isRestaurantRoleAllowed =
-		restaurantRole === "restaurant_owner" ||
-		restaurantRole === "restaurant_admin" ||
-		restaurantRole === "restaurant_member";
-
-	return isSystemStaff || isOrganizer || isRestaurantRoleAllowed;
-}
-
 export const Route = createFileRoute(
 	"/_authenticated/restaurants/$publicId/vouchers/",
 )({
@@ -84,17 +72,15 @@ export const Route = createFileRoute(
 	loaderDeps: ({ search }) => ({ search }),
 	loader: async ({ context, params, deps }) => {
 		try {
-			const session =
-				await context.queryClient.ensureQueryData(sessionQueryOptions);
+			const permissions = await context.queryClient.ensureQueryData(
+				permissionsQueryOptions,
+			);
 			const restaurantResponse = await context.queryClient.ensureQueryData(
 				restaurantQueryOptions(params.publicId),
 			);
 
 			if (
-				!canViewVouchers(
-					session?.role,
-					restaurantResponse.data.current_user_role,
-				)
+				!hasRestaurantPermission(permissions, params.publicId, "vouchers:view")
 			) {
 				throw redirect({
 					to: "/restaurants/$publicId",
@@ -138,7 +124,7 @@ function VouchersPageComponent() {
 		restaurantQueryOptions(publicId),
 	);
 	const restaurant = restaurantData.data;
-	const permissions = useRestaurantPermissions(restaurant);
+	const permissions = useVoucherPermissions(restaurant.id);
 
 	if (!permissions.canViewVouchers) {
 		throw redirect({
@@ -179,7 +165,7 @@ function VouchersPageComponent() {
 						initialData: voucher,
 						timezone: restaurant.timezone,
 						onSubmit: async (values: VoucherFormOutput) => {
-							await updateVoucher(publicId, { id: voucher.public_id, values });
+							await updateVoucher(publicId, { id: voucher.id, values });
 							toast.success("Voucher updated successfully");
 							close();
 						},
@@ -196,7 +182,7 @@ function VouchersPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Archive",
 						onConfirm: async () => {
-							await archiveVoucher(publicId, voucher.public_id);
+							await archiveVoucher(publicId, voucher.id);
 							toast.success("Voucher archived successfully");
 						},
 					},
@@ -211,7 +197,7 @@ function VouchersPageComponent() {
 					payload: {
 						confirmLabel: "Restore",
 						onConfirm: async () => {
-							await restoreVoucher(publicId, voucher.public_id);
+							await restoreVoucher(publicId, voucher.id);
 							toast.success("Voucher restored successfully");
 						},
 					},
@@ -227,7 +213,7 @@ function VouchersPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Delete Permanently",
 						onConfirm: async () => {
-							await forceDeleteVoucher(publicId, voucher.public_id);
+							await forceDeleteVoucher(publicId, voucher.id);
 							toast.success("Voucher permanently deleted");
 						},
 					},
@@ -247,11 +233,7 @@ function VouchersPageComponent() {
 					payload: {
 						confirmLabel: isPublic ? "Show to Public" : "Hide from Public",
 						onConfirm: async () => {
-							await bulkTogglePublicVouchers(
-								publicId,
-								[voucher.public_id],
-								isPublic,
-							);
+							await bulkTogglePublicVouchers(publicId, [voucher.id], isPublic);
 							toast.success(
 								`Voucher is now ${isPublic ? "shown to" : "hidden from"} public`,
 							);
@@ -394,11 +376,11 @@ function VouchersPageComponent() {
 				openDistributeModal: voucherActions.openDistributeModal,
 				permissions: {
 					canCreateVouchers: permissions.canCreateVouchers,
+					canDistributeVouchers: permissions.canDistributeVouchers,
 					canEditVouchers: permissions.canEditVouchers,
 					canArchiveVouchers: permissions.canArchiveVouchers,
 					canForceDeleteVouchers: permissions.canForceDeleteVouchers,
 					canRedeemVouchers: permissions.canRedeemVouchers,
-					canViewVoucherEndpoints: permissions.canViewVoucherEndpoints,
 				},
 			}}
 		>

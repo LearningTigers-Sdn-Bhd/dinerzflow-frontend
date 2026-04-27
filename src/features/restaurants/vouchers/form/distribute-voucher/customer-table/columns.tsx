@@ -1,10 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
-import {
-	getCustomerArchivedBadgeMeta,
-	getCustomerGenderBadgeMeta,
-} from "@/features/restaurants/customers/lib/customer-badges";
+import { getCustomerGenderBadgeMeta } from "@/features/restaurants/customers/lib/customer-badges";
 import { formatDateOnlyInZone } from "@/lib/datetime";
 import type { Customer } from "@/server/api/customers/schema";
 import type { CustomLabel } from "@/server/api/restaurants/schema";
@@ -51,7 +48,7 @@ export function buildCustomerColumns(
 				<DataTableColumnHeader column={column} title="Has Vouchers" />
 			),
 			cell: ({ row }) => {
-				const owned = ownershipMap.get(row.original.public_id) ?? [];
+				const owned = ownershipMap.get(row.original.id) ?? [];
 				if (owned.length === 0)
 					return (
 						<span className="text-muted-foreground text-xs italic">—</span>
@@ -141,15 +138,18 @@ export function buildCustomerColumns(
 			),
 		},
 		{
-			accessorKey: "status",
+			accessorKey: "lifecycle_state",
 			meta: { title: "Status" },
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Status" />
 			),
 			cell: ({ row }) => {
-				const isArchived = row.original.deleted_at !== null;
-				const statusBadge = getCustomerArchivedBadgeMeta(isArchived);
-				return <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>;
+				const isActive = row.original.lifecycle_state === "active";
+				return (
+					<Badge variant={isActive ? "success" : "warning"}>
+						{isActive ? "Active" : "Archived"}
+					</Badge>
+				);
 			},
 		},
 	];

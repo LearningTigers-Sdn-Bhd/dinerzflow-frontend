@@ -133,7 +133,7 @@ export function useDistributeVoucherFlow({
 			buildVoucherDistributionCountsById(confirmationMatrix);
 
 		return selectedVoucherList.map((voucher) => {
-			const counts = countsByVoucherId.get(voucher.public_id) ?? {
+			const counts = countsByVoucherId.get(voucher.id) ?? {
 				sendingCount: 0,
 				skippedCount: 0,
 				reminderCount: 0,
@@ -198,7 +198,7 @@ export function useDistributeVoucherFlow({
 			const nextManualSelections = new Map(manualSelections);
 			for (const cells of confirmationMatrix.values()) {
 				for (const entry of cells) {
-					if (entry.voucher.public_id !== cell.voucher.public_id) continue;
+					if (entry.voucher.id !== cell.voucher.id) continue;
 					if (entry.locked || entry.disabled) continue;
 					nextManualSelections.set(entry.key, entry.checked);
 				}
@@ -214,8 +214,8 @@ export function useDistributeVoucherFlow({
 				const remaining = getVoucherRemaining(cell.voucher);
 				const currentlySending = getVoucherSendingCount(
 					confirmationMatrix,
-					cell.voucher.public_id,
-					cell.customer.public_id,
+					cell.voucher.id,
+					cell.customer.id,
 				);
 
 				if (currentlySending >= remaining) {

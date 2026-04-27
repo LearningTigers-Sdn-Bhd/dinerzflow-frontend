@@ -2,17 +2,15 @@ import { Info, Pencil, Trash2, User, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
+import type { TablePlanningPermissions } from "@/features/restaurants/table-planning/hooks/use-table-planning-permissions";
 import { cn } from "@/lib/utils";
 import type { Table } from "@/server/api/table-planning/schema";
 import { useTablePlanning } from "../context/table-planning-context";
 import { useTablePlanningStore } from "../store";
 
-type Permissions = ReturnType<typeof useRestaurantPermissions>;
-
 interface TablePopoverProps {
 	selectedTable: Table | undefined;
-	permissions: Permissions;
+	permissions: TablePlanningPermissions;
 }
 
 // Clamp a floating popover so it never overflows the viewport.

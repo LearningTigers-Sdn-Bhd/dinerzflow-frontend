@@ -10,7 +10,7 @@ import { RestaurantsActionsProvider } from "@/features/restaurants/entry/restaur
 import { RestaurantsTable } from "@/features/restaurants/entry/table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useModal } from "@/hooks/use-modal";
-import { useUserPermissions } from "@/hooks/use-user-permissions";
+import { useSystemPermissions } from "@/hooks/use-permissions";
 import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
 import type { Restaurant } from "@/server/api/restaurants";
 import {
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/_authenticated/restaurants/")({
 function RestaurantsPageComponent() {
 	const search = Route.useSearch();
 	const { open, close } = useModal();
-	const { isSystemStaff } = useUserPermissions();
+	const { isSystemStaff } = useSystemPermissions();
 
 	const { data: restaurantsResponse } = useSuspenseQuery(
 		restaurantsQueryOptions(search),
@@ -98,7 +98,7 @@ function RestaurantsPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Archive",
 						onConfirm: async () => {
-							await archiveRestaurant(restaurant.public_id);
+							await archiveRestaurant(restaurant.id);
 							toast.success("Restaurant archived successfully");
 						},
 					},
@@ -113,7 +113,7 @@ function RestaurantsPageComponent() {
 					payload: {
 						confirmLabel: "Restore",
 						onConfirm: async () => {
-							await restoreRestaurant(restaurant.public_id);
+							await restoreRestaurant(restaurant.id);
 							toast.success("Restaurant restored successfully");
 						},
 					},
@@ -129,7 +129,7 @@ function RestaurantsPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Delete Permanently",
 						onConfirm: async () => {
-							await forceDeleteRestaurant(restaurant.public_id);
+							await forceDeleteRestaurant(restaurant.id);
 							toast.success("Restaurant permanently deleted");
 						},
 					},

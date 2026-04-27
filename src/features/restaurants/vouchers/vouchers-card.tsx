@@ -9,10 +9,7 @@ import {
 	type VoucherActionHandlers,
 	VoucherActionMenu,
 } from "./data/action-menu";
-import {
-	getVoucherActiveStatusBadgeMeta,
-	getVoucherVisibilityBadgeMeta,
-} from "./lib/voucher-badges";
+import { getVoucherActiveStatusBadgeMeta } from "./lib/voucher-badges";
 
 type VoucherCardProps = React.ComponentPropsWithoutRef<typeof Card> & {
 	voucher: Voucher;
@@ -31,11 +28,9 @@ export function VoucherCard({
 	className,
 	...props
 }: VoucherCardProps) {
-	const isArchived = voucher.deleted_at !== null;
 	const activeStatusBadge = getVoucherActiveStatusBadgeMeta(
-		voucher.active_status,
+		voucher.lifecycle_state === "active",
 	);
-	const visibilityBadge = getVoucherVisibilityBadgeMeta(isArchived);
 	const type = voucher.voucher_type;
 	const value = voucher.value;
 
@@ -70,11 +65,6 @@ export function VoucherCard({
 							<Badge variant={activeStatusBadge.variant}>
 								{activeStatusBadge.label}
 							</Badge>
-							{isArchived && (
-								<Badge variant={visibilityBadge.variant}>
-									{visibilityBadge.label}
-								</Badge>
-							)}
 						</div>
 						<Button
 							variant="ghost"
