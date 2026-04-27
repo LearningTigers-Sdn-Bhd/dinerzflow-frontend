@@ -43,7 +43,7 @@ export function CustomerActionMenu({
 	};
 	actions: CustomerActionHandlers;
 }) {
-	const isArchived = customer.deleted_at !== null;
+	const isArchived = customer.lifecycle_state === "archived";
 
 	if (
 		!permissions.canEditCustomers &&

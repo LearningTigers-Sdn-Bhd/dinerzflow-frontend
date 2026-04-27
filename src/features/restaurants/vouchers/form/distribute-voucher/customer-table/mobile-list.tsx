@@ -33,7 +33,7 @@ export function CustomersPickerMobileList({
 			{rows.map((row) => {
 				const customer = row.original;
 				const canSelect = row.getCanSelect();
-				const owned = ownershipMap.get(customer.public_id) ?? [];
+				const owned = ownershipMap.get(customer.id) ?? [];
 
 				return (
 					<Card
@@ -77,7 +77,7 @@ export function CustomersPickerMobileList({
 							</div>
 
 							<div className="mt-3 flex flex-wrap items-center gap-2">
-								{customer.deleted_at ? (
+								{customer.lifecycle_state === "archived" ? (
 									<Badge variant="secondary">Archived</Badge>
 								) : (
 									<Badge variant="default">Active</Badge>

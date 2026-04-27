@@ -13,7 +13,7 @@ export function SectionDropdown() {
 	const { sections, activeSectionId, onSearchChange } = useReservations();
 
 	const activeSection = sections.find(
-		(section) => section.public_id === activeSectionId,
+		(section) => section.id === activeSectionId,
 	);
 
 	return (
@@ -38,10 +38,7 @@ export function SectionDropdown() {
 					}
 				>
 					{sections.map((section) => (
-						<DropdownMenuRadioItem
-							key={section.public_id}
-							value={section.public_id}
-						>
+						<DropdownMenuRadioItem key={section.id} value={section.id}>
 							{section.name}
 						</DropdownMenuRadioItem>
 					))}

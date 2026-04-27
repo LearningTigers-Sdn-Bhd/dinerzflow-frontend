@@ -84,7 +84,7 @@ export function CustomersTable({
 		isFiltered: tableUrlState.isFiltered,
 	});
 
-	const getRowId = useCallback((row: Customer) => row.public_id, []);
+	const getRowId = useCallback((row: Customer) => row.id, []);
 
 	return (
 		<DataTableProvider

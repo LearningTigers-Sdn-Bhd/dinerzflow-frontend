@@ -30,7 +30,7 @@ export function RestaurantMemberForm({
 	const { isSystemStaff = false } = payload;
 	const form = useForm({
 		defaultValues: {
-			email: payload.initialData?.user_details.email ?? "",
+			email: payload.initialData?.user.email ?? "",
 			role: payload.initialData?.role ?? "member",
 		},
 		validators: {

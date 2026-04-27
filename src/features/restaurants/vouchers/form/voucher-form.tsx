@@ -50,7 +50,7 @@ export function VoucherForm({
 			value: payload.initialData?.value
 				? Number(payload.initialData.value)
 				: undefined,
-			active_status: payload.initialData?.active_status ?? true,
+			lifecycle_state: payload.initialData?.lifecycle_state ?? "active",
 			valid_from: utcIsoToLocalDateTime(
 				payload.initialData?.valid_from,
 				timezone,
@@ -315,13 +315,15 @@ export function VoucherForm({
 			</form.Field>
 
 			{/* Active Status */}
-			<form.Field name="active_status">
+			<form.Field name="lifecycle_state">
 				{(field) => (
-					<div className="mt-4 flex items-center gap-2 border-t pt-2 pt-4">
+					<div className="mt-4 flex items-center gap-2 border-t pt-4">
 						<Switch
 							id={field.name}
-							checked={field.state.value}
-							onCheckedChange={field.handleChange}
+							checked={field.state.value === "active"}
+							onCheckedChange={(checked) =>
+								field.handleChange(checked ? "active" : "archived")
+							}
 						/>
 						<Label htmlFor={field.name}>Active Status</Label>
 					</div>

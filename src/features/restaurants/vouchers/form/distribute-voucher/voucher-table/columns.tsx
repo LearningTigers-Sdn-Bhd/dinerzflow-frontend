@@ -102,12 +102,12 @@ export const voucherColumns: ColumnDef<Voucher>[] = [
 		},
 	},
 	{
-		accessorKey: "active_status",
+		accessorKey: "lifecycle_state",
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="Status" />
 		),
 		cell: ({ row }) => {
-			const isActive = row.original.active_status;
+			const isActive = row.original.lifecycle_state === "active";
 			const statusBadge = getVoucherActiveStatusBadgeMeta(isActive);
 			return <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>;
 		},

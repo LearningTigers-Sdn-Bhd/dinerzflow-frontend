@@ -32,7 +32,7 @@ export function useVoucherTableState({
 		[selectedIds],
 	);
 
-	const getRowId = useCallback((row: Voucher) => row.public_id, []);
+	const getRowId = useCallback((row: Voucher) => row.id, []);
 
 	const onRowSelectionChange: OnChangeFn<RowSelectionState> = useCallback(
 		(updater) => {
@@ -43,7 +43,7 @@ export function useVoucherTableState({
 			for (const [id, selected] of Object.entries(next)) {
 				if (selected) {
 					if (!updated.has(id)) {
-						const voucher = vouchers.find((v) => v.public_id === id);
+						const voucher = vouchers.find((v) => v.id === id);
 						if (voucher) updated.set(id, voucher);
 					}
 				} else {
@@ -52,8 +52,8 @@ export function useVoucherTableState({
 			}
 
 			for (const v of vouchers) {
-				if (!next[v.public_id]) {
-					updated.delete(v.public_id);
+				if (!next[v.id]) {
+					updated.delete(v.id);
 				}
 			}
 

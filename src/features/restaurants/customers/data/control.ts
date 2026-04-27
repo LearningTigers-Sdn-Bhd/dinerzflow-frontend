@@ -17,7 +17,7 @@ export const customersTableConfig: DataTableConfig = {
 	},
 	filters: [
 		{
-			columnId: "status",
+			columnId: "lifecycle_state",
 			title: "Status",
 			variant: "single",
 			options: [

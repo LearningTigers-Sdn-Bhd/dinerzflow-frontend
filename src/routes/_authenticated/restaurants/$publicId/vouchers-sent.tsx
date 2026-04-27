@@ -8,11 +8,11 @@ import { zodValidator } from "@tanstack/zod-adapter";
 import { useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
-import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { VoucherBatchRecipientsModal } from "@/features/restaurants/voucher-batches/expanded-row/recipients-modal";
 import { VoucherBatchesHeader } from "@/features/restaurants/voucher-batches/header";
 import { VoucherBatchesActionsProvider } from "@/features/restaurants/voucher-batches/voucher-batches-actions-context";
 import { VoucherBatchesTable } from "@/features/restaurants/voucher-batches/voucher-batches-table";
+import { useVoucherPermissions } from "@/features/restaurants/vouchers/hooks/use-voucher-permissions";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useModal } from "@/hooks/use-modal";
 import { isForbiddenOrNotFoundError } from "@/lib/http-error";
@@ -81,7 +81,7 @@ function VouchersSentPageComponent() {
 		restaurantQueryOptions(publicId),
 	);
 	const restaurant = restaurantData.data;
-	const permissions = useRestaurantPermissions(restaurant);
+	const permissions = useVoucherPermissions(restaurant.id);
 
 	// Basic check: if they can view vouchers, they can view sent vouchers
 	if (!permissions.canViewVouchers) {

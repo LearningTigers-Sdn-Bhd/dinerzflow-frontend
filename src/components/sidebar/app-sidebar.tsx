@@ -9,29 +9,23 @@ import {
 	SidebarRail,
 } from "@/components/ui/sidebar";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useSystemPermissions } from "@/hooks/use-permissions";
 import { restaurantsQueryOptions } from "@/server/api/restaurants";
 import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 import { Header } from "./header";
 import { NavMain } from "./nav-main";
 import { NavUser, UserInfo } from "./nav-user";
-import {
-	filterNavItemsByAccess,
-	mapAppRole,
-	navMainItems,
-} from "./sidebar-data";
+import { filterNavItemsByAccess, navMainItems } from "./sidebar-data";
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 	const { session } = useAuth();
 	const { isBelowTablet } = useMediaQuery();
-	const userRole = useMemo(
-		() => mapAppRole(session?.role ?? ""),
-		[session?.role],
-	);
+	const { has: hasPermission } = useSystemPermissions();
 
 	const { data: restaurantsResponse } = useQuery({
 		...restaurantsQueryOptions({
 			...restaurantSearchDefaults,
-			status: "all",
+			lifecycle_state: "all",
 			per_page: 1,
 		}),
 		enabled: Boolean(session),
@@ -39,8 +33,13 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 	const hasEligibleRestaurant = (restaurantsResponse?.data?.length ?? 0) > 0;
 
 	const filteredNavMainItems = useMemo(
-		() => filterNavItemsByAccess(navMainItems, userRole, hasEligibleRestaurant),
-		[userRole, hasEligibleRestaurant],
+		() =>
+			filterNavItemsByAccess(
+				navMainItems,
+				hasPermission,
+				hasEligibleRestaurant,
+			),
+		[hasPermission, hasEligibleRestaurant],
 	);
 	// const filteredToolsItems = useMemo(
 	// 	() =>

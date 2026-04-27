@@ -11,7 +11,10 @@ import {
 	useState,
 } from "react";
 import { toast } from "sonner";
-import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
+import {
+	type ReservationPermissions,
+	useReservationPermissions,
+} from "@/features/restaurants/table-reservations/hooks/use-reservation-permissions";
 import { useModal } from "@/hooks/use-modal";
 import { addDaysInZone, UI_TIME_ZONE } from "@/lib/datetime";
 import type { Restaurant } from "@/server/api/restaurants/schema";
@@ -42,7 +45,7 @@ import type { ReservationSearchValues } from "../search";
 interface ReservationsDataContextValue {
 	publicId: string;
 	restaurant: Restaurant;
-	permissions: ReturnType<typeof useRestaurantPermissions>;
+	permissions: ReservationPermissions;
 	sections: Section[];
 	tables: Table[];
 	reservations: Reservation[];
@@ -134,7 +137,7 @@ export function ReservationsProvider({
 	const [openTableId, setOpenTableId] = useState<number | null>(null);
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 	const queryClient = useQueryClient();
-	const permissions = useRestaurantPermissions(restaurant);
+	const permissions = useReservationPermissions(restaurant.id);
 	const { open } = useModal();
 
 	const activeSectionId = search.section_id;
@@ -190,7 +193,7 @@ export function ReservationsProvider({
 	}, [reservations]);
 
 	const activeSection = useMemo(
-		() => sections.find((s) => s.public_id === activeSectionId),
+		() => sections.find((s) => s.id === activeSectionId),
 		[sections, activeSectionId],
 	);
 

@@ -55,7 +55,7 @@ export function DistributeVoucherModal({
 		setIsSubmitting(true);
 		try {
 			const res = await distributeVoucherToAllFn({
-				data: { restaurantId, id: voucher.public_id },
+				data: { restaurantId, id: voucher.id },
 			});
 			if (res.success) {
 				queryClient.invalidateQueries({

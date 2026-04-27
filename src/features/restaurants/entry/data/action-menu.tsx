@@ -25,7 +25,7 @@ export function RestaurantActionMenu({
 	restaurant: Restaurant;
 	actions: RestaurantActionHandlers;
 }) {
-	const isArchived = restaurant.deleted_at !== null;
+	const isArchived = restaurant.lifecycle_state === "archived";
 
 	return (
 		<DropdownMenu>

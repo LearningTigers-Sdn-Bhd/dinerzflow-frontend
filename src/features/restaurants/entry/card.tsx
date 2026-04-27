@@ -20,8 +20,6 @@ export function RestaurantCard({
 	className,
 	...props
 }: RestaurantCardProps) {
-	const isArchived = restaurant.deleted_at !== null;
-
 	return (
 		<Card className={cn("overflow-hidden bg-card", className)} {...props}>
 			<CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2">
@@ -41,11 +39,14 @@ export function RestaurantCard({
 						{restaurant.description || "No description"}
 					</div>
 					<div className="flex items-center gap-2">
-						<Badge variant={isArchived ? "outline" : "default"}>
-							{isArchived ? "Archived" : "Visible"}
-						</Badge>
-						<Badge variant={restaurant.active_status ? "default" : "secondary"}>
-							{restaurant.active_status ? "Active" : "Inactive"}
+						<Badge
+							variant={
+								restaurant.lifecycle_state === "active"
+									? "default"
+									: "secondary"
+							}
+						>
+							{restaurant.lifecycle_state === "active" ? "Active" : "Archived"}
 						</Badge>
 					</div>
 				</div>

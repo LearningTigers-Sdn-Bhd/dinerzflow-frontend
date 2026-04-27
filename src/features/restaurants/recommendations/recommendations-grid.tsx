@@ -67,10 +67,10 @@ export function RecommendationsGrid({
 		if (!over || active.id === over.id) return;
 
 		const oldIndex = orderedRecommendations.findIndex(
-			(item) => item.public_id === active.id,
+			(item) => item.id === active.id,
 		);
 		const newIndex = orderedRecommendations.findIndex(
-			(item) => item.public_id === over.id,
+			(item) => item.id === over.id,
 		);
 
 		if (oldIndex < 0 || newIndex < 0) return;
@@ -78,7 +78,7 @@ export function RecommendationsGrid({
 		const reordered = arrayMove(orderedRecommendations, oldIndex, newIndex);
 
 		try {
-			await reorderRecommendations(reordered.map((item) => item.public_id));
+			await reorderRecommendations(reordered.map((item) => item.id));
 		} catch {
 			toast.error("Failed to reorder recommendations");
 		}
@@ -102,14 +102,14 @@ export function RecommendationsGrid({
 		>
 			<SortableContext
 				items={orderedRecommendations.map(
-					(recommendation) => recommendation.public_id,
+					(recommendation) => recommendation.id,
 				)}
 				strategy={rectSortingStrategy}
 			>
 				<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 					{orderedRecommendations.map((recommendation) => (
 						<RecommendationCard
-							key={recommendation.public_id}
+							key={recommendation.id}
 							recommendation={recommendation}
 							canDrag={permissions.canEditRecommendations}
 						/>
@@ -137,7 +137,7 @@ function RecommendationCard({
 		transition,
 		isDragging,
 	} = useSortable({
-		id: recommendation.public_id,
+		id: recommendation.id,
 		disabled: !canDrag,
 	});
 

@@ -3,7 +3,7 @@ import type {
 	ReservationConfigFormOutput,
 	ReservationFeatureConfig,
 } from "@/server/api/table-reservations/schema";
-import ky from "@/server/lib/ky";
+import { apiRequest } from "@/server/lib/api-client";
 import {
 	getApiBaseUrl,
 	getAuthJsonHeaders,
@@ -19,32 +19,6 @@ import {
 	restaurantFeatureDetailSchema,
 	restaurantSchema,
 } from "./schema";
-
-type RestaurantsIndexRawResponse = {
-	success?: boolean;
-	data: Restaurant[];
-	meta?: {
-		current_page?: number;
-		total_pages?: number;
-		total_count?: number;
-		per_page?: number;
-		page?: number;
-		totalPages?: number;
-		total?: number;
-		limit?: number;
-	};
-};
-
-function normalizePaginationMeta(
-	meta: RestaurantsIndexRawResponse["meta"],
-): PaginationMeta {
-	return {
-		page: meta?.current_page ?? meta?.page ?? 1,
-		totalPages: meta?.total_pages ?? meta?.totalPages ?? 1,
-		total: meta?.total_count ?? meta?.total ?? 0,
-		limit: meta?.per_page ?? meta?.limit ?? 10,
-	};
-}
 
 export function buildRestaurantFormData(
 	values: RestaurantMutationOutput,
@@ -75,19 +49,18 @@ export const getRestaurantsFn = createServerFn({ method: "GET" })
 				if (value !== undefined) searchParams.append(key, String(value));
 			}
 
-			const response = await ky.get(
-				`${getApiBaseUrl()}/api/v1/restaurants?${searchParams}`,
+			const result = await apiRequest.get<Restaurant[]>(
+				`${getApiBaseUrl()}/api/v2/restaurants?${searchParams}`,
 				{
 					headers: getAuthJsonHeaders(),
 				},
 			);
-			const raw = await response.json<RestaurantsIndexRawResponse>();
 
 			return {
-				data: (raw.data ?? []).map((restaurant) =>
+				data: (result.data ?? []).map((restaurant) =>
 					restaurantSchema.parse(restaurant),
 				),
-				meta: normalizePaginationMeta(raw.meta),
+				meta: result.meta as PaginationMeta,
 			};
 		},
 	);
@@ -95,37 +68,42 @@ export const getRestaurantsFn = createServerFn({ method: "GET" })
 export const getRestaurantFn = createServerFn({ method: "GET" })
 	.inputValidator((id: string) => id)
 	.handler(async ({ data: id }): Promise<{ data: Restaurant }> => {
-		const response = await ky
-			.get(`${getApiBaseUrl()}/api/v1/restaurants/${id}`, {
+		const result = await apiRequest.get<Restaurant>(
+			`${getApiBaseUrl()}/api/v2/restaurants/${id}`,
+			{
 				headers: getAuthJsonHeaders(),
-			})
-			.json<{ data: Restaurant }>();
+			},
+		);
 
 		return {
-			data: restaurantSchema.parse(response.data),
+			data: restaurantSchema.parse(result.data),
 		};
 	});
 
 export const getPublicRestaurantFn = createServerFn({ method: "GET" })
 	.inputValidator((id: string) => id)
 	.handler(async ({ data: id }): Promise<{ data: Restaurant }> => {
-		return ky
-			.get(`${getApiBaseUrl()}/api/v1/apidocs/restaurants/${id}`, {
+		const result = await apiRequest.get<Restaurant>(
+			`${getApiBaseUrl()}/api/v2/public/api-docs/restaurants/${id}`,
+			{
 				headers: getJsonHeaders(),
-			})
-			.json();
+			},
+		);
+		return { data: result.data };
 	});
 
 export const createRestaurantFn = createServerFn({ method: "POST" })
 	.inputValidator((data: unknown) => data as FormData)
 	.handler(async ({ data: formData }): Promise<{ data: Restaurant }> => {
 		const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
-		return ky
-			.post(`${getApiBaseUrl()}/api/v1/restaurants`, {
+		const result = await apiRequest.post<Restaurant>(
+			`${getApiBaseUrl()}/api/v2/restaurants`,
+			{
 				headers,
 				body: formData,
-			})
-			.json();
+			},
+		);
+		return { data: result.data };
 	});
 
 export const updateRestaurantFn = createServerFn({ method: "POST" })
@@ -133,12 +111,14 @@ export const updateRestaurantFn = createServerFn({ method: "POST" })
 	.handler(async ({ data: formData }): Promise<{ data: Restaurant }> => {
 		const id = formData.get("id") as string;
 		const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
-		return ky
-			.patch(`${getApiBaseUrl()}/api/v1/restaurants/${id}`, {
+		const result = await apiRequest.patch<Restaurant>(
+			`${getApiBaseUrl()}/api/v2/restaurants/${id}`,
+			{
 				headers,
 				body: formData,
-			})
-			.json();
+			},
+		);
+		return { data: result.data };
 	});
 
 export const getRestaurantFeatureFn = createServerFn({ method: "GET" })
@@ -146,17 +126,15 @@ export const getRestaurantFeatureFn = createServerFn({ method: "GET" })
 		(data: { restaurantId: string; feature: RestaurantFeatureName }) => data,
 	)
 	.handler(async ({ data }): Promise<RestaurantFeatureResponse> => {
-		const response = await ky
-			.get(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/features/${data.feature}`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json<RestaurantFeatureResponse>();
+		const result = await apiRequest.get<RestaurantFeatureDetail>(
+			`${getApiBaseUrl()}/api/v2/restaurants/${data.restaurantId}/features/${data.feature}`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
 
 		return {
-			data: restaurantFeatureDetailSchema.parse(response.data),
+			data: restaurantFeatureDetailSchema.parse(result.data),
 		};
 	});
 
@@ -164,11 +142,12 @@ export const getRestaurantFeaturesFn = createServerFn({ method: "GET" })
 	.inputValidator((restaurantId: string) => restaurantId)
 	.handler(
 		async ({ data: restaurantId }): Promise<RestaurantFeaturesResponse> => {
-			return ky
-				.get(`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/features`, {
-					headers: getAuthJsonHeaders(),
-				})
-				.json<RestaurantFeaturesResponse>();
+			const result = await apiRequest.get<
+				Array<{ feature: RestaurantFeatureName; enabled: boolean }>
+			>(`${getApiBaseUrl()}/api/v2/restaurants/${restaurantId}/features`, {
+				headers: getAuthJsonHeaders(),
+			});
+			return { data: result.data };
 		},
 	);
 
@@ -181,23 +160,18 @@ export const createRestaurantFeatureFn = createServerFn({ method: "POST" })
 		}) => data,
 	)
 	.handler(async ({ data }): Promise<RestaurantFeatureResponse> => {
-		const response = await ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/features`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: {
-						feature: {
-							feature: data.feature,
-							...(data.config ? { config: data.config } : {}),
-						},
-					},
+		const result = await apiRequest.put<RestaurantFeatureDetail>(
+			`${getApiBaseUrl()}/api/v2/restaurants/${data.restaurantId}/features/${data.feature}`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					config: data.config || {},
 				},
-			)
-			.json<RestaurantFeatureResponse>();
+			},
+		);
 
 		return {
-			data: restaurantFeatureDetailSchema.parse(response.data),
+			data: restaurantFeatureDetailSchema.parse(result.data),
 		};
 	});
 
@@ -210,22 +184,18 @@ export const updateRestaurantFeatureFn = createServerFn({ method: "POST" })
 		}) => data,
 	)
 	.handler(async ({ data }): Promise<RestaurantFeatureResponse> => {
-		const response = await ky
-			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/features/${data.feature}`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: {
-						feature: {
-							config: data.config,
-						},
-					},
+		const result = await apiRequest.put<RestaurantFeatureDetail>(
+			`${getApiBaseUrl()}/api/v2/restaurants/${data.restaurantId}/features/${data.feature}`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					config: data.config,
 				},
-			)
-			.json<RestaurantFeatureResponse>();
+			},
+		);
 
 		return {
-			data: restaurantFeatureDetailSchema.parse(response.data),
+			data: restaurantFeatureDetailSchema.parse(result.data),
 		};
 	});
 
@@ -242,60 +212,58 @@ export const disableRestaurantFeatureFn = createServerFn({ method: "POST" })
 		if (data.wipe) searchParams.set("wipe", "true");
 
 		const suffix = searchParams.size > 0 ? `?${searchParams}` : "";
-		const response = await ky
-			.delete(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/features/${data.feature}${suffix}`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json<RestaurantFeatureResponse>();
+		const result = await apiRequest.delete<RestaurantFeatureDetail>(
+			`${getApiBaseUrl()}/api/v2/restaurants/${data.restaurantId}/features/${data.feature}${suffix}`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
 
 		return {
-			data: restaurantFeatureDetailSchema.parse(response.data),
+			data: restaurantFeatureDetailSchema.parse(result.data),
 		};
 	});
 
 export const archiveRestaurantFn = createServerFn({ method: "POST" })
 	.inputValidator((id: string) => id)
 	.handler(async ({ data: id }): Promise<{ success: boolean }> => {
-		return ky
-			.delete(`${getApiBaseUrl()}/api/v1/restaurants/${id}`, {
-				headers: getAuthJsonHeaders(),
-			})
-			.json();
+		await apiRequest.delete(`${getApiBaseUrl()}/api/v2/restaurants/${id}`, {
+			headers: getAuthJsonHeaders(),
+		});
+		return { success: true };
 	});
 
 export const restoreRestaurantFn = createServerFn({ method: "POST" })
 	.inputValidator((id: string) => id)
 	.handler(async ({ data: id }): Promise<{ success: boolean }> => {
-		return ky
-			.patch(`${getApiBaseUrl()}/api/v1/restaurants/${id}/restore`, {
-				headers: getAuthJsonHeaders(),
-			})
-			.json();
+		await apiRequest.patch(`${getApiBaseUrl()}/api/v2/restaurants/${id}`, {
+			headers: getAuthJsonHeaders(),
+			json: { lifecycle_state: "active" },
+		});
+		return { success: true };
 	});
 
 export const forceDeleteRestaurantFn = createServerFn({ method: "POST" })
 	.inputValidator((id: string) => id)
 	.handler(async ({ data: id }): Promise<{ success: boolean }> => {
-		return ky
-			.delete(`${getApiBaseUrl()}/api/v1/restaurants/${id}/force_delete`, {
-				headers: getAuthJsonHeaders(),
-			})
-			.json();
+		await apiRequest.post(`${getApiBaseUrl()}/api/v2/restaurants/${id}/purge`, {
+			headers: getAuthJsonHeaders(),
+		});
+		return { success: true };
 	});
 
 export const bulkArchiveRestaurantsFn = createServerFn({ method: "POST" })
 	.inputValidator((ids: string[]) => ids)
 	.handler(
 		async ({ data: ids }): Promise<{ success: boolean; message: string }> => {
-			return ky
-				.post(`${getApiBaseUrl()}/api/v1/restaurants/bulk_archive`, {
+			await apiRequest.patch(
+				`${getApiBaseUrl()}/api/v2/restaurants/bulk/lifecycle`,
+				{
 					headers: getAuthJsonHeaders(),
-					json: { ids },
-				})
-				.json();
+					json: { ids, lifecycle_state: "archived" },
+				},
+			);
+			return { success: true, message: "Restaurants archived" };
 		},
 	);
 
@@ -303,12 +271,14 @@ export const bulkRestoreRestaurantsFn = createServerFn({ method: "POST" })
 	.inputValidator((ids: string[]) => ids)
 	.handler(
 		async ({ data: ids }): Promise<{ success: boolean; message: string }> => {
-			return ky
-				.post(`${getApiBaseUrl()}/api/v1/restaurants/bulk_restore`, {
+			await apiRequest.patch(
+				`${getApiBaseUrl()}/api/v2/restaurants/bulk/lifecycle`,
+				{
 					headers: getAuthJsonHeaders(),
-					json: { ids },
-				})
-				.json();
+					json: { ids, lifecycle_state: "active" },
+				},
+			);
+			return { success: true, message: "Restaurants restored" };
 		},
 	);
 
@@ -316,12 +286,14 @@ export const bulkForceDeleteRestaurantsFn = createServerFn({ method: "POST" })
 	.inputValidator((ids: string[]) => ids)
 	.handler(
 		async ({ data: ids }): Promise<{ success: boolean; message: string }> => {
-			return ky
-				.delete(`${getApiBaseUrl()}/api/v1/restaurants/bulk_force_delete`, {
+			await apiRequest.post(
+				`${getApiBaseUrl()}/api/v2/restaurants/bulk/purge`,
+				{
 					headers: getAuthJsonHeaders(),
 					json: { ids },
-				})
-				.json();
+				},
+			);
+			return { success: true, message: "Restaurants purged" };
 		},
 	);
 
@@ -334,7 +306,7 @@ export interface UpdateConfigResponse {
 
 /**
  * Update the config for the table_reservation feature of a restaurant.
- * Sends a PATCH to /api/v1/restaurants/:id/reservations/config
+ * Sends a PATCH to /api/v2/tables/management/reservation-settings
  */
 export const updateReservationConfigFn = createServerFn({ method: "POST" })
 	.inputValidator(
@@ -342,16 +314,15 @@ export const updateReservationConfigFn = createServerFn({ method: "POST" })
 			data,
 	)
 	.handler(async ({ data }): Promise<UpdateConfigResponse> => {
-		const { restaurantId, config } = data;
-		return ky
-			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/reservations/config`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: {
-						table_reservation_config: { config },
-					},
-				},
-			)
-			.json();
+		const result = await apiRequest.patch<{
+			id: number;
+			config: ReservationFeatureConfig;
+		}>(`${getApiBaseUrl()}/api/v2/tables/management/reservation-settings`, {
+			headers: getAuthJsonHeaders(),
+			json: {
+				restaurant_id: data.restaurantId,
+				config: data.config,
+			},
+		});
+		return { data: result.data };
 	});

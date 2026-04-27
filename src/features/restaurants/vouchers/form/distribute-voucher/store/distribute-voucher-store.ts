@@ -32,7 +32,7 @@ export function createDistributeVoucherStore(initialVouchers?: Voucher[]) {
 		step: initialVouchers && initialVouchers.length > 0 ? 2 : 1,
 		isSubmitting: false,
 		selectedVouchers: new Map(
-			initialVouchers?.map((voucher) => [voucher.public_id, voucher]) ?? [],
+			initialVouchers?.map((voucher) => [voucher.id, voucher]) ?? [],
 		),
 		selectedCustomers: new Map(),
 		manualSelections: new Map(),

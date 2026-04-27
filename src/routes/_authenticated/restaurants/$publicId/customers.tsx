@@ -11,17 +11,16 @@ import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { CustomersActionsProvider } from "@/features/restaurants/customers/customers-actions-context";
 import { CustomersHeader } from "@/features/restaurants/customers/customers-header";
 import { CustomersTable } from "@/features/restaurants/customers/customers-table";
+import { useCustomerPermissions } from "@/features/restaurants/customers/hooks/use-customer-permissions";
 import { CustomerLoyaltyPointsModal } from "@/features/restaurants/customers/modal/customer-loyalty-points-modal";
 import { ExportSpreadsheetsModal } from "@/features/restaurants/customers/modal/export-spreadsheets-modal";
 import { ImportCustomersModal } from "@/features/restaurants/customers/modal/import-customers-modal";
 import { ReviewModal } from "@/features/restaurants/customers/modal/review-modal";
 import { VouchersModal } from "@/features/restaurants/customers/modal/vouchers-modal";
-import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { useModal } from "@/hooks/use-modal";
 import { createLazyFormModal } from "@/lib/create-lazy-form-modal";
 import { isForbiddenOrNotFoundError } from "@/lib/http-error";
-import { sessionQueryOptions } from "@/server/api/auth/query";
 import type { Customer, CustomerFormOutput } from "@/server/api/customers";
 import {
 	archiveCustomer,
@@ -38,6 +37,10 @@ import {
 	customerSearchDefaults,
 	customerSearchSchema,
 } from "@/server/api/customers/schema";
+import {
+	hasRestaurantPermission,
+	permissionsQueryOptions,
+} from "@/server/api/permissions";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 
@@ -49,21 +52,6 @@ const LazyCustomerForm = lazy(() =>
 
 const CustomerFormModal = createLazyFormModal(LazyCustomerForm);
 
-function canViewCustomers(
-	sessionRole: string | undefined,
-	restaurantRole: string | null | undefined,
-) {
-	const isSystemStaff =
-		sessionRole === "super_admin" || sessionRole === "admin";
-	const isOrganizer = sessionRole === "organizer";
-	const isRestaurantRoleAllowed =
-		restaurantRole === "restaurant_owner" ||
-		restaurantRole === "restaurant_admin" ||
-		restaurantRole === "restaurant_member";
-
-	return isSystemStaff || isOrganizer || isRestaurantRoleAllowed;
-}
-
 export const Route = createFileRoute(
 	"/_authenticated/restaurants/$publicId/customers",
 )({
@@ -74,17 +62,15 @@ export const Route = createFileRoute(
 	loaderDeps: ({ search }) => ({ search }),
 	loader: async ({ context, params, deps }) => {
 		try {
-			const session =
-				await context.queryClient.ensureQueryData(sessionQueryOptions);
+			const permissions = await context.queryClient.ensureQueryData(
+				permissionsQueryOptions,
+			);
 			const restaurantResponse = await context.queryClient.ensureQueryData(
 				restaurantQueryOptions(params.publicId),
 			);
 
 			if (
-				!canViewCustomers(
-					session?.role,
-					restaurantResponse.data.current_user_role,
-				)
+				!hasRestaurantPermission(permissions, params.publicId, "customers:view")
 			) {
 				throw redirect({
 					to: "/restaurants/$publicId",
@@ -128,7 +114,7 @@ function CustomersPageComponent() {
 		restaurantQueryOptions(publicId),
 	);
 	const restaurant = restaurantData.data;
-	const permissions = useRestaurantPermissions(restaurant);
+	const permissions = useCustomerPermissions(restaurant.id);
 
 	if (!permissions.canViewCustomers) {
 		throw redirect({
@@ -172,7 +158,7 @@ function CustomersPageComponent() {
 						initialData: customer,
 						onSubmit: async (values: CustomerFormOutput) => {
 							await updateCustomer(publicId, {
-								id: customer.public_id,
+								id: customer.id,
 								values,
 							});
 							toast.success("Customer updated successfully");
@@ -192,7 +178,7 @@ function CustomersPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Archive",
 						onConfirm: async () => {
-							await archiveCustomer(publicId, customer.public_id);
+							await archiveCustomer(publicId, customer.id);
 							toast.success("Customer archived successfully");
 						},
 					},
@@ -208,7 +194,7 @@ function CustomersPageComponent() {
 					payload: {
 						confirmLabel: "Restore",
 						onConfirm: async () => {
-							await restoreCustomer(publicId, customer.public_id);
+							await restoreCustomer(publicId, customer.id);
 							toast.success("Customer restored successfully");
 						},
 					},
@@ -225,7 +211,7 @@ function CustomersPageComponent() {
 						variant: "destructive",
 						confirmLabel: "Delete Permanently",
 						onConfirm: async () => {
-							await forceDeleteCustomer(publicId, customer.public_id);
+							await forceDeleteCustomer(publicId, customer.id);
 							toast.success("Customer permanently deleted");
 						},
 					},

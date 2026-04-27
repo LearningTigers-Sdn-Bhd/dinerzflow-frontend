@@ -6,10 +6,10 @@ export function useUpdateProfileImageMutation() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: (image: File | string | null) => {
+		mutationFn: async (image: File | string | null) => {
 			if (typeof image === "string") {
 				// If it's a string (URL), we don't need to update it on the backend
-				return Promise.resolve({ success: true, data: { image_url: image } });
+				return { success: true, data: { image_url: image } };
 			}
 			const formData = new FormData();
 			if (image instanceof File) {

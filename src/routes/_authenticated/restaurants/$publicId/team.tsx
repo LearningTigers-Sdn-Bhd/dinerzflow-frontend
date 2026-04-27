@@ -8,8 +8,8 @@ import { zodValidator } from "@tanstack/zod-adapter";
 import { lazy, useMemo } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
-import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
 import { RestaurantTeamHeader } from "@/features/restaurants/restaurant-team/header";
+import { useTeamPermissions } from "@/features/restaurants/restaurant-team/hooks/use-team-permissions";
 import { RestaurantTeamProvider } from "@/features/restaurants/restaurant-team/restaurant-team-context";
 import { RestaurantTeamTable } from "@/features/restaurants/restaurant-team/table";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
@@ -99,7 +99,7 @@ function RouteComponent() {
 	);
 	const restaurant = restaurantData.data;
 	const { isSystemStaff, canAssignMember, canCreateMember, canManageMember } =
-		useRestaurantPermissions(restaurant);
+		useTeamPermissions(restaurant.id);
 
 	const { data: teamResponse } = useSuspenseQuery(
 		restaurantTeamQueryOptions(publicId, search),
@@ -167,7 +167,7 @@ function RouteComponent() {
 
 				open({
 					title: "Edit Role",
-					description: `Update the role for ${member.user_details.name}.`,
+					description: `Update the role for ${member.user.name}.`,
 					Content: RestaurantMemberFormModal,
 					payload: {
 						publicId,
@@ -183,7 +183,7 @@ function RouteComponent() {
 								close();
 								open({
 									title: "Transfer Ownership?",
-									description: `"${existingOwner.user_details.name}" is the current owner. Proceeding will demote them to Admin and make "${member.user_details.name}" the new owner. This cannot be undone.`,
+									description: `"${existingOwner.user.name}" is the current owner. Proceeding will demote them to Admin and make "${member.user.name}" the new owner. This cannot be undone.`,
 									size: "sm",
 									Content: ConfirmModal,
 									payload: {
@@ -210,7 +210,7 @@ function RouteComponent() {
 			openRemoveConfirm: (member: RestaurantMember) => {
 				open({
 					title: "Remove Member?",
-					description: `Are you sure you want to remove "${member.user_details.name}" from this restaurant?`,
+					description: `Are you sure you want to remove "${member.user.name}" from this restaurant?`,
 					size: "sm",
 					Content: ConfirmModal,
 					payload: {

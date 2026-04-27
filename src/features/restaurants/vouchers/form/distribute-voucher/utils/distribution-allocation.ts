@@ -35,7 +35,7 @@ function isCustomerLinkedToVoucher(
 ) {
 	return (
 		ownedVoucherCodes.has(voucher.code) ||
-		ownedVoucherCodes.has(voucher.public_id) ||
+		ownedVoucherCodes.has(voucher.id) ||
 		ownedVoucherCodes.has(String(voucher.id))
 	);
 }
@@ -68,7 +68,7 @@ export function buildDistributionMatrix({
 	const rowsByCustomer = new Map<string, DistributionCell[]>();
 
 	for (const customer of customers) {
-		rowsByCustomer.set(customer.public_id, []);
+		rowsByCustomer.set(customer.id, []);
 	}
 
 	for (const voucher of vouchers) {
@@ -77,12 +77,12 @@ export function buildDistributionMatrix({
 		let currentlySending = 0;
 
 		for (const customer of customers) {
-			const key = buildCellKey(customer.public_id, voucher.public_id);
-			const owned = new Set(ownershipMap.get(customer.public_id) ?? []);
+			const key = buildCellKey(customer.id, voucher.id);
+			const owned = new Set(ownershipMap.get(customer.id) ?? []);
 			const isLinked = isCustomerLinkedToVoucher(owned, voucher);
 
 			if (isLinked) {
-				rowsByCustomer.get(customer.public_id)?.push({
+				rowsByCustomer.get(customer.id)?.push({
 					key,
 					customer,
 					voucher,
@@ -95,7 +95,7 @@ export function buildDistributionMatrix({
 			}
 
 			if (!isUnlimited && remaining <= 0) {
-				rowsByCustomer.get(customer.public_id)?.push({
+				rowsByCustomer.get(customer.id)?.push({
 					key,
 					customer,
 					voucher,
@@ -118,7 +118,7 @@ export function buildDistributionMatrix({
 				currentlySending += 1;
 			}
 
-			rowsByCustomer.get(customer.public_id)?.push({
+			rowsByCustomer.get(customer.id)?.push({
 				key,
 				customer,
 				voucher,
@@ -145,7 +145,7 @@ export function getVoucherSendingCount(
 
 		for (const cell of cells) {
 			if (
-				cell.voucher.public_id === voucherId &&
+				cell.voucher.id === voucherId &&
 				cell.status === "sending" &&
 				cell.checked
 			) {
@@ -164,7 +164,7 @@ export function buildVoucherDistributionCountsById(
 
 	for (const cells of matrix.values()) {
 		for (const cell of cells) {
-			const current = countsByVoucherId.get(cell.voucher.public_id) ?? {
+			const current = countsByVoucherId.get(cell.voucher.id) ?? {
 				sendingCount: 0,
 				skippedCount: 0,
 				reminderCount: 0,
@@ -178,7 +178,7 @@ export function buildVoucherDistributionCountsById(
 				current.skippedCount += 1;
 			}
 
-			countsByVoucherId.set(cell.voucher.public_id, current);
+			countsByVoucherId.set(cell.voucher.id, current);
 		}
 	}
 

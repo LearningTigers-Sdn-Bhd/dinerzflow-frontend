@@ -36,7 +36,7 @@ export function useCustomerTableState({
 		[selectedIds],
 	);
 
-	const getRowId = useCallback((row: Customer) => row.public_id, []);
+	const getRowId = useCallback((row: Customer) => row.id, []);
 
 	const onRowSelectionChange: OnChangeFn<RowSelectionState> = useCallback(
 		(updater) => {
@@ -47,7 +47,7 @@ export function useCustomerTableState({
 			for (const [id, selected] of Object.entries(next)) {
 				if (selected) {
 					if (!updated.has(id)) {
-						const customer = customers.find((c) => c.public_id === id);
+						const customer = customers.find((c) => c.id === id);
 						if (customer) updated.set(id, customer);
 					}
 				} else {
@@ -56,8 +56,8 @@ export function useCustomerTableState({
 			}
 
 			for (const c of customers) {
-				if (!next[c.public_id]) {
-					updated.delete(c.public_id);
+				if (!next[c.id]) {
+					updated.delete(c.id);
 				}
 			}
 

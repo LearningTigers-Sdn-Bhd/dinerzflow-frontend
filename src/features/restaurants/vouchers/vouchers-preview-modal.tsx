@@ -14,7 +14,7 @@ export function VoucherPreviewModal({
 }: ModalContentProps<VoucherPreviewPayload>) {
 	const [isLoading, setIsLoading] = useState(true);
 	const [hasLoadError, setHasLoadError] = useState(false);
-	const imageUrl = `/api/image/vouchers/preview/${payload.voucher.public_id}`;
+	const imageUrl = `/api/image/vouchers/preview/${payload.voucher.id}`;
 
 	const handleDownload = async () => {
 		try {
@@ -23,7 +23,7 @@ export function VoucherPreviewModal({
 			const url = window.URL.createObjectURL(blob);
 			const a = document.createElement("a");
 			a.href = url;
-			a.download = `voucher-${payload.voucher.code || payload.voucher.public_id}.png`;
+			a.download = `voucher-${payload.voucher.code || payload.voucher.id}.png`;
 			document.body.appendChild(a);
 			a.click();
 			window.URL.revokeObjectURL(url);

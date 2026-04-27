@@ -4,21 +4,19 @@ import { localToUtcIso, UI_TIME_ZONE } from "@/lib/datetime";
 export const voucherSearchDefaults = {
 	page: 1,
 	per_page: 10,
-	status: "active",
-	active_status: "all",
+	lifecycle_state: "active",
 	sort_by: "valid_from",
 	sort_order: "desc",
 } as const;
 
 export const voucherSchema = z.object({
-	id: z.number(),
-	public_id: z.string(),
+	id: z.string(),
 	name: z.string(),
 	code: z.string(),
 	description: z.string().nullable(),
 	voucher_type: z.enum(["percentage", "fixed", "free_items"]),
 	value: z.string().nullable(),
-	active_status: z.boolean(),
+	lifecycle_state: z.enum(["active", "archived", "purged"]).default("active"),
 	valid_from: z.string().nullable(),
 	valid_until: z.string().nullable(),
 	is_limited: z.boolean(),
@@ -29,7 +27,6 @@ export const voucherSchema = z.object({
 	available_count: z.number().nullable(),
 	max_redemption: z.number(),
 	is_public: z.boolean(),
-	deleted_at: z.string().nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
 	image_url: z.string().optional().nullable(),
@@ -44,7 +41,7 @@ export const voucherFormSchema = z
 		description: z.string().optional().nullable(),
 		voucher_type: z.enum(["percentage", "fixed", "free_items"]),
 		value: z.number().min(0, "Value must be positive").optional().nullable(),
-		active_status: z.boolean().default(true),
+		lifecycle_state: z.enum(["active", "archived", "purged"]).default("active"),
 		valid_from: z.string().optional().nullable(),
 		valid_until: z.string().optional().nullable(),
 		is_limited: z.boolean().default(false),
@@ -104,14 +101,10 @@ export const voucherSearchSchema = z.object({
 		.default(voucherSearchDefaults.per_page)
 		.catch(voucherSearchDefaults.per_page),
 	q: z.string().optional(),
-	status: z
+	lifecycle_state: z
 		.enum(["active", "archived", "all"])
-		.default(voucherSearchDefaults.status)
-		.catch(voucherSearchDefaults.status),
-	active_status: z
-		.enum(["active", "inactive", "all"])
-		.default(voucherSearchDefaults.active_status)
-		.catch(voucherSearchDefaults.active_status),
+		.default(voucherSearchDefaults.lifecycle_state)
+		.catch(voucherSearchDefaults.lifecycle_state),
 	sort_by: z
 		.string()
 		.default(voucherSearchDefaults.sort_by)

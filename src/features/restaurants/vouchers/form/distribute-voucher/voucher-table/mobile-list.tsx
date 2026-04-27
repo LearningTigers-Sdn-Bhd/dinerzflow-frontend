@@ -57,9 +57,13 @@ export function VoucherPickerMobileList() {
 
 							<div className="mt-3 flex flex-wrap items-center gap-2">
 								<Badge
-									variant={voucher.active_status ? "default" : "secondary"}
+									variant={
+										voucher.lifecycle_state === "active"
+											? "default"
+											: "secondary"
+									}
 								>
-									{voucher.active_status ? "Running" : "Closed"}
+									{voucher.lifecycle_state === "active" ? "Running" : "Closed"}
 								</Badge>
 								{voucher.is_limited ? (
 									<Badge

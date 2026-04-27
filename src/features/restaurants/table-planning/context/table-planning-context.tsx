@@ -8,7 +8,10 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
-import { useRestaurantPermissions } from "@/features/restaurants/hooks/use-restaurant-permissions";
+import {
+	type TablePlanningPermissions,
+	useTablePlanningPermissions,
+} from "@/features/restaurants/table-planning/hooks/use-table-planning-permissions";
 import { useModal } from "@/hooks/use-modal";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import {
@@ -34,7 +37,7 @@ import { useTablePlanningStore } from "../store";
 interface TablePlanningContextValue {
 	publicId: string;
 	restaurant: Restaurant;
-	permissions: ReturnType<typeof useRestaurantPermissions>;
+	permissions: TablePlanningPermissions;
 	sections: Section[];
 	activeSection: Section | undefined;
 
@@ -89,7 +92,7 @@ export function TablePlanningProvider({
 	children,
 }: TablePlanningProviderProps) {
 	const { open, close } = useModal();
-	const permissions = useRestaurantPermissions(restaurant);
+	const permissions = useTablePlanningPermissions(restaurant.id);
 
 	// Selective subscriptions — each slice only re-renders the provider when
 	// its specific value changes. Actions (setActiveSection, setEditMode,
@@ -106,7 +109,7 @@ export function TablePlanningProvider({
 		sectionsQueryOptions(publicId),
 	);
 	const sections = sectionsData.data;
-	const activeSection = sections.find((s) => s.public_id === activeSectionId);
+	const activeSection = sections.find((s) => s.id === activeSectionId);
 
 	// Mutations
 	const createSection = useCreateSectionMutation(publicId);
@@ -159,9 +162,7 @@ export function TablePlanningProvider({
 						const result = await createSection.mutateAsync(values);
 						toast.success("Section created");
 						useCanvasControlStore.getState().resetViewport();
-						useTablePlanningStore
-							.getState()
-							.setActiveSection(result.data.public_id);
+						useTablePlanningStore.getState().setActiveSection(result.data.id);
 						setEditingWidth(null);
 						setEditingHeight(null);
 						close();
@@ -188,7 +189,7 @@ export function TablePlanningProvider({
 					onSubmit: async (values: SectionFormOutput) => {
 						try {
 							await updateSection.mutateAsync({
-								id: section.public_id,
+								id: section.id,
 								values,
 							});
 							toast.success("Section updated");
@@ -214,9 +215,9 @@ export function TablePlanningProvider({
 					confirmLabel: "Delete",
 					onConfirm: async () => {
 						try {
-							await deleteSection.mutateAsync(section.public_id);
+							await deleteSection.mutateAsync(section.id);
 							toast.success("Section deleted");
-							if (activeSectionId === section.public_id) {
+							if (activeSectionId === section.id) {
 								useTablePlanningStore.getState().setActiveSection(null);
 								setEditingWidth(null);
 								setEditingHeight(null);
@@ -236,7 +237,7 @@ export function TablePlanningProvider({
 
 		try {
 			await updateSection.mutateAsync({
-				id: activeSection.public_id,
+				id: activeSection.id,
 				values: {
 					name: activeSection.name,
 					width: editingWidth ?? activeSection.width,

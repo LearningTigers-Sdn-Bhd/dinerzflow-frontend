@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import ky from "@/server/lib/ky";
+import { apiRequest } from "@/server/lib/api-client";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import {
 	type RestaurantRecommendation,
@@ -8,21 +8,23 @@ import {
 
 type ReorderRecommendationsInput = {
 	restaurantId: string;
-	orderedPublicIds: string[];
+	orderedIds: string[];
 };
 
 export const getRestaurantRecommendationsFn = createServerFn({ method: "GET" })
 	.inputValidator((restaurantId: string) => restaurantId)
 	.handler(
 		async ({ data: id }): Promise<{ data: RestaurantRecommendation[] }> => {
-			const response = await ky
-				.get(`${getApiBaseUrl()}/api/v1/restaurants/${id}/recommendations`, {
+			const result = await apiRequest.get<RestaurantRecommendation[]>(
+				`${getApiBaseUrl()}/api/v2/recommendations`,
+				{
 					headers: getAuthJsonHeaders(),
-				})
-				.json<{ data: RestaurantRecommendation[] }>();
+					searchParams: { restaurant_id: id },
+				},
+			);
 
 			return {
-				data: (response.data ?? []).map((r) =>
+				data: (result.data ?? []).map((r) =>
 					restaurantRecommendationSchema.parse(r),
 				),
 			};
@@ -33,24 +35,23 @@ export const createRestaurantRecommendationFn = createServerFn({
 	method: "POST",
 })
 	.inputValidator((data: unknown) => data as FormData)
-	.handler(async ({ data }): Promise<{ data: RestaurantRecommendation }> => {
-		const restaurantId = data.get("restaurant_id") as string;
-		const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
+	.handler(
+		async ({ data: formData }): Promise<{ data: RestaurantRecommendation }> => {
+			const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
 
-		const response = await ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/recommendations`,
+			const result = await apiRequest.post<RestaurantRecommendation>(
+				`${getApiBaseUrl()}/api/v2/recommendations`,
 				{
 					headers,
-					body: data,
+					body: formData,
 				},
-			)
-			.json<{ data: RestaurantRecommendation }>();
+			);
 
-		return {
-			data: restaurantRecommendationSchema.parse(response.data),
-		};
-	});
+			return {
+				data: restaurantRecommendationSchema.parse(result.data),
+			};
+		},
+	);
 
 export const updateRestaurantRecommendationFn = createServerFn({
 	method: "POST",
@@ -58,22 +59,19 @@ export const updateRestaurantRecommendationFn = createServerFn({
 	.inputValidator((data: unknown) => data as FormData)
 	.handler(
 		async ({ data: formData }): Promise<{ data: RestaurantRecommendation }> => {
-			const restaurantId = formData.get("restaurant_id") as string;
-			const publicId = formData.get("public_id") as string;
+			const id = formData.get("id") as string;
 			const { "Content-Type": _, ...headers } = getAuthJsonHeaders();
 
-			const response = await ky
-				.patch(
-					`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/recommendations/${publicId}`,
-					{
-						headers,
-						body: formData,
-					},
-				)
-				.json<{ data: RestaurantRecommendation }>();
+			const result = await apiRequest.patch<RestaurantRecommendation>(
+				`${getApiBaseUrl()}/api/v2/recommendations/${id}`,
+				{
+					headers,
+					body: formData,
+				},
+			);
 
 			return {
-				data: restaurantRecommendationSchema.parse(response.data),
+				data: restaurantRecommendationSchema.parse(result.data),
 			};
 		},
 	);
@@ -81,16 +79,16 @@ export const updateRestaurantRecommendationFn = createServerFn({
 export const deleteRestaurantRecommendationFn = createServerFn({
 	method: "POST",
 })
-	.inputValidator((data: { restaurantId: string; publicId: string }) => data)
+	.inputValidator((data: { restaurantId: string; id: string }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean }> => {
-		return ky
-			.delete(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/recommendations/${data.publicId}`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json();
+		await apiRequest.delete(
+			`${getApiBaseUrl()}/api/v2/recommendations/${data.id}`,
+			{
+				headers: getAuthJsonHeaders(),
+				searchParams: { restaurant_id: data.restaurantId },
+			},
+		);
+		return { success: true };
 	});
 
 export const reorderRestaurantRecommendationsFn = createServerFn({
@@ -98,20 +96,19 @@ export const reorderRestaurantRecommendationsFn = createServerFn({
 })
 	.inputValidator((data: ReorderRecommendationsInput) => data)
 	.handler(async ({ data }): Promise<{ data: RestaurantRecommendation[] }> => {
-		const response = await ky
-			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/recommendations/reorder`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: {
-						ordered_public_ids: data.orderedPublicIds,
-					},
+		const result = await apiRequest.patch<RestaurantRecommendation[]>(
+			`${getApiBaseUrl()}/api/v2/recommendations/order`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					restaurant_id: data.restaurantId,
+					ordered_public_ids: data.orderedIds,
 				},
-			)
-			.json<{ data: RestaurantRecommendation[] }>();
+			},
+		);
 
 		return {
-			data: (response.data ?? []).map((recommendation) =>
+			data: (result.data ?? []).map((recommendation) =>
 				restaurantRecommendationSchema.parse(recommendation),
 			),
 		};

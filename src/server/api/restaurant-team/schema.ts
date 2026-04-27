@@ -10,14 +10,17 @@ export const restaurantMemberSearchDefaults = {
 
 export const restaurantMemberSchema = z.object({
 	id: z.number(),
-	restaurant_id: z.number(),
+	restaurant_id: z.string(),
 	user_id: z.number(),
 	role: z.enum(["owner", "admin", "member"]),
 	created_at: z.string(),
 	updated_at: z.string(),
-	user_details: z.object({
+	user: z.object({
+		id: z.number(),
 		name: z.string(),
 		email: z.string(),
+		phone_number: z.string().nullable().optional(),
+		role: z.string().optional(),
 	}),
 });
 

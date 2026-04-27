@@ -1,8 +1,7 @@
 import { z } from "zod";
 
 export const sectionSchema = z.object({
-	id: z.number(),
-	public_id: z.string().uuid(),
+	id: z.string().uuid(),
 	name: z.string().min(1, "Name is required"),
 	width: z.number().int().positive(),
 	height: z.number().int().positive(),

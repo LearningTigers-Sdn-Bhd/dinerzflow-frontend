@@ -20,7 +20,7 @@ interface StatusMetaCardProps {
 }
 
 export function StatusMetaCard({ restaurant }: StatusMetaCardProps) {
-	const isArchived = restaurant.deleted_at !== null;
+	const isArchived = restaurant.lifecycle_state === "archived";
 	const {
 		permissions: { canEditRestaurant },
 		openArchiveConfirm,

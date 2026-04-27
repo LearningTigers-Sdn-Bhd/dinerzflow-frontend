@@ -1,10 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
-import ky from "@/server/lib/ky";
+import { apiRequest } from "@/server/lib/api-client";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 
 export interface CustomerVoucherResponse {
-	public_id: string;
+	id: string;
 	code: string;
 	distributed_at: string;
 
@@ -28,17 +28,19 @@ export const getCustomerVouchersFn = createServerFn({ method: "GET" })
 			data,
 		}): Promise<{ success: boolean; vouchers: CustomerVoucherResponse[] }> => {
 			const searchParams = new URLSearchParams({
-				public_id: data.customerPublicId,
+				restaurant_id: data.restaurantId,
+				customer_public_id: data.customerPublicId,
 			});
 
-			return ky
-				.get(
-					`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/vouchers/customer_vouchers?${searchParams}`,
-					{
-						headers: getAuthJsonHeaders(),
-					},
-				)
-				.json();
+			const result = await apiRequest.get<{
+				customer: unknown;
+				vouchers: CustomerVoucherResponse[];
+			}>(`${getApiBaseUrl()}/api/v2/vouchers/customer-vouchers`, {
+				headers: getAuthJsonHeaders(),
+				searchParams,
+			});
+
+			return { success: true, vouchers: result.data.vouchers ?? [] };
 		},
 	);
 

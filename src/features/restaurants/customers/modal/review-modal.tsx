@@ -26,7 +26,7 @@ export function ReviewModal({
 		data: listData,
 		isLoading: isListLoading,
 		error: listError,
-	} = useQuery(customerReviewsQueryOptions(restaurantId, customer.public_id));
+	} = useQuery(customerReviewsQueryOptions(restaurantId, customer.id));
 
 	const reviews = listData?.data ?? [];
 	const sortedReviews = useMemo(
@@ -46,7 +46,7 @@ export function ReviewModal({
 	} = useQuery({
 		...customerReviewQueryOptions(
 			restaurantId,
-			customer.public_id,
+			customer.id,
 			String(selectedReviewId ?? ""),
 		),
 		enabled: view === "detail" && selectedReviewId !== null,

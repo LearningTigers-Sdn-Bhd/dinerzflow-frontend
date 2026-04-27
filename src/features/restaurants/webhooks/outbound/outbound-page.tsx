@@ -1,16 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useRestaurantFeatures } from "@/features/restaurants/hooks/use-restaurant-features";
-import { webhookOutboundListOptions } from "@/server/api/webhook-outbounds";
-import type { WebhookOutbound } from "@/server/api/webhook-outbounds/schema";
+import { useRestaurantPermissionContext } from "@/hooks/use-permissions";
+import { webhookIntegrationListOptions } from "@/server/api/webhook-integrations";
+import type { WebhookIntegration } from "@/server/api/webhook-integrations/schema";
 import { OutboundCard } from "./components/outbound-card";
 
 export function OutboundEndpointsPage({ publicId }: { publicId: string }) {
 	const { data: webhooks } = useSuspenseQuery(
-		webhookOutboundListOptions(publicId),
+		webhookIntegrationListOptions(publicId),
 	);
 
-	const { isTableReservationEnabled } = useRestaurantFeatures(publicId);
+	const { has } = useRestaurantPermissionContext(publicId);
+	const isTableReservationEnabled = has("feature:table_reservation");
 
 	const categories = useMemo(
 		() => [
@@ -30,9 +31,11 @@ export function OutboundEndpointsPage({ publicId }: { publicId: string }) {
 	);
 
 	const groupedWebhooks = useMemo(() => {
-		const groups: Record<string, WebhookOutbound[]> = {};
+		const groups: Record<string, WebhookIntegration[]> = {};
 		for (const cat of categories) {
-			groups[cat.id] = webhooks.filter((w) => cat.features.includes(w.feature));
+			groups[cat.id] = webhooks.filter((w: WebhookIntegration) =>
+				cat.features.includes(w.feature),
+			);
 		}
 		return groups;
 	}, [webhooks, categories]);
@@ -53,7 +56,7 @@ export function OutboundEndpointsPage({ publicId }: { publicId: string }) {
 						</div>
 
 						<div className="flex flex-col gap-6">
-							{items.map((webhook: WebhookOutbound) => (
+							{items.map((webhook: WebhookIntegration) => (
 								<OutboundCard
 									key={webhook.feature}
 									publicId={publicId}
