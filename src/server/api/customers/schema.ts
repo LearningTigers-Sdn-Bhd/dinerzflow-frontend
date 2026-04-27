@@ -3,7 +3,7 @@ import { z } from "zod";
 export const customerSearchDefaults = {
 	page: 1,
 	per_page: 10,
-	status: "active",
+	lifecycle_state: "active",
 	sort_by: "loyalty_points",
 	sort_order: "desc",
 } as const;
@@ -65,8 +65,7 @@ export const customerLoyaltyPointsSchema = z.object({
 });
 
 export const customerSchema = z.object({
-	id: z.number(),
-	public_id: z.string(),
+	id: z.string(),
 	name: z.string(),
 	email: z.string().nullable(),
 	phone: z.string().nullable(),
@@ -76,7 +75,7 @@ export const customerSchema = z.object({
 	current_loyalty_points: z.number().int().default(0),
 	is_completed_review: z.boolean(),
 	customer_review: customerReviewSchema.nullable().default(null),
-	deleted_at: z.string().nullable(),
+	lifecycle_state: z.enum(["active", "archived", "purged"]).default("active"),
 	created_at: z.string(),
 	updated_at: z.string(),
 	labels: z.array(customerLabelSchema).default([]),
@@ -149,10 +148,10 @@ export const customerSearchSchema = z.object({
 		.default(customerSearchDefaults.per_page)
 		.catch(customerSearchDefaults.per_page),
 	q: z.string().optional(),
-	status: z
+	lifecycle_state: z
 		.enum(["active", "archived", "all"])
-		.default(customerSearchDefaults.status)
-		.catch(customerSearchDefaults.status),
+		.default(customerSearchDefaults.lifecycle_state)
+		.catch(customerSearchDefaults.lifecycle_state),
 	gender: z.enum(["male", "female", "other", "all"]).optional(),
 	age: z.enum(["below_18", "20s", "30s", "40s", "above_50", "all"]).optional(),
 	birth_month: z.string().optional(),

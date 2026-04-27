@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const voucherImageDataSchema = z.object({
-	public_id: z.string(),
+	id: z.string(),
 	code: z.string().optional(),
 	restaurant_name: z.string(),
 	voucher_name: z.string(),

@@ -1,11 +1,10 @@
 import { z } from "zod";
 
 export const reservationSchema = z.object({
-	id: z.number(),
+	id: z.string(),
 	customer: z.object({
-		id: z.number(),
+		id: z.string(),
 		name: z.string(),
-		public_id: z.string().uuid(),
 	}),
 	party_size: z.number(),
 	start_time: z.string(),

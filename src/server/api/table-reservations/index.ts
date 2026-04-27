@@ -55,7 +55,7 @@ export const useUpdateReservationMutation = (restaurantId: string) => {
 			id,
 			values,
 		}: {
-			id: number;
+			id: string;
 			values: Partial<ReservationFormOutput>;
 		}) => updateReservationFn({ data: { restaurantId, id, values } }),
 		onMutate: async ({ id, values }) => {
@@ -103,7 +103,7 @@ export const useUpdateReservationMutation = (restaurantId: string) => {
 export const useDeleteReservationMutation = (restaurantId: string) => {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (id: number) =>
+		mutationFn: (id: string) =>
 			deleteReservationFn({ data: { restaurantId, id } }),
 		onMutate: async (id) => {
 			await queryClient.cancelQueries({ queryKey: reservationsKeys.all });
@@ -146,7 +146,7 @@ export const useExtendReservationDurationMutation = (restaurantId: string) => {
 			id,
 			additional_minutes,
 		}: {
-			id: number;
+			id: string;
 			additional_minutes: number;
 		}) =>
 			extendReservationDurationFn({

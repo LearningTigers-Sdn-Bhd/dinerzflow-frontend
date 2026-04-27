@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import ky from "@/server/lib/ky";
+import { apiRequest } from "@/server/lib/api-client";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
 import type {
@@ -21,19 +21,17 @@ export const validateImportCustomersFn = createServerFn({
 	.inputValidator((data: unknown) => data as FormData)
 	.handler(
 		async ({ data }: { data: FormData }): Promise<CustomerImportValidation> => {
-			const restaurantId = data.get("restaurantId") as string;
-
 			const headers = getAuthJsonHeaders();
 			delete headers["Content-Type"];
 
-			const response = await ky.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${restaurantId}/customers/import_spreadsheets/validate`,
+			const result = await apiRequest.post<CustomerImportValidation>(
+				`${getApiBaseUrl()}/api/v2/spreadsheet/customer-imports/validations`,
 				{
 					headers,
-					body: data, // Pass the FormData directly to ky
+					body: data,
 				},
 			);
-			return response.json();
+			return result.data;
 		},
 	);
 
@@ -42,46 +40,54 @@ export const importCustomersFn = createServerFn({ method: "POST" })
 		(d: { restaurantId: string; data: CustomerImportAction }) => d,
 	)
 	.handler(async ({ data }): Promise<CustomerImportResponse> => {
-		const response = await ky.post(
-			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/import_spreadsheets`,
+		const result = await apiRequest.post<CustomerImportResponse>(
+			`${getApiBaseUrl()}/api/v2/spreadsheet/customer-imports`,
 			{
 				headers: getAuthJsonHeaders(),
-				json: data.data,
+				json: {
+					...data.data,
+					restaurant_id: data.restaurantId,
+				},
 			},
 		);
-		return response.json();
+		return result.data;
 	});
 
 export const getCustomerExportsFn = createServerFn({ method: "GET" })
 	.inputValidator((d: { restaurantId: string }) => d)
 	.handler(async ({ data }): Promise<{ data: CustomerExport[] }> => {
-		const response = await ky.get(
-			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/export_spreadsheets`,
+		const result = await apiRequest.get<CustomerExport[]>(
+			`${getApiBaseUrl()}/api/v2/spreadsheet/customer-exports`,
 			{
 				headers: getAuthJsonHeaders(),
+				searchParams: { restaurant_id: data.restaurantId },
 			},
 		);
-		return response.json();
+		return { data: result.data };
 	});
 
 export const createCustomerExportFn = createServerFn({ method: "POST" })
 	.inputValidator((d: { restaurantId: string; format?: string }) => d)
 	.handler(async ({ data }) => {
-		const response = await ky.post(
-			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/export_spreadsheets`,
+		const result = await apiRequest.post<Blob>(
+			`${getApiBaseUrl()}/api/v2/spreadsheet/customer-exports`,
 			{
 				headers: getAuthJsonHeaders(),
-				json: { format: data.format || "xlsx" },
+				json: {
+					restaurant_id: data.restaurantId,
+					format: data.format || "xlsx",
+				},
 			},
 		);
 
-		const blob = await response.blob();
+		const blob = await result.response.blob();
 		return new Response(blob, {
 			headers: {
 				"Content-Type":
-					response.headers.get("Content-Type") || "application/octet-stream",
+					result.response.headers.get("Content-Type") ||
+					"application/octet-stream",
 				"Content-Disposition":
-					response.headers.get("Content-Disposition") || "attachment",
+					result.response.headers.get("Content-Disposition") || "attachment",
 			},
 		});
 	});
@@ -91,71 +97,51 @@ export const getCustomerExportFileFn = createServerFn({ method: "GET" })
 		(d: { restaurantId: string; exportId: number; format?: string }) => d,
 	)
 	.handler(async ({ data }) => {
-		const response = await ky.get(
-			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/export_spreadsheets/${data.exportId}?format=${data.format || "xlsx"}`,
+		const result = await apiRequest.get<Blob>(
+			`${getApiBaseUrl()}/api/v2/spreadsheet/customer-exports/${data.exportId}`,
 			{
 				headers: getAuthJsonHeaders(),
+				searchParams: {
+					restaurant_id: data.restaurantId,
+					format: data.format || "xlsx",
+				},
 			},
 		);
 
-		const blob = await response.blob();
+		const blob = await result.response.blob();
 		return new Response(blob, {
 			headers: {
 				"Content-Type":
-					response.headers.get("Content-Type") || "application/octet-stream",
+					result.response.headers.get("Content-Type") ||
+					"application/octet-stream",
 				"Content-Disposition":
-					response.headers.get("Content-Disposition") || "attachment",
+					result.response.headers.get("Content-Disposition") || "attachment",
 			},
 		});
 	});
-
-type CustomersIndexRawResponse = {
-	success?: boolean;
-	data: Customer[];
-	meta?: {
-		current_page?: number;
-		total_pages?: number;
-		total_count?: number;
-		per_page?: number;
-		page?: number;
-		totalPages?: number;
-		total?: number;
-		limit?: number;
-	};
-};
-
-function normalizePaginationMeta(
-	meta: CustomersIndexRawResponse["meta"],
-): PaginationMeta {
-	return {
-		page: meta?.current_page ?? meta?.page ?? 1,
-		totalPages: meta?.total_pages ?? meta?.totalPages ?? 1,
-		total: meta?.total_count ?? meta?.total ?? 0,
-		limit: meta?.per_page ?? meta?.limit ?? 10,
-	};
-}
 
 export const getCustomersFn = createServerFn({ method: "GET" })
 	.inputValidator((d: { restaurantId: string; search: CustomerSearch }) => d)
 	.handler(
 		async ({ data }): Promise<{ data: Customer[]; meta: PaginationMeta }> => {
 			const searchParams = new URLSearchParams();
+			searchParams.append("restaurant_id", data.restaurantId);
 			for (const [key, value] of Object.entries(data.search)) {
 				if (value !== undefined && value !== null)
 					searchParams.append(key, String(value));
 			}
 
-			const response = await ky.get(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers?${searchParams}`,
+			const result = await apiRequest.get<Customer[]>(
+				`${getApiBaseUrl()}/api/v2/customers`,
 				{
 					headers: getAuthJsonHeaders(),
+					searchParams,
 				},
 			);
-			const raw = await response.json<CustomersIndexRawResponse>();
 
 			return {
-				data: raw.data ?? [],
-				meta: normalizePaginationMeta(raw.meta),
+				data: result.data ?? [],
+				meta: result.meta as PaginationMeta,
 			};
 		},
 	);
@@ -163,34 +149,34 @@ export const getCustomersFn = createServerFn({ method: "GET" })
 export const getCustomerFn = createServerFn({ method: "GET" })
 	.inputValidator((data: { restaurantId: string; id: string }) => data)
 	.handler(async ({ data }): Promise<{ data: Customer }> => {
-		return ky
-			.get(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.id}`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json();
+		const result = await apiRequest.get<Customer>(
+			`${getApiBaseUrl()}/api/v2/customers/${data.id}`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
+		return { data: result.data };
 	});
 
 export const getForCustomerFieldFn = createServerFn({ method: "GET" })
 	.inputValidator((d: { restaurantId: string; q?: string }) => d)
 	.handler(async ({ data }): Promise<{ data: CustomerForField[] }> => {
 		const searchParams = new URLSearchParams();
-		searchParams.append("formOnly", "true");
+		searchParams.append("restaurant_id", data.restaurantId);
+		searchParams.append("form_only", "true");
 		if (data.q) {
 			searchParams.append("q", data.q);
 		}
 
-		const response = await ky.get(
-			`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers?${searchParams}`,
+		const result = await apiRequest.get<CustomerForField[]>(
+			`${getApiBaseUrl()}/api/v2/customers`,
 			{
 				headers: getAuthJsonHeaders(),
+				searchParams,
 			},
 		);
 
-		const raw = await response.json<{ data: CustomerForField[] }>();
-		return { data: raw.data ?? [] };
+		return { data: result.data ?? [] };
 	});
 
 export const createCustomerFn = createServerFn({ method: "POST" })
@@ -198,15 +184,17 @@ export const createCustomerFn = createServerFn({ method: "POST" })
 		(data: { restaurantId: string; values: CustomerFormOutput }) => data,
 	)
 	.handler(async ({ data }): Promise<{ data: Customer }> => {
-		return ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { customer: data.values },
+		const result = await apiRequest.post<Customer>(
+			`${getApiBaseUrl()}/api/v2/customers`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					customer: data.values,
+					restaurant_id: data.restaurantId,
 				},
-			)
-			.json();
+			},
+		);
+		return { data: result.data };
 	});
 
 export const updateCustomerFn = createServerFn({ method: "POST" })
@@ -215,109 +203,105 @@ export const updateCustomerFn = createServerFn({ method: "POST" })
 			data,
 	)
 	.handler(async ({ data }): Promise<{ data: Customer }> => {
-		return ky
-			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.id}`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { customer: data.values },
-				},
-			)
-			.json();
+		const result = await apiRequest.patch<Customer>(
+			`${getApiBaseUrl()}/api/v2/customers/${data.id}`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: { customer: data.values },
+			},
+		);
+		return { data: result.data };
 	});
 
 export const archiveCustomerFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; id: string }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean }> => {
-		return ky
-			.delete(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.id}`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json();
+		await apiRequest.delete(`${getApiBaseUrl()}/api/v2/customers/${data.id}`, {
+			headers: getAuthJsonHeaders(),
+		});
+		return { success: true };
 	});
 
 export const restoreCustomerFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; id: string }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean }> => {
-		return ky
-			.patch(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.id}/restore`,
-				{
-					headers: getAuthJsonHeaders(),
+		await apiRequest.patch(
+			`${getApiBaseUrl()}/api/v2/customers/bulk/lifecycle`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					ids: [data.id],
+					lifecycle_state: "active",
 				},
-			)
-			.json();
+			},
+		);
+		return { success: true };
 	});
 
 export const forceDeleteCustomerFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; id: string }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean }> => {
-		return ky
-			.delete(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.id}/force_delete`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json();
+		await apiRequest.post(
+			`${getApiBaseUrl()}/api/v2/customers/${data.id}/purge`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
+		return { success: true };
 	});
 
 export const bulkArchiveCustomersFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; ids: string[] }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
-		return ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/bulk_archive`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { ids: data.ids },
+		await apiRequest.patch(
+			`${getApiBaseUrl()}/api/v2/customers/bulk/lifecycle`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					ids: data.ids,
+					lifecycle_state: "archived",
 				},
-			)
-			.json();
+			},
+		);
+		return { success: true, message: "Customers archived" };
 	});
 
 export const bulkRestoreCustomersFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; ids: string[] }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
-		return ky
-			.post(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/bulk_restore`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { ids: data.ids },
+		await apiRequest.patch(
+			`${getApiBaseUrl()}/api/v2/customers/bulk/lifecycle`,
+			{
+				headers: getAuthJsonHeaders(),
+				json: {
+					ids: data.ids,
+					lifecycle_state: "active",
 				},
-			)
-			.json();
+			},
+		);
+		return { success: true, message: "Customers restored" };
 	});
 
 export const bulkForceDeleteCustomersFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { restaurantId: string; ids: string[] }) => data)
 	.handler(async ({ data }): Promise<{ success: boolean; message: string }> => {
-		return ky
-			.delete(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/bulk_force_delete`,
-				{
-					headers: getAuthJsonHeaders(),
-					json: { ids: data.ids },
-				},
-			)
-			.json();
+		await apiRequest.post(`${getApiBaseUrl()}/api/v2/customers/bulk/purge`, {
+			headers: getAuthJsonHeaders(),
+			json: { ids: data.ids },
+		});
+		return { success: true, message: "Customers purged" };
 	});
 
 export const getCustomerReviewsFn = createServerFn({ method: "GET" })
 	.inputValidator((data: { restaurantId: string; customerId: string }) => data)
 	.handler(async ({ data }): Promise<{ data: CustomerReviewItem[] }> => {
-		return ky
-			.get(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.customerId}/customer_reviews`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json();
+		const result = await apiRequest.get<CustomerReviewItem[]>(
+			`${getApiBaseUrl()}/api/v2/customers/${data.customerId}/reviews`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
+		return { data: result.data ?? [] };
 	});
 
 export const getCustomerReviewFn = createServerFn({ method: "GET" })
@@ -326,25 +310,23 @@ export const getCustomerReviewFn = createServerFn({ method: "GET" })
 			data,
 	)
 	.handler(async ({ data }): Promise<{ data: CustomerReviewItem }> => {
-		return ky
-			.get(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.customerId}/customer_reviews/${data.reviewId}`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json();
+		const result = await apiRequest.get<CustomerReviewItem>(
+			`${getApiBaseUrl()}/api/v2/customers/${data.customerId}/reviews/${data.reviewId}`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
+		return { data: result.data };
 	});
 
 export const getCustomerLoyaltyPointsFn = createServerFn({ method: "GET" })
 	.inputValidator((data: { restaurantId: string; customerId: string }) => data)
 	.handler(async ({ data }): Promise<{ data: CustomerLoyaltyPoints }> => {
-		return ky
-			.get(
-				`${getApiBaseUrl()}/api/v1/restaurants/${data.restaurantId}/customers/${data.customerId}/customer_loyalty_points`,
-				{
-					headers: getAuthJsonHeaders(),
-				},
-			)
-			.json();
+		const result = await apiRequest.get<CustomerLoyaltyPoints>(
+			`${getApiBaseUrl()}/api/v2/customers/${data.customerId}/loyalty-points`,
+			{
+				headers: getAuthJsonHeaders(),
+			},
+		);
+		return { data: result.data };
 	});

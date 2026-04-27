@@ -5,11 +5,11 @@ import { useMemo } from "react";
 import { useAuth } from "@/components/provider/auth-provider";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useSystemPermissions } from "@/hooks/use-permissions";
 import { restaurantsQueryOptions } from "@/server/api/restaurants";
 import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 import {
 	filterNavItemsByAccess,
-	mapAppRole,
 	mobilePrimaryItems,
 } from "../sidebar/sidebar-data";
 
@@ -20,15 +20,12 @@ export function MobileBottomNav() {
 	});
 	const { isBelowTablet } = useMediaQuery();
 	const { setOpenMobile } = useSidebar();
+	const { has: hasPermission } = useSystemPermissions();
 
-	const userRole = useMemo(
-		() => mapAppRole(session?.role ?? ""),
-		[session?.role],
-	);
 	const { data: restaurantsResponse } = useQuery({
 		...restaurantsQueryOptions({
 			...restaurantSearchDefaults,
-			status: "all",
+			lifecycle_state: "all",
 			per_page: 1,
 		}),
 		enabled: Boolean(session),
@@ -39,10 +36,10 @@ export function MobileBottomNav() {
 		() =>
 			filterNavItemsByAccess(
 				mobilePrimaryItems,
-				userRole,
+				hasPermission,
 				hasEligibleRestaurant,
 			),
-		[userRole, hasEligibleRestaurant],
+		[hasPermission, hasEligibleRestaurant],
 	);
 
 	if (!session || !isBelowTablet) {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const restaurantRecommendationSchema = z.object({
-	public_id: z.string(),
+	id: z.string(),
 	name: z.string(),
 	media_type: z.enum(["image", "pdf"]),
 	message: z.string().nullable(),

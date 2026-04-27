@@ -4,8 +4,8 @@ import {
 	getCookie,
 	setCookie,
 } from "@tanstack/react-start/server";
+import { apiRequest } from "@/server/lib/api-client";
 import { env } from "@/server/lib/env";
-import ky from "@/server/lib/ky";
 import {
 	getApiBaseUrl,
 	getJsonHeaders,
@@ -21,15 +21,11 @@ export type AuthUser = {
 	image_url?: string | null;
 };
 
-export type AuthResponse = {
-	success: boolean;
-	message: string;
-	data: AuthUser & { refresh_token?: string };
-};
+export type AuthData = AuthUser & { refresh_token?: string };
 
-function handleAuthResponse(response: Response, json: AuthResponse) {
+function handleAuthResponse(response: Response, data: AuthData) {
 	const token = response.headers.get("Authorization");
-	const refreshToken = json.data?.refresh_token;
+	const refreshToken = data?.refresh_token;
 
 	if (token) {
 		setCookie("AUTH_TOKEN", token, {
@@ -57,29 +53,33 @@ function handleAuthResponse(response: Response, json: AuthResponse) {
 export const loginFn = createServerFn({ method: "POST" })
 	.inputValidator(loginSchema)
 	.handler(async ({ data: payload }) => {
-		const response = await ky.post(`${getApiBaseUrl()}/api/v1/auth/login`, {
-			json: { user: payload },
-			headers: getJsonHeaders(),
-		});
+		const result = await apiRequest.post<AuthData>(
+			`${getApiBaseUrl()}/api/v2/auth/login`,
+			{
+				json: { user: payload },
+				headers: getJsonHeaders(),
+			},
+		);
 
-		const json = await response.json<AuthResponse>();
-		handleAuthResponse(response, json);
+		handleAuthResponse(result.response, result.data);
 
-		return json;
+		return { success: true, data: result.data };
 	});
 
 export const registerFn = createServerFn({ method: "POST" })
 	.inputValidator(registerSchema)
 	.handler(async ({ data: payload }) => {
-		const response = await ky.post(`${getApiBaseUrl()}/api/v1/auth/register`, {
-			json: { user: payload },
-			headers: getJsonHeaders(),
-		});
+		const result = await apiRequest.post<AuthData>(
+			`${getApiBaseUrl()}/api/v2/auth/register`,
+			{
+				json: { user: payload },
+				headers: getJsonHeaders(),
+			},
+		);
 
-		const json = await response.json<AuthResponse>();
-		handleAuthResponse(response, json);
+		handleAuthResponse(result.response, result.data);
 
-		return json;
+		return { success: true, data: result.data };
 	});
 
 export const refreshAuthTokenFn = createServerFn({ method: "POST" }).handler(
@@ -90,18 +90,20 @@ export const refreshAuthTokenFn = createServerFn({ method: "POST" }).handler(
 		}
 
 		try {
-			const response = await ky.post(`${getApiBaseUrl()}/api/v1/auth/refresh`, {
-				json: { refresh_token: refreshToken },
-				headers: getJsonHeaders(),
-			});
+			const result = await apiRequest.post<AuthData>(
+				`${getApiBaseUrl()}/api/v2/auth/refresh`,
+				{
+					json: { refresh_token: refreshToken },
+					headers: getJsonHeaders(),
+				},
+			);
 
-			const json = await response.json<AuthResponse>();
-			const token = handleAuthResponse(response, json);
+			const token = handleAuthResponse(result.response, result.data);
 
 			return { success: true, token };
 		} catch (error) {
-			deleteCookie("AUTH_TOKEN");
-			deleteCookie("REFRESH_TOKEN");
+			deleteCookie("AUTH_TOKEN", { path: "/" });
+			deleteCookie("REFRESH_TOKEN", { path: "/" });
 			throw error;
 		}
 	},
@@ -109,15 +111,15 @@ export const refreshAuthTokenFn = createServerFn({ method: "POST" }).handler(
 
 export const logoutFn = createServerFn({ method: "POST" }).handler(async () => {
 	try {
-		await ky.delete(`${getApiBaseUrl()}/api/v1/auth/logout`, {
+		await apiRequest.delete(`${getApiBaseUrl()}/api/v2/auth/logout`, {
 			headers: getLogoutHeaders(),
 		});
 	} catch (_error) {
 		// Ignore backend logout failures
 	}
 
-	deleteCookie("AUTH_TOKEN");
-	deleteCookie("REFRESH_TOKEN");
+	deleteCookie("AUTH_TOKEN", { path: "/" });
+	deleteCookie("REFRESH_TOKEN", { path: "/" });
 
 	return { success: true };
 });

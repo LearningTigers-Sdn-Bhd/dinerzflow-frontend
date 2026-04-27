@@ -36,7 +36,7 @@ export function useRestaurantsTableConfig({
 			onRowClick: (restaurant) => {
 				void navigate({
 					to: "/restaurants/$publicId",
-					params: { publicId: restaurant.public_id },
+					params: { publicId: restaurant.id },
 				});
 			},
 			empty: {
@@ -55,13 +55,13 @@ export function useRestaurantsTableConfig({
 					variant: "destructive",
 					when: ({ selectedRows }) =>
 						selectedRows.some(
-							(row) => (row.original.deleted_at ?? null) === null,
+							(row) => row.original.lifecycle_state !== "archived",
 						),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
-							.filter((restaurant) => restaurant.deleted_at === null)
-							.map((restaurant) => restaurant.public_id);
+							.filter((restaurant) => restaurant.lifecycle_state !== "archived")
+							.map((restaurant) => restaurant.id);
 
 						if (ids.length > 0) {
 							openBulkArchiveConfirm(ids, () => {
@@ -76,13 +76,13 @@ export function useRestaurantsTableConfig({
 					variant: "outline",
 					when: ({ selectedRows }) =>
 						selectedRows.some(
-							(row) => (row.original.deleted_at ?? null) !== null,
+							(row) => row.original.lifecycle_state === "archived",
 						),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
-							.filter((restaurant) => restaurant.deleted_at !== null)
-							.map((restaurant) => restaurant.public_id);
+							.filter((restaurant) => restaurant.lifecycle_state === "archived")
+							.map((restaurant) => restaurant.id);
 
 						if (ids.length > 0) {
 							openBulkRestoreConfirm(ids, () => {
@@ -97,13 +97,13 @@ export function useRestaurantsTableConfig({
 					variant: "destructive",
 					when: ({ selectedRows }) =>
 						selectedRows.some(
-							(row) => (row.original.deleted_at ?? null) !== null,
+							(row) => row.original.lifecycle_state === "archived",
 						),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
-							.filter((restaurant) => restaurant.deleted_at !== null)
-							.map((restaurant) => restaurant.public_id);
+							.filter((restaurant) => restaurant.lifecycle_state === "archived")
+							.map((restaurant) => restaurant.id);
 
 						if (ids.length > 0) {
 							openBulkForceDeleteConfirm(ids, () => {

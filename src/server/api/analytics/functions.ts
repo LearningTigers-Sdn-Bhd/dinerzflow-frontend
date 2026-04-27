@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import ky from "@/server/lib/ky";
+import { apiRequest } from "@/server/lib/api-client";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { VoucherAnalyticsResponse } from "./schema";
 
@@ -16,10 +16,12 @@ export const getVoucherAnalyticsFn = createServerFn({ method: "GET" })
 		if (data.period != null) searchParams.period = String(data.period);
 		if (data.startDate) searchParams.start_date = data.startDate;
 
-		return ky
-			.get(`${getApiBaseUrl()}/api/v1/vouchers/analytics`, {
+		const result = await apiRequest.get<VoucherAnalyticsResponse>(
+			`${getApiBaseUrl()}/api/v2/vouchers/analytics`,
+			{
 				headers: getAuthJsonHeaders(),
 				searchParams,
-			})
-			.json();
+			},
+		);
+		return { data: result.data };
 	});

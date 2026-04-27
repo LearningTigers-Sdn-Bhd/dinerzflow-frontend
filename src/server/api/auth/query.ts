@@ -4,6 +4,7 @@ import {
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
+import { permissionsQueryKey } from "@/server/api/permissions";
 import { getProfileFn } from "@/server/api/profile/functions";
 import { loginFn, logoutFn, registerFn } from "./functions";
 import type { LoginPayload, RegisterPayload } from "./schema";
@@ -28,6 +29,7 @@ export function useLoginMutation() {
 		onSuccess: async (data) => {
 			queryClient.clear();
 			queryClient.setQueryData(sessionQueryKey, data.data);
+			queryClient.invalidateQueries({ queryKey: permissionsQueryKey });
 		},
 	});
 }
@@ -40,6 +42,7 @@ export function useRegisterMutation() {
 		onSuccess: async (data) => {
 			queryClient.clear();
 			queryClient.setQueryData(sessionQueryKey, data.data);
+			queryClient.invalidateQueries({ queryKey: permissionsQueryKey });
 		},
 	});
 }
@@ -50,6 +53,7 @@ export function useLogoutMutation() {
 	return useMutation({
 		mutationFn: () => logoutFn(),
 		onSuccess: () => {
+			queryClient.removeQueries({ queryKey: permissionsQueryKey });
 			queryClient.setQueryData(sessionQueryKey, null);
 			queryClient.clear();
 		},

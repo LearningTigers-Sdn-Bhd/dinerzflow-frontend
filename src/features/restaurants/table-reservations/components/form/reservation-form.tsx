@@ -95,7 +95,7 @@ function CustomerField({
 		const miniPayload: CreateCustomerMiniModalPayload = {
 			restaurantId,
 			onCreated: (customer: Customer) => {
-				field.handleChange(customer.public_id);
+				field.handleChange(customer.id);
 				onSelectedNameChange(customer.name);
 			},
 		};

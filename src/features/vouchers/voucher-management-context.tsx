@@ -54,7 +54,7 @@ export function VoucherManagementProvider({
 		}
 
 		const selectedRestaurant = restaurants.find(
-			(restaurant) => restaurant.public_id === selectedRestaurantId,
+			(restaurant) => restaurant.id === selectedRestaurantId,
 		);
 
 		return selectedRestaurant?.timezone || UI_TIME_ZONE;

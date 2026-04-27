@@ -23,15 +23,15 @@ async function generateVoucherImageCore(
 ) {
 	try {
 		console.log(
-			`[generateVoucherImageCore] Starting generation for ${data.public_id} (preview: ${isPreview})`,
+			`[generateVoucherImageCore] Starting generation for ${data.id} (preview: ${isPreview})`,
 		);
 
 		// 1. Parallelize data preparation with React-aware caching
 		console.log(
-			`[generateVoucherImageCore] Preparing assets for ${data.public_id}...`,
+			`[generateVoucherImageCore] Preparing assets for ${data.id}...`,
 		);
 		const [qrCodeDataUrl, fontData, voucherImageBase64] = await Promise.all([
-			generateQRCode(data.public_id).catch((e) => {
+			generateQRCode(data.id).catch((e) => {
 				console.error("[generateVoucherImageCore] QR Generation failed:", e);
 				throw e;
 			}),
@@ -104,7 +104,7 @@ async function generateVoucherImageCore(
 
 		// Persist to storage (both production and preview)
 		const updatedAt = data.voucher_updated_at ?? data.updated_at ?? Date.now();
-		const storageId = isPreview ? `PREVIEW-${data.public_id}` : data.public_id;
+		const storageId = isPreview ? `PREVIEW-${data.id}` : data.id;
 
 		// Fire and forget (don't block the response)
 		saveImageToStorage(storageId, updatedAt, pngBuffer).catch((err) => {

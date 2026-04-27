@@ -9,7 +9,6 @@ import {
 	CustomerActionMenu,
 } from "./data/action-menu";
 import {
-	getCustomerArchivedBadgeMeta,
 	getCustomerGenderBadgeMeta,
 	getCustomerReviewBadgeMeta,
 } from "./lib/customer-badges";
@@ -33,10 +32,9 @@ export function CustomerCard({
 	className,
 	...props
 }: CustomerCardProps) {
-	const isArchived = customer.deleted_at !== null;
 	const reviewBadge = getCustomerReviewBadgeMeta(customer.is_completed_review);
 	const genderBadge = getCustomerGenderBadgeMeta(customer.gender);
-	const statusBadge = getCustomerArchivedBadgeMeta(isArchived);
+	const isActive = customer.lifecycle_state === "active";
 
 	const customLabels = restaurant.custom_labels ?? [];
 
@@ -97,9 +95,9 @@ export function CustomerCard({
 					{customer.birth_date && (
 						<Badge variant="outline">Birth Date {customer.birth_date}</Badge>
 					)}
-					{isArchived && (
-						<Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
-					)}
+					<Badge variant={isActive ? "success" : "warning"}>
+						{isActive ? "Active" : "Archived"}
+					</Badge>
 
 					{customLabels.map((label) => {
 						const customerLabel = customer.labels.find(

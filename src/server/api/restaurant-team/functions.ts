@@ -1,19 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import ky from "@/server/lib/ky";
+import { apiRequest } from "@/server/lib/api-client";
 import { getApiBaseUrl, getAuthJsonHeaders } from "@/server/lib/server-request";
 import type { PaginationMeta } from "@/server/lib/types";
 import type { RestaurantMember, RestaurantMemberSearch } from "./schema";
-
-type RestaurantTeamIndexRawResponse = {
-	success?: boolean;
-	data: RestaurantMember[];
-	meta?: {
-		current_page?: number;
-		total_pages?: number;
-		total_count?: number;
-		per_page?: number;
-	};
-};
 
 export const getRestaurantTeamFn = createServerFn({ method: "GET" })
 	.inputValidator(
@@ -24,29 +13,24 @@ export const getRestaurantTeamFn = createServerFn({ method: "GET" })
 			data,
 		}): Promise<{ data: RestaurantMember[]; meta: PaginationMeta }> => {
 			const searchParams = new URLSearchParams();
-			searchParams.append("restaurant_id", data.publicId); // Backend set_restaurant handles public_id
+			searchParams.append("restaurant_id", data.publicId);
 			for (const [key, value] of Object.entries(data.search)) {
 				if (value !== undefined && value !== "all") {
 					searchParams.append(key, String(value));
 				}
 			}
 
-			const response = await ky.get(
-				`${getApiBaseUrl()}/api/v1/restaurant_assignments?${searchParams}`,
+			const result = await apiRequest.get<RestaurantMember[]>(
+				`${getApiBaseUrl()}/api/v2/restaurant_memberships`,
 				{
 					headers: getAuthJsonHeaders(),
+					searchParams,
 				},
 			);
-			const raw = await response.json<RestaurantTeamIndexRawResponse>();
 
 			return {
-				data: raw.data ?? [],
-				meta: {
-					page: raw.meta?.current_page ?? 1,
-					totalPages: raw.meta?.total_pages ?? 1,
-					total: raw.meta?.total_count ?? 0,
-					limit: raw.meta?.per_page ?? 10,
-				},
+				data: result.data ?? [],
+				meta: result.meta as PaginationMeta,
 			};
 		},
 	);
@@ -66,16 +50,24 @@ export const getAvailableUsersFn = createServerFn({ method: "GET" })
 			}[];
 		}> => {
 			const searchParams = new URLSearchParams();
-			searchParams.append("restaurant_id", data.restaurantId);
 			if (data.q) searchParams.append("q", data.q);
 
-			const response = await ky.get(
-				`${getApiBaseUrl()}/api/v1/restaurant_assignments/available_users?${searchParams}`,
+			const result = await apiRequest.get<
+				{
+					id: number;
+					name: string;
+					email: string;
+					phone_number: string;
+					role: string;
+				}[]
+			>(
+				`${getApiBaseUrl()}/api/v2/restaurants/${data.restaurantId}/available-users`,
 				{
 					headers: getAuthJsonHeaders(),
+					searchParams,
 				},
 			);
-			return response.json();
+			return { data: result.data };
 		},
 	);
 
@@ -84,18 +76,18 @@ export const addRestaurantMemberFn = createServerFn({ method: "POST" })
 		(data: { restaurantId: string; email: string; role: string }) => data,
 	)
 	.handler(async ({ data }): Promise<{ data: RestaurantMember }> => {
-		return ky
-			.post(`${getApiBaseUrl()}/api/v1/restaurant_assignments`, {
+		const result = await apiRequest.post<RestaurantMember>(
+			`${getApiBaseUrl()}/api/v2/restaurant_memberships`,
+			{
 				headers: getAuthJsonHeaders(),
 				json: {
-					restaurant_assignment: {
-						restaurant_id: data.restaurantId,
-						email: data.email,
-						role: data.role,
-					},
+					restaurant_id: data.restaurantId,
+					email: data.email,
+					role: data.role,
 				},
-			})
-			.json();
+			},
+		);
+		return { data: result.data };
 	});
 
 export const createMemberFn = createServerFn({ method: "POST" })
@@ -113,35 +105,40 @@ export const createMemberFn = createServerFn({ method: "POST" })
 		}) => data,
 	)
 	.handler(async ({ data }): Promise<{ data: RestaurantMember }> => {
-		return ky
-			.post(`${getApiBaseUrl()}/api/v1/restaurant_assignments/create_member`, {
+		const result = await apiRequest.post<RestaurantMember>(
+			`${getApiBaseUrl()}/api/v2/restaurants/${data.restaurantId}/members`,
+			{
 				headers: getAuthJsonHeaders(),
 				json: {
-					restaurant_id: data.restaurantId,
+					...data.user,
 					role: data.role,
-					user: data.user,
 				},
-			})
-			.json();
+			},
+		);
+		return { data: result.data };
 	});
 
 export const updateRestaurantMemberFn = createServerFn({ method: "POST" })
 	.inputValidator((data: { id: number; role: string }) => data)
 	.handler(async ({ data }): Promise<{ data: RestaurantMember }> => {
-		return ky
-			.patch(`${getApiBaseUrl()}/api/v1/restaurant_assignments/${data.id}`, {
+		const result = await apiRequest.patch<RestaurantMember>(
+			`${getApiBaseUrl()}/api/v2/restaurant_memberships/${data.id}`,
+			{
 				headers: getAuthJsonHeaders(),
-				json: { restaurant_assignment: { role: data.role } },
-			})
-			.json();
+				json: { role: data.role },
+			},
+		);
+		return { data: result.data };
 	});
 
 export const removeRestaurantMemberFn = createServerFn({ method: "POST" })
 	.inputValidator((id: number) => id)
 	.handler(async ({ data: id }): Promise<{ success: boolean }> => {
-		return ky
-			.delete(`${getApiBaseUrl()}/api/v1/restaurant_assignments/${id}`, {
+		await apiRequest.delete(
+			`${getApiBaseUrl()}/api/v2/restaurant_memberships/${id}`,
+			{
 				headers: getAuthJsonHeaders(),
-			})
-			.json();
+			},
+		);
+		return { success: true };
 	});

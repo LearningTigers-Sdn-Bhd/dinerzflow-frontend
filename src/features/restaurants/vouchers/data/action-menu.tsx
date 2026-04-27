@@ -42,7 +42,7 @@ export function VoucherActionMenu({
 	};
 	actions: VoucherActionHandlers;
 }) {
-	const isArchived = voucher.deleted_at !== null;
+	const isArchived = voucher.lifecycle_state === "archived";
 
 	return (
 		<DropdownMenu>

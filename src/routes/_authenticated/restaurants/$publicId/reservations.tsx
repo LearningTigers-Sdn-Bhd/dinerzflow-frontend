@@ -12,6 +12,10 @@ import {
 	reservationStripDefaults,
 } from "@/features/restaurants/table-reservations";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
+import {
+	hasRestaurantPermission,
+	permissionsQueryOptions,
+} from "@/server/api/permissions";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 import {
 	sectionsQueryOptions,
@@ -28,7 +32,8 @@ export const Route = createFileRoute(
 	},
 	loaderDeps: ({ search }) => ({ search }),
 	loader: async ({ context, params, deps: { search } }) => {
-		const [restaurantData, sectionsData] = await Promise.all([
+		const [permissions, restaurantData, sectionsData] = await Promise.all([
+			context.queryClient.ensureQueryData(permissionsQueryOptions),
 			context.queryClient.ensureQueryData({
 				...restaurantQueryOptions(params.publicId),
 				staleTime: 5 * 60 * 1000,
@@ -39,10 +44,26 @@ export const Route = createFileRoute(
 			}),
 		]);
 
-		const features = restaurantData.data.features || [];
-		const isEnabled = features.some((f) => f.feature === "table_reservation");
+		if (
+			!hasRestaurantPermission(
+				permissions,
+				params.publicId,
+				"feature:table_reservation",
+			)
+		) {
+			throw redirect({
+				to: "/restaurants/$publicId",
+				params: { publicId: params.publicId },
+			});
+		}
 
-		if (!isEnabled) {
+		if (
+			!hasRestaurantPermission(
+				permissions,
+				params.publicId,
+				"reservations:view",
+			)
+		) {
 			throw redirect({
 				to: "/restaurants/$publicId",
 				params: { publicId: params.publicId },
@@ -51,14 +72,12 @@ export const Route = createFileRoute(
 
 		// Proactive redirect if section_id is missing or invalid
 		const sections = sectionsData.data;
-		const isValidSection = sections.some(
-			(s) => s.public_id === search.section_id,
-		);
+		const isValidSection = sections.some((s) => s.id === search.section_id);
 
 		let activeSectionId = search.section_id;
 
 		if (!search.section_id || !isValidSection) {
-			const fallbackId = sections[0]?.public_id;
+			const fallbackId = sections[0]?.id;
 			if (fallbackId) {
 				activeSectionId = fallbackId;
 				throw redirect({

@@ -1,4 +1,4 @@
-import { Archive, Eye, LayoutGrid, Power, PowerOff } from "lucide-react";
+import { Archive, LayoutGrid, Power } from "lucide-react";
 import type { DataTableConfig } from "@/components/data-table";
 
 export const vouchersTableConfig: DataTableConfig = {
@@ -9,22 +9,12 @@ export const vouchersTableConfig: DataTableConfig = {
 	},
 	filters: [
 		{
-			columnId: "status",
-			title: "Visibility",
+			columnId: "lifecycle_state",
+			title: "Status",
 			variant: "single",
 			options: [
-				{ label: "Visible", value: "active", icon: Eye },
+				{ label: "Active", value: "active", icon: Power },
 				{ label: "Archived", value: "archived", icon: Archive },
-				{ label: "All", value: "all", icon: LayoutGrid },
-			],
-		},
-		{
-			columnId: "active_status",
-			title: "Voucher Status",
-			variant: "single",
-			options: [
-				{ label: "Running", value: "active", icon: Power },
-				{ label: "Closed", value: "inactive", icon: PowerOff },
 				{ label: "All", value: "all", icon: LayoutGrid },
 			],
 		},

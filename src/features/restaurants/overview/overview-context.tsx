@@ -3,7 +3,7 @@ import type { Restaurant } from "@/server/api/restaurants/schema";
 
 export type OverviewPermissions = {
 	canEditRestaurant: boolean;
-	canViewWebhooks: boolean;
+	canViewWebhookIntegrations: boolean;
 };
 
 export type OverviewContextValue = {

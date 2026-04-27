@@ -21,7 +21,7 @@ export function ReadyToDistributeSummary({
 				<div className="mt-1 space-y-1">
 					{summary.map((item) => (
 						<div
-							key={item.voucher.public_id}
+							key={item.voucher.id}
 							className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm"
 						>
 							<Badge variant="outline" className="rounded-md font-medium">

@@ -14,7 +14,6 @@ import {
 	getVoucherRemainingBadgeMeta,
 	getVoucherTotalBadgeMeta,
 	getVoucherUnlimitedBadgeMeta,
-	getVoucherVisibilityBadgeMeta,
 } from "../lib/voucher-badges";
 import { type VoucherActionHandlers, VoucherActionMenu } from "./action-menu";
 
@@ -109,32 +108,14 @@ export const getVoucherColumns = (
 		},
 	];
 
-	if (permissions.canArchiveVouchers) {
-		columns.push({
-			accessorKey: "status",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Visibility" />
-			),
-			cell: ({ row }) => {
-				const isArchived = row.original.deleted_at !== null;
-				const visibilityBadge = getVoucherVisibilityBadgeMeta(isArchived);
-				return (
-					<Badge variant={visibilityBadge.variant}>
-						{visibilityBadge.label}
-					</Badge>
-				);
-			},
-		});
-	}
-
 	columns.push(
 		{
-			accessorKey: "active_status",
+			accessorKey: "lifecycle_state",
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Voucher Status" />
 			),
 			cell: ({ row }) => {
-				const isActive = row.getValue("active_status") as boolean;
+				const isActive = row.original.lifecycle_state === "active";
 				const activeStatusBadge = getVoucherActiveStatusBadgeMeta(isActive);
 				return (
 					<Badge variant={activeStatusBadge.variant}>

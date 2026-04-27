@@ -49,13 +49,13 @@ export function useCustomersTableConfig({
 					when: ({ selectedRows }) =>
 						canArchiveCustomers &&
 						selectedRows.some(
-							(row) => (row.original.deleted_at ?? null) === null,
+							(row) => row.original.lifecycle_state !== "archived",
 						),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
-							.filter((c) => c.deleted_at === null)
-							.map((c) => c.public_id);
+							.filter((c) => c.lifecycle_state !== "archived")
+							.map((c) => c.id);
 
 						if (ids.length > 0) {
 							openBulkArchiveConfirm(ids, () => {
@@ -71,13 +71,13 @@ export function useCustomersTableConfig({
 					when: ({ selectedRows }) =>
 						canArchiveCustomers &&
 						selectedRows.some(
-							(row) => (row.original.deleted_at ?? null) !== null,
+							(row) => row.original.lifecycle_state === "archived",
 						),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
-							.filter((c) => c.deleted_at !== null)
-							.map((c) => c.public_id);
+							.filter((c) => c.lifecycle_state === "archived")
+							.map((c) => c.id);
 
 						if (ids.length > 0) {
 							openBulkRestoreConfirm(ids, () => {
@@ -93,13 +93,13 @@ export function useCustomersTableConfig({
 					when: ({ selectedRows }) =>
 						canForceDeleteCustomers &&
 						selectedRows.some(
-							(row) => (row.original.deleted_at ?? null) !== null,
+							(row) => row.original.lifecycle_state === "archived",
 						),
 					onClick: ({ table, selectedRows }) => {
 						const ids = selectedRows
 							.map((row) => row.original)
-							.filter((c) => c.deleted_at !== null)
-							.map((c) => c.public_id);
+							.filter((c) => c.lifecycle_state === "archived")
+							.map((c) => c.id);
 
 						if (ids.length > 0) {
 							openBulkForceDeleteConfirm(ids, () => {
