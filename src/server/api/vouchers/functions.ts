@@ -13,6 +13,7 @@ export function buildVoucherFormData(values: VoucherFormOutput): FormData {
 			} else if (value === null) {
 				formData.append("voucher[image]", "");
 			}
+			// If it's a string (existing URL), we skip it to avoid sending a string to the backend's image attachment
 		} else if (value !== undefined && value !== null) {
 			formData.append(`voucher[${key}]`, String(value));
 		}
