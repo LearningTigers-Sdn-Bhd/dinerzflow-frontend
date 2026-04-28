@@ -8,6 +8,7 @@ import {
 interface PosIntegrationContextType {
 	config: PosConfig;
 	restaurantId: string;
+	refreshConfig: () => Promise<void>;
 }
 
 const PosIntegrationContext = createContext<PosIntegrationContextType | null>(
@@ -33,12 +34,18 @@ export function PosIntegrationProvider({
 	restaurantId,
 	children,
 }: PosIntegrationProviderProps) {
-	const { data: config } = useSuspenseQuery(
+	const { data: config, refetch } = useSuspenseQuery(
 		posConfigQueryOptions(restaurantId),
 	);
 
+	const refreshConfig = async () => {
+		await refetch();
+	};
+
 	return (
-		<PosIntegrationContext.Provider value={{ config, restaurantId }}>
+		<PosIntegrationContext.Provider
+			value={{ config, restaurantId, refreshConfig }}
+		>
 			{children}
 		</PosIntegrationContext.Provider>
 	);

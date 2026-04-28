@@ -6,8 +6,10 @@ import {
 	RefreshCw,
 	Trash2,
 	Users,
+	Zap,
 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { ConfirmModal } from "@/components/modal/confirm-modal";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,21 +19,47 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useModal } from "@/hooks/use-modal";
-import type { CustomerSyncType } from "@/server/api/pos-integrations";
+import {
+	type CustomerSyncType,
+	subscribeRealtimeFn,
+	unsubscribeRealtimeFn,
+} from "@/server/api/pos-integrations";
 import { usePosIntegrationContext } from "../../context-provider";
 import { usePosPermissions } from "../../hooks/use-pos-permissions";
 import { useSyncCustomers } from "../../hooks/use-pos-sync";
 import { usePosSyncStore } from "../../store";
 
 export function CustomerSyncSection() {
-	const { config, restaurantId } = usePosIntegrationContext();
+	const { config, restaurantId, refreshConfig } = usePosIntegrationContext();
 	const [syncType, setSyncType] = useState<CustomerSyncType>("all");
 	const syncMutation = useSyncCustomers(restaurantId);
 	const isSyncing = usePosSyncStore((state) => state.isSyncing);
 	const { canSync, canUnsync } = usePosPermissions(restaurantId);
 	const { open } = useModal();
+	const [isTogglingRealtime, setIsTogglingRealtime] = useState(false);
+
+	const isRealtimeEnabled = !!config.webhook_id;
+
+	const handleToggleRealtime = async () => {
+		try {
+			setIsTogglingRealtime(true);
+			if (isRealtimeEnabled) {
+				await unsubscribeRealtimeFn({ data: restaurantId });
+				toast.success("Real-time sync disabled");
+			} else {
+				await subscribeRealtimeFn({ data: restaurantId });
+				toast.success("Real-time sync enabled");
+			}
+			await refreshConfig();
+		} catch (_error) {
+			toast.error("Failed to toggle real-time sync");
+		} finally {
+			setIsTogglingRealtime(false);
+		}
+	};
 
 	const syncOptions = [
 		{
@@ -153,6 +181,33 @@ export function CustomerSyncSection() {
 									? "Unsync Now"
 									: "Trigger Sync"}
 						</Button>
+					</div>
+				</div>
+
+				<div className="flex items-center justify-between rounded-lg border bg-primary/5 p-4">
+					<div className="flex items-center gap-3">
+						<div className="rounded-full bg-primary/10 p-2">
+							<Zap
+								className={`size-4 ${isRealtimeEnabled ? "fill-primary text-primary" : "text-muted-foreground"}`}
+							/>
+						</div>
+						<div className="space-y-0.5">
+							<p className="font-medium text-sm">Real-time Synchronization</p>
+							<p className="text-muted-foreground text-xs">
+								Automatically sync customers as soon as they are created in your
+								POS.
+							</p>
+						</div>
+					</div>
+					<div className="flex items-center gap-3">
+						{isTogglingRealtime && (
+							<Loader2 className="size-4 animate-spin text-muted-foreground" />
+						)}
+						<Switch
+							checked={isRealtimeEnabled}
+							onCheckedChange={handleToggleRealtime}
+							disabled={!config.is_connected || isTogglingRealtime || !canSync}
+						/>
 					</div>
 				</div>
 

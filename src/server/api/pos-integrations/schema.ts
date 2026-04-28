@@ -4,6 +4,7 @@ export const posConfigSchema = z.object({
 	brand_name: z.string().nullable(),
 	is_connected: z.boolean(),
 	updated_at: z.string().nullable(),
+	webhook_id: z.string().nullable().optional(),
 });
 
 export type PosConfig = z.infer<typeof posConfigSchema>;
