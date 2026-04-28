@@ -109,6 +109,7 @@ export function CustomerSyncSection() {
 					variant: "destructive",
 					onConfirm: async () => {
 						await syncMutation.mutateAsync("delete");
+						await refreshConfig();
 					},
 				},
 			});
