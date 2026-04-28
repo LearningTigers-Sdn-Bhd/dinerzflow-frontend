@@ -28,10 +28,10 @@ export const posSystemBrandNameSchema = z.enum([
 	"eats365",
 	"ai-order-pos",
 	"xilnex",
+	"loyverse",
 ]);
 
 export const posSystemFeatureConfigSchema = z.object({
-	domain_name: z.string().default(""),
 	brand_name: z.union([posSystemBrandNameSchema, z.literal("")]).default(""),
 });
 
@@ -146,14 +146,6 @@ export const restaurantFormSchema = restaurantMutationBaseSchema
 	})
 	.superRefine((data, ctx) => {
 		if (!data.features.pos_system_integration.enabled) return;
-
-		if (!data.features.pos_system_integration.config.domain_name.trim()) {
-			ctx.addIssue({
-				code: z.ZodIssueCode.custom,
-				message: "Domain name is required",
-				path: ["features", "pos_system_integration", "config", "domain_name"],
-			});
-		}
 
 		if (!data.features.pos_system_integration.config.brand_name) {
 			ctx.addIssue({

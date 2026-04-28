@@ -6,6 +6,7 @@ export type CustomersPermissions = {
 	canEditCustomers: boolean;
 	canArchiveCustomers: boolean;
 	canForceDeleteCustomers: boolean;
+	hasPosIntegration: boolean;
 };
 
 export type CustomersActionsContextValue = {

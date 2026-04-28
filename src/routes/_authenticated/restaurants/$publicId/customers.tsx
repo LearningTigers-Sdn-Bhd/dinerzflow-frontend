@@ -354,6 +354,7 @@ function CustomersPageComponent() {
 					canEditCustomers: permissions.canEditCustomers,
 					canArchiveCustomers: permissions.canArchiveCustomers,
 					canForceDeleteCustomers: permissions.canForceDeleteCustomers,
+					hasPosIntegration: permissions.hasPosIntegration,
 				},
 			}}
 		>

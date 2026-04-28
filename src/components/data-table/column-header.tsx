@@ -25,7 +25,7 @@ export function DataTableColumnHeader<TData, TValue>({
 		return (
 			<div
 				className={cn(
-					"px-2 font-medium text-muted-foreground text-xs uppercase",
+					"px-2 font-medium text-foreground text-xs uppercase",
 					className,
 				)}
 			>

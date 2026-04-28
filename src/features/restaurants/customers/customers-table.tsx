@@ -66,7 +66,12 @@ export function CustomersTable({
 
 	const columns = useMemo(
 		() =>
-			getCustomerColumns(permissions, actions, restaurant.custom_labels ?? []),
+			getCustomerColumns(
+				permissions,
+				actions,
+				restaurant.custom_labels ?? [],
+				permissions.hasPosIntegration,
+			),
 		[permissions, actions, restaurant.custom_labels],
 	);
 

@@ -10,7 +10,6 @@ import {
 	DropdownMenuRadioItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { RestaurantFormValues } from "@/server/api/restaurants/schema";
@@ -20,6 +19,7 @@ const POS_BRAND_OPTIONS = [
 	{ label: "Eats365", value: "eats365" },
 	{ label: "AI Order Pos", value: "ai-order-pos" },
 	{ label: "Xilnex", value: "xilnex" },
+	{ label: "Loyverse", value: "loyverse" },
 ] as const;
 
 type FeatureCardProps = {
@@ -99,89 +99,63 @@ export const FeaturesSection = withForm({
 
 					<form.Field name="features.pos_system_integration.enabled">
 						{(enabledField) => (
-							<form.Field name="features.pos_system_integration.config.domain_name">
-								{(domainField) => (
-									<form.Field name="features.pos_system_integration.config.brand_name">
-										{(brandField) => (
-											<FeatureCard
-												title="Enable POS System Integration"
-												description="Enable POS brand configuration for this restaurant."
-												icon={PlugZap}
-												checked={enabledField.state.value ?? false}
-												onCheckedChange={enabledField.handleChange}
-											>
-												<div className="grid gap-4 md:grid-cols-2">
-													<div className="space-y-1">
-														<Label htmlFor={domainField.name}>
-															Domain Name
-														</Label>
-														<Input
-															id={domainField.name}
-															name={domainField.name}
-															value={domainField.state.value}
-															onBlur={domainField.handleBlur}
-															onChange={(e) =>
-																domainField.handleChange(e.target.value)
+							<form.Field name="features.pos_system_integration.config.brand_name">
+								{(brandField) => (
+									<FeatureCard
+										title="Enable POS System Integration"
+										description="Enable POS brand configuration for this restaurant."
+										icon={PlugZap}
+										checked={enabledField.state.value ?? false}
+										onCheckedChange={enabledField.handleChange}
+									>
+										<div className="grid gap-4">
+											<div className="space-y-1">
+												<Label htmlFor={brandField.name}>POS Brand</Label>
+												<DropdownMenu>
+													<DropdownMenuTrigger
+														render={
+															<Button
+																id={brandField.name}
+																variant="outline"
+																className="w-full justify-between font-normal"
+															>
+																{getPosBrandLabel(brandField.state.value ?? "")}
+																<ChevronDown className="ml-2 size-4 opacity-50" />
+															</Button>
+														}
+													/>
+													<DropdownMenuContent className="min-w-[var(--anchor-width)]">
+														<DropdownMenuRadioGroup
+															value={brandField.state.value ?? ""}
+															onValueChange={(value) =>
+																brandField.handleChange(
+																	value as
+																		| "eats365"
+																		| "ai-order-pos"
+																		| "xilnex"
+																		| "loyverse",
+																)
 															}
-															placeholder="pos.example.com"
-														/>
-														{domainField.state.meta.errors?.length ? (
-															<p className="text-destructive text-xs">
-																{domainField.state.meta.errors.join(", ")}
-															</p>
-														) : null}
-													</div>
-
-													<div className="space-y-1">
-														<Label htmlFor={brandField.name}>POS Brand</Label>
-														<DropdownMenu>
-															<DropdownMenuTrigger
-																render={
-																	<Button
-																		id={brandField.name}
-																		variant="outline"
-																		className="w-full justify-between font-normal"
-																	>
-																		{getPosBrandLabel(
-																			brandField.state.value ?? "",
-																		)}
-																		<ChevronDown className="ml-2 size-4 opacity-50" />
-																	</Button>
-																}
-															/>
-															<DropdownMenuContent className="min-w-[var(--anchor-width)]">
-																<DropdownMenuRadioGroup
-																	value={brandField.state.value ?? ""}
-																	onValueChange={(value) =>
-																		brandField.handleChange(
-																			value as
-																				| "eats365"
-																				| "ai-order-pos"
-																				| "xilnex",
-																		)
-																	}
+														>
+															{POS_BRAND_OPTIONS.map((option) => (
+																<DropdownMenuRadioItem
+																	key={option.value}
+																	value={option.value}
 																>
-																	{POS_BRAND_OPTIONS.map((option) => (
-																		<DropdownMenuRadioItem
-																			key={option.value}
-																			value={option.value}
-																		>
-																			{option.label}
-																		</DropdownMenuRadioItem>
-																	))}
-																</DropdownMenuRadioGroup>
-															</DropdownMenuContent>
-														</DropdownMenu>
-														{brandField.state.meta.errors?.length ? (
-															<p className="text-destructive text-xs">
-																{brandField.state.meta.errors.join(", ")}
-															</p>
-														) : null}
-													</div>
-												</div>
-											</FeatureCard>
-										)}
-									</form.Field>
+																	{option.label}
+																</DropdownMenuRadioItem>
+															))}
+														</DropdownMenuRadioGroup>
+													</DropdownMenuContent>
+												</DropdownMenu>
+												{brandField.state.meta.errors?.length ? (
+													<p className="text-destructive text-xs">
+														{brandField.state.meta.errors.join(", ")}
+													</p>
+												) : null}
+											</div>
+										</div>
+									</FeatureCard>
 								)}
 							</form.Field>
 						)}

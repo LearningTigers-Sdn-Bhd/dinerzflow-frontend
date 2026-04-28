@@ -7,6 +7,7 @@ import {
 	ContactRound,
 	LayoutDashboard,
 	LayoutPanelTop,
+	PlugZap,
 	Send,
 	Sparkles,
 	Star,
@@ -114,6 +115,14 @@ export function RestaurantsLayout({
 				title: "Webhook Integrations",
 				href: `/restaurants/${publicId}/webhook-integrations`,
 				icon: Webhook,
+			});
+		}
+
+		if (has("feature:pos_system_integration") && has("pos_integration:view")) {
+			items.push({
+				title: "POS Integrations",
+				href: `/restaurants/${publicId}/pos-integrations`,
+				icon: PlugZap,
 			});
 		}
 

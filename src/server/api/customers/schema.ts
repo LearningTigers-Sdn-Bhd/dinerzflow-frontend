@@ -79,6 +79,15 @@ export const customerSchema = z.object({
 	created_at: z.string(),
 	updated_at: z.string(),
 	labels: z.array(customerLabelSchema).default([]),
+	synced_ids: z
+		.array(
+			z.object({
+				brand_name: z.string(),
+				external_id: z.string(),
+			}),
+		)
+		.optional()
+		.default([]),
 });
 
 export type CustomerLabel = z.infer<typeof customerLabelSchema>;

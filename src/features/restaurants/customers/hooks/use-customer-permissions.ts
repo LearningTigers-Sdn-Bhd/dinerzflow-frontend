@@ -11,6 +11,7 @@ export function useCustomerPermissions(restaurantId: string) {
 			canEditCustomers: permissions.has("customers:update"),
 			canArchiveCustomers: permissions.has("customers:archive"),
 			canForceDeleteCustomers: permissions.has("customers:purge"),
+			hasPosIntegration: permissions.has("feature:pos_system_integration"),
 		}),
 		[permissions],
 	);

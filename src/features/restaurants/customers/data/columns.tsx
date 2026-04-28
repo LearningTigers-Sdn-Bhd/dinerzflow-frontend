@@ -1,9 +1,15 @@
 import type { ColumnDef } from "@tanstack/react-table";
+import { Link, Unlink } from "lucide-react";
 import {
 	DataTableColumnHeader,
 	DataTableTimestampCell,
 } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
+import {
+	HoverCard,
+	HoverCardContent,
+	HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import { formatDateOnlyInZone } from "@/lib/datetime";
 import type { Customer } from "@/server/api/customers/schema";
 import type { CustomLabel } from "@/server/api/restaurants/schema";
@@ -21,6 +27,7 @@ export const getCustomerColumns = (
 	},
 	actions: CustomerActionHandlers,
 	customLabels?: CustomLabel[],
+	hasPosIntegration?: boolean,
 ): ColumnDef<Customer>[] => {
 	const columns: ColumnDef<Customer>[] = [
 		{
@@ -60,6 +67,47 @@ export const getCustomerColumns = (
 				);
 			},
 		},
+		...(hasPosIntegration
+			? [
+					{
+						id: "synced_ids",
+						meta: { title: "Synced" },
+						header: ({ column }) => (
+							<DataTableColumnHeader column={column} title="Synced" />
+						),
+						cell: ({ row }) => {
+							const syncedIds = row.original.synced_ids;
+							if (!syncedIds || syncedIds.length === 0) {
+								return (
+									<div className="flex w-full justify-center">
+										<Unlink className="h-4 w-4 cursor-not-allowed text-red-600" />
+									</div>
+								);
+							}
+
+							return (
+								<div className="flex w-full justify-center gap-2">
+									{syncedIds.map((sync) => (
+										<HoverCard key={sync.external_id}>
+											<HoverCardTrigger className="cursor-pointer outline-none">
+												<Link className="h-4 w-4 text-green-600 transition-colors hover:text-green-700" />
+											</HoverCardTrigger>
+											<HoverCardContent className="w-auto p-3 text-sm">
+												<p className="font-semibold capitalize">
+													{sync.brand_name}
+												</p>
+												<p className="font-mono text-muted-foreground text-xs">
+													{sync.external_id}
+												</p>
+											</HoverCardContent>
+										</HoverCard>
+									))}
+								</div>
+							);
+						},
+					} as ColumnDef<Customer>,
+				]
+			: []),
 		{
 			accessorKey: "gender",
 			meta: { title: "Gender" },

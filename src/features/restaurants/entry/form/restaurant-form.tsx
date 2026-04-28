@@ -89,10 +89,6 @@ export function RestaurantForm({
 							(f) => f.feature === "pos_system_integration",
 						) ?? false,
 					config: {
-						domain_name:
-							(payload.initialData?.features?.find(
-								(f) => f.feature === "pos_system_integration",
-							)?.config?.domain_name as string | undefined) ?? "",
 						brand_name:
 							(payload.initialData?.features?.find(
 								(f) => f.feature === "pos_system_integration",
@@ -100,6 +96,7 @@ export function RestaurantForm({
 								| "eats365"
 								| "ai-order-pos"
 								| "xilnex"
+								| "loyverse"
 								| undefined) ?? "",
 					},
 				},
@@ -139,8 +136,6 @@ export function RestaurantForm({
 
 				const restaurantId = result.data.id;
 				const currentPosConfig = {
-					domain_name:
-						validatedValue.features.pos_system_integration.config.domain_name.trim(),
 					brand_name:
 						validatedValue.features.pos_system_integration.config.brand_name,
 				};
@@ -148,10 +143,8 @@ export function RestaurantForm({
 					(feature) => feature.feature === "pos_system_integration",
 				)?.config;
 				const posConfigChanged =
-					String(initialPosConfig?.domain_name ?? "") !==
-						currentPosConfig.domain_name ||
 					String(initialPosConfig?.brand_name ?? "") !==
-						currentPosConfig.brand_name;
+					currentPosConfig.brand_name;
 
 				for (const feature of FEATURE_NAMES) {
 					const wasEnabled = initialFeatureStates[feature];
@@ -263,13 +256,13 @@ export function RestaurantForm({
 				const config = response.data.config;
 				if (config) {
 					form.setFieldValue(
-						"features.pos_system_integration.config.domain_name",
-						String(config.domain_name ?? ""),
-					);
-					form.setFieldValue(
 						"features.pos_system_integration.config.brand_name",
-						(config.brand_name as "eats365" | "ai-order-pos" | "xilnex" | "") ??
-							"",
+						(config.brand_name as
+							| "eats365"
+							| "ai-order-pos"
+							| "xilnex"
+							| "loyverse"
+							| "") ?? "",
 					);
 				}
 			} catch (error) {
