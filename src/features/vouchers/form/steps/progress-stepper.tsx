@@ -1,24 +1,43 @@
-import { Check, QrCode, Ticket } from "lucide-react";
+import { Check, MonitorSmartphone, QrCode, Ticket } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Step } from "../scan-voucher-context";
 
 interface ProgressStepperProps {
 	step: Step;
+	isPosFlow?: boolean;
 }
 
-const STAGES = [
-	{
-		id: ["selection", "scan", "manual"] as const,
-		icon: QrCode,
-		label: "Verify",
-	},
-	{ id: ["details"] as const, icon: Ticket, label: "Amount" },
-	{ id: ["confirm"] as const, icon: Check, label: "Confirm" },
-];
+export function ProgressStepper({ step, isPosFlow }: ProgressStepperProps) {
+	const stages = isPosFlow
+		? [
+				{
+					id: ["selection", "scan", "manual"] as const,
+					icon: QrCode,
+					label: "Verify",
+				},
+				{
+					id: ["pos_pending"] as const,
+					icon: MonitorSmartphone,
+					label: "POS Sync",
+				},
+				{ id: ["pos_success"] as const, icon: Check, label: "Success" },
+			]
+		: [
+				{
+					id: ["selection", "scan", "manual"] as const,
+					icon: QrCode,
+					label: "Verify",
+				},
+				{ id: ["details"] as const, icon: Ticket, label: "Amount" },
+				{ id: ["confirm"] as const, icon: Check, label: "Confirm" },
+			];
 
-export function ProgressStepper({ step }: ProgressStepperProps) {
-	const currentIndex = step === "details" ? 1 : step === "confirm" ? 2 : 0;
-	const progress = ((currentIndex + 1) / STAGES.length) * 100;
+	const currentIndex = stages.findIndex((s) =>
+		(s.id as readonly string[]).includes(step),
+	);
+
+	const resolvedIndex = currentIndex === -1 ? 0 : currentIndex;
+	const progress = ((resolvedIndex + 1) / stages.length) * 100;
 
 	return (
 		<div className="mb-5 space-y-3 px-2 sm:px-4">
@@ -29,9 +48,9 @@ export function ProgressStepper({ step }: ProgressStepperProps) {
 				/>
 			</div>
 			<div className="grid grid-cols-3 gap-2">
-				{STAGES.map((stage, index) => {
-					const isActive = index === currentIndex;
-					const isCompleted = index < currentIndex;
+				{stages.map((stage, index) => {
+					const isActive = index === resolvedIndex;
+					const isCompleted = index < resolvedIndex;
 					return (
 						<div
 							key={stage.label}

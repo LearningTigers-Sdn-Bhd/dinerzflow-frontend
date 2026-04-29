@@ -164,5 +164,34 @@ export function StepActionsFooter({
 		);
 	}
 
+	if (step === "pos_pending") {
+		return (
+			<div className={cn("flex w-full", className)}>
+				<Button
+					variant="outline"
+					className="w-full"
+					onClick={onReset}
+					disabled={isSubmitting}
+				>
+					Cancel & Reset
+				</Button>
+			</div>
+		);
+	}
+
+	if (step === "pos_success") {
+		return (
+			<div className={cn("flex w-full", className)}>
+				<Button
+					variant="default"
+					className="w-full font-bold"
+					onClick={onReset}
+				>
+					Done
+				</Button>
+			</div>
+		);
+	}
+
 	return null;
 }

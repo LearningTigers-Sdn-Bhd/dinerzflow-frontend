@@ -12,6 +12,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@rails/actioncable": "^8.0.300",
 		"@base-ui/react": "^1.4.1",
 		"@content-collections/core": "^0.14.3",
 		"@content-collections/vite": "^0.2.9",

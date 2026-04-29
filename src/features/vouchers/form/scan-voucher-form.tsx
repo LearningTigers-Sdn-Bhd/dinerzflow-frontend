@@ -6,18 +6,25 @@ import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Card } from "@/components/ui/card";
 import { analyticsKeys } from "@/server/api/analytics";
 import {
+	cancelPrepareVoucherFn,
+	getPreparedVoucherStatusFn,
+	prepareVoucherFn,
 	redeemVoucherFn,
 	type VoucherInfo,
 	verifyVoucherFn,
 } from "@/server/api/vouchers";
+import { usePosPermissions } from "../../restaurants/pos-integrations/hooks/use-pos-permissions";
+import { useVoucherRedemptionChannel } from "../hooks/use-voucher-redemption-channel";
 import { type Step, useAppForm } from "./scan-voucher-context";
 import { ConfirmStep } from "./steps/confirm-step";
 import { DetailsStep } from "./steps/details-step";
 import { ManualStep } from "./steps/manual-step";
+import { PendingStep } from "./steps/pending-step";
 import { ProgressStepper } from "./steps/progress-stepper";
 import { ScanStep } from "./steps/scan-step";
 import { ScanVoucherStepFooter } from "./steps/scan-voucher-step-footer";
 import { SelectionStep } from "./steps/selection-step";
+import { SuccessStep } from "./steps/success-step";
 
 export interface ScanVoucherFormPayload {
 	restaurantId: string;
@@ -34,14 +41,21 @@ export function ScanVoucherForm({
 	close,
 }: ScanVoucherFormProps) {
 	const queryClient = useQueryClient();
+	const { canWebhookRedeem } = usePosPermissions(payload.restaurantId);
 	const [step, setStep] = useState<Step>("selection");
 	const [isVerifying, setIsVerifying] = useState(false);
 	const [voucherInfo, setVoucherInfo] = useState<VoucherInfo | null>(null);
+	const [redemptionData, setRedemptionData] = useState<{
+		originalPrice: number;
+		finalPrice: number;
+		discountedPrice: number;
+	} | null>(null);
 	const [showInlineSuccess, setShowInlineSuccess] = useState(false);
 	const [scanRetryToken, setScanRetryToken] = useState(0);
 	const inlineSuccessTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
 		null,
 	);
+	const posFinalizedRef = useRef(false);
 	const [scanError, setScanError] = useState<
 		"limit_reached" | "generic" | null
 	>(null);
@@ -66,25 +80,7 @@ export function ScanVoucherForm({
 
 				if (result.success) {
 					toast.success("Voucher redeemed successfully!");
-					await queryClient.invalidateQueries({
-						queryKey: ["customers", "vouchers", payload.restaurantId],
-					});
-					await queryClient.invalidateQueries({
-						queryKey: analyticsKeys.all,
-					});
-					if (variant === "inline") {
-						setShowInlineSuccess(true);
-						if (inlineSuccessTimeoutRef.current) {
-							clearTimeout(inlineSuccessTimeoutRef.current);
-						}
-						inlineSuccessTimeoutRef.current = setTimeout(() => {
-							setShowInlineSuccess(false);
-							handleReset();
-							close();
-						}, 1200);
-					} else {
-						close();
-					}
+					await handleRedemptionSuccess();
 				} else {
 					toast.error(result.message || "Redemption failed");
 				}
@@ -94,6 +90,126 @@ export function ScanVoucherForm({
 			}
 		},
 	});
+
+	const handleReset = useCallback(() => {
+		posFinalizedRef.current = false;
+		setStep("selection");
+		setVoucherInfo(null);
+		setRedemptionData(null);
+		setScanError(null);
+		form.reset();
+	}, [form]);
+
+	const handleScanRetry = useCallback(() => {
+		setScanError(null);
+		setIsVerifying(false);
+		setScanRetryToken((token) => token + 1);
+	}, []);
+
+	const handleRedemptionSuccess = useCallback(async () => {
+		await queryClient.invalidateQueries({
+			queryKey: ["customers", "vouchers", payload.restaurantId],
+		});
+		await queryClient.invalidateQueries({
+			queryKey: analyticsKeys.all,
+		});
+		if (variant === "inline") {
+			setShowInlineSuccess(true);
+			if (inlineSuccessTimeoutRef.current) {
+				clearTimeout(inlineSuccessTimeoutRef.current);
+			}
+			inlineSuccessTimeoutRef.current = setTimeout(() => {
+				setShowInlineSuccess(false);
+				handleReset();
+				close();
+			}, 1200);
+		} else {
+			close();
+		}
+	}, [payload.restaurantId, queryClient, variant, close, handleReset]);
+
+	const handlePosFinalized = useCallback(
+		(data: {
+			redemption: {
+				original_transaction_amount: number | string;
+				final_transaction_amount: number | string;
+				discounted_transaction_amount: number | string;
+			};
+		}) => {
+			if (posFinalizedRef.current) {
+				return;
+			}
+
+			posFinalizedRef.current = true;
+			setRedemptionData({
+				originalPrice: Number(data.redemption.original_transaction_amount),
+				finalPrice: Number(data.redemption.final_transaction_amount),
+				discountedPrice: Number(data.redemption.discounted_transaction_amount),
+			});
+			setStep("pos_success");
+			toast.success("Voucher redeemed via POS!");
+			queryClient.invalidateQueries({
+				queryKey: ["customers", "vouchers", payload.restaurantId],
+			});
+			queryClient.invalidateQueries({
+				queryKey: analyticsKeys.all,
+			});
+		},
+		[payload.restaurantId, queryClient],
+	);
+
+	useVoucherRedemptionChannel(
+		canWebhookRedeem && step === "pos_pending"
+			? voucherInfo?.public_id
+			: undefined,
+		handlePosFinalized,
+	);
+
+	useEffect(() => {
+		if (
+			!canWebhookRedeem ||
+			step !== "pos_pending" ||
+			!voucherInfo?.public_id
+		) {
+			return;
+		}
+
+		let cancelled = false;
+
+		const pollStatus = async () => {
+			const result = await getPreparedVoucherStatusFn({
+				data: { publicId: voucherInfo.public_id },
+			});
+
+			if (cancelled || !result.success || !result.data) {
+				return;
+			}
+
+			if (result.data.finalized && result.data.redemption) {
+				handlePosFinalized({ redemption: result.data.redemption });
+				return;
+			}
+
+			if (!result.data.pending) {
+				toast.error("POS redemption is no longer pending.");
+				handleReset();
+			}
+		};
+
+		pollStatus();
+		const intervalId = setInterval(pollStatus, 3000);
+
+		return () => {
+			cancelled = true;
+			clearInterval(intervalId);
+		};
+	}, [
+		canWebhookRedeem,
+		step,
+		voucherInfo?.public_id,
+		handlePosFinalized,
+		handleReset,
+	]);
 
 	useEffect(() => {
 		return () => {
@@ -117,13 +233,34 @@ export function ScanVoucherForm({
 					setVoucherInfo(result.data as unknown as VoucherInfo);
 					form.setFieldValue("publicId", result.data.public_id);
 					setScanError(null);
-					setStep("details");
+
+					if (canWebhookRedeem) {
+						// Immediately trigger POS prepare instead of going to 'details'
+						try {
+							const prepareResult = await prepareVoucherFn({
+								data: { publicId: result.data.public_id },
+							});
+							if (prepareResult.success) {
+								posFinalizedRef.current = false;
+								setStep("pos_pending");
+							} else {
+								toast.error(
+									prepareResult.message || "Failed to prepare POS redemption",
+								);
+								setStep("selection");
+							}
+						} catch (error) {
+							console.error("POS prepare error:", error);
+							toast.error("Failed to connect to POS system");
+							setStep("selection");
+						}
+					} else {
+						setStep("details");
+					}
 				} else {
 					const msg = result.message ?? "";
 					if (msg.toLowerCase().includes("maximum redemptions reached")) {
 						setScanError("limit_reached");
-						// If we're in manual entry, we should probably stay in manual but show the error?
-						// But existing logic forced 'scan' step. Let's stick to showing error in current context.
 						if (step === "manual") {
 							toast.error("Voucher limit reached.");
 						}
@@ -147,7 +284,7 @@ export function ScanVoucherForm({
 				setIsVerifying(false);
 			}
 		},
-		[isVerifying, form.setFieldValue, step],
+		[isVerifying, form.setFieldValue, step, canWebhookRedeem],
 	);
 
 	const calculateAmounts = (ota: number) => {
@@ -171,24 +308,37 @@ export function ScanVoucherForm({
 		form.setFieldValue("finalPrice", Number(final.toFixed(2)));
 	};
 
-	const handleReset = () => {
-		setStep("selection");
-		setVoucherInfo(null);
-		setScanError(null);
-		form.reset();
-	};
+	const handlePosCancel = useCallback(async () => {
+		if (!voucherInfo) {
+			handleReset();
+			return;
+		}
 
-	const handleScanRetry = () => {
-		setScanError(null);
-		setIsVerifying(false);
-		setScanRetryToken((token) => token + 1);
-	};
+		setIsVerifying(true);
+		try {
+			const result = await cancelPrepareVoucherFn({
+				data: { publicId: voucherInfo.public_id },
+			});
+
+			if (!result.success) {
+				toast.error(result.message || "Failed to clean up POS discount");
+			}
+		} catch (error) {
+			console.error("Cancel prepare error:", error);
+			toast.error("Failed to connect to POS for cleanup");
+		} finally {
+			setIsVerifying(false);
+			handleReset();
+		}
+	}, [voucherInfo, handleReset]);
 
 	return (
 		<>
 			<div className="space-y-4 py-2">
-				{!showInlineSuccess && step !== "selection" ? (
-					<ProgressStepper step={step} />
+				{!showInlineSuccess &&
+				step !== "selection" &&
+				step !== "pos_success" ? (
+					<ProgressStepper step={step} isPosFlow={canWebhookRedeem} />
 				) : null}
 
 				<div className="transition-all duration-300 ease-in-out">
@@ -238,6 +388,23 @@ export function ScanVoucherForm({
 							variant={variant}
 						/>
 					)}
+
+					{!showInlineSuccess && step === "pos_pending" && (
+						<PendingStep
+							form={form}
+							voucherInfo={voucherInfo}
+							variant={variant}
+						/>
+					)}
+
+					{!showInlineSuccess && step === "pos_success" && (
+						<SuccessStep
+							form={form}
+							voucherInfo={voucherInfo}
+							variant={variant}
+							redemptionData={redemptionData}
+						/>
+					)}
 				</div>
 			</div>
 
@@ -260,7 +427,7 @@ export function ScanVoucherForm({
 							onCancel={close}
 							onBackToOptions={() => setStep("selection")}
 							onRetry={handleScanRetry}
-							onReset={handleReset}
+							onReset={step === "pos_pending" ? handlePosCancel : handleReset}
 							onNext={() => setStep("confirm")}
 							onBack={() => setStep("details")}
 							onConfirm={() => form.handleSubmit()}
