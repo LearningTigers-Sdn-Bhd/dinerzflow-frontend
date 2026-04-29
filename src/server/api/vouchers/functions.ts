@@ -251,6 +251,120 @@ export const redeemVoucherFn = createServerFn({ method: "POST" })
 		return result.data;
 	});
 
+export const prepareVoucherFn = createServerFn({ method: "POST" })
+	.inputValidator((data: { publicId: string }) => data)
+	.handler(async ({ data }) => {
+		try {
+			const result = await apiRequest.post<{
+				pending: boolean;
+				discount_name: string;
+			}>(
+				`${getApiBaseUrl()}/api/v2/vouchers/${data.publicId}/redemptions/prepare`,
+				{
+					headers: getAuthJsonHeaders(),
+				},
+			);
+			return {
+				success: true,
+				message:
+					"Voucher applied to POS. Please complete the sale in Loyverse.",
+				data: result.data,
+			};
+		} catch (error) {
+			let message = "Failed to prepare POS redemption";
+			if (error instanceof Error) {
+				message =
+					(error as Error & { errors?: { message: string }[] }).errors?.[0]
+						?.message ||
+					error.message ||
+					message;
+			}
+			return {
+				success: false,
+				message,
+				data: undefined,
+			};
+		}
+	});
+
+export const cancelPrepareVoucherFn = createServerFn({ method: "POST" })
+	.inputValidator((data: { publicId: string }) => data)
+	.handler(async ({ data }) => {
+		try {
+			const result = await apiRequest.delete<{
+				message: string;
+			}>(
+				`${getApiBaseUrl()}/api/v2/vouchers/${data.publicId}/redemptions/prepare`,
+				{
+					headers: getAuthJsonHeaders(),
+				},
+			);
+
+			return {
+				success: true,
+				message: result.data.message,
+				data: result.data,
+			};
+		} catch (error) {
+			let message = "Failed to clean up POS discount";
+			if (error instanceof Error) {
+				message =
+					(error as Error & { errors?: { message: string }[] }).errors?.[0]
+						?.message ||
+					error.message ||
+					message;
+			}
+
+			return {
+				success: false,
+				message,
+				data: undefined,
+			};
+		}
+	});
+
+export const getPreparedVoucherStatusFn = createServerFn({ method: "GET" })
+	.inputValidator((data: { publicId: string }) => data)
+	.handler(async ({ data }) => {
+		try {
+			const result = await apiRequest.get<{
+				pending: boolean;
+				finalized: boolean;
+				lifecycle_state: string;
+				redemption: {
+					original_transaction_amount: number;
+					final_transaction_amount: number;
+					discounted_transaction_amount: number;
+				} | null;
+				pos_metadata: {
+					prepared_at?: string;
+					finalized_at?: string;
+					loyverse_receipt_id?: string;
+					source?: string;
+				};
+			}>(
+				`${getApiBaseUrl()}/api/v2/vouchers/${data.publicId}/redemptions/prepare`,
+				{
+					headers: getAuthJsonHeaders(),
+				},
+			);
+
+			return {
+				success: true,
+				data: result.data,
+			};
+		} catch (error) {
+			return {
+				success: false,
+				message:
+					error instanceof Error
+						? error.message
+						: "Failed to fetch prepared voucher status",
+				data: null,
+			};
+		}
+	});
+
 export const getVoucherOwnershipFn = createServerFn({ method: "GET" })
 	.inputValidator(
 		(data: { restaurantId: string; voucherIds: string[] }) => data,

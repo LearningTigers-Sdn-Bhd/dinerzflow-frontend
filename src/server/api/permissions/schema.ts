@@ -55,6 +55,7 @@ export const permissionKeySchema = z.enum([
 	"pos_integration:update",
 	"pos_integration:sync",
 	"pos_integration:unsync",
+	"pos_integration:webhook_redeem_vouchers",
 	"feature:table_reservation",
 	"feature:pos_system_integration",
 	"feature:surprise_mechanics",

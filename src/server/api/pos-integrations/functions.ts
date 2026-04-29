@@ -63,26 +63,38 @@ export const syncCustomersFn = createServerFn({ method: "POST" })
 		return result.data;
 	});
 
-export const subscribeRealtimeFn = createServerFn({ method: "POST" })
-	.inputValidator((data: string) => data)
-	.handler(async ({ data: restaurantId }): Promise<{ message: string }> => {
+export const toggleWebhooksFn = createServerFn({ method: "POST" })
+	.inputValidator((data: { restaurantId: string; enabled: boolean }) => data)
+	.handler(async ({ data }): Promise<{ message: string }> => {
 		const result = await apiRequest.post<{ message: string }>(
-			`${getApiBaseUrl()}/api/v2/restaurants/${restaurantId}/pos-integrations/subscribe-realtime`,
+			`${getApiBaseUrl()}/api/v2/restaurants/${data.restaurantId}/pos-integrations/toggle-webhooks`,
 			{
+				json: { enabled: data.enabled },
 				headers: getAuthJsonHeaders(),
 			},
 		);
 		return result.data;
 	});
 
-export const unsubscribeRealtimeFn = createServerFn({ method: "POST" })
-	.inputValidator((data: string) => data)
-	.handler(async ({ data: restaurantId }): Promise<{ message: string }> => {
+export const toggleFeatureWebhookFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(data: { restaurantId: string; feature: string; enabled: boolean }) => data,
+	)
+	.handler(async ({ data }): Promise<{ message: string }> => {
+		const featureParam = `?feature=${data.feature}`;
+		const baseUrl = `${getApiBaseUrl()}/api/v2/restaurants/${data.restaurantId}/pos-integrations`;
+
+		if (data.enabled) {
+			const result = await apiRequest.post<{ message: string }>(
+				`${baseUrl}/subscribe-realtime${featureParam}`,
+				{ headers: getAuthJsonHeaders() },
+			);
+			return result.data;
+		}
+
 		const result = await apiRequest.delete<{ message: string }>(
-			`${getApiBaseUrl()}/api/v2/restaurants/${restaurantId}/pos-integrations/unsubscribe-realtime`,
-			{
-				headers: getAuthJsonHeaders(),
-			},
+			`${baseUrl}/unsubscribe-realtime${featureParam}`,
+			{ headers: getAuthJsonHeaders() },
 		);
 		return result.data;
 	});

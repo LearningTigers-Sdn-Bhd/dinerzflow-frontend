@@ -8,6 +8,7 @@ import {
 	bulkForceDeleteVouchersFn,
 	bulkRestoreVouchersFn,
 	bulkTogglePublicVouchersFn,
+	cancelPrepareVoucherFn,
 	createVoucherFn,
 	distributeAllVouchersToAllFn,
 	distributeVoucherToAllFn,
@@ -16,6 +17,7 @@ import {
 	getVoucherFn,
 	getVoucherOwnershipFn,
 	getVouchersFn,
+	prepareVoucherFn,
 	redeemVoucherFn,
 	restoreVoucherFn,
 	updateVoucherFn,
@@ -23,6 +25,8 @@ import {
 	verifyVoucherFn,
 } from "./functions";
 import type { Voucher, VoucherFormOutput, VoucherSearch } from "./schema";
+
+export { getPreparedVoucherStatusFn } from "./functions";
 
 export type VoucherInfo = NonNullable<VerifyVoucherResponse["data"]>;
 
@@ -192,10 +196,12 @@ export async function bulkTogglePublicVouchers(
 
 export type { PaginationMeta, Voucher, VoucherFormOutput, VoucherSearch };
 export {
+	cancelPrepareVoucherFn,
 	distributeAllVouchersToAllFn,
 	distributeVoucherToAllFn,
 	distributeVoucherToCustomersFn,
 	getVoucherOwnershipFn,
+	prepareVoucherFn,
 	redeemVoucherFn,
 	verifyVoucherFn,
 };
