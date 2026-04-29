@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { PosConfigForm } from "./components/pos-config-form";
 import { CustomerSyncSection } from "./components/sections/customer-section";
-import { HealthSection } from "./components/sections/health-section";
+import { WebhookSection } from "./components/sections/webhook-section";
 import { PosIntegrationProvider } from "./context-provider";
 import { PosIntegrationsHeader } from "./header";
 import { usePosPermissions } from "./hooks/use-pos-permissions";
@@ -46,16 +46,12 @@ export function PosIntegrationsPage({
 			<div className="space-y-10">
 				<PosIntegrationsHeader />
 
-				<div className="grid gap-6 lg:grid-cols-3">
-					<div className="lg:col-span-1">
-						<HealthSection />
-					</div>
-					<div className="lg:col-span-2">
-						<PosConfigForm />
-					</div>
-				</div>
+				<PosConfigForm />
 
-				<CustomerSyncSection />
+				<div className="grid gap-6 lg:grid-cols-2">
+					<CustomerSyncSection />
+					<WebhookSection />
+				</div>
 			</div>
 		</PosIntegrationProvider>
 	);

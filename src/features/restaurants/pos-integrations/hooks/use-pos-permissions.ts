@@ -10,6 +10,7 @@ export function usePosPermissions(restaurantId: string) {
 			canUpdate: has("pos_integration:update"),
 			canSync: has("pos_integration:sync"),
 			canUnsync: has("pos_integration:unsync"),
+			canWebhookRedeem: has("pos_integration:webhook_redeem_vouchers"),
 		}),
 		[has],
 	);
