@@ -73,12 +73,9 @@ export async function apiRequest<T>(
 	} catch (error) {
 		if (error instanceof HTTPError) {
 			const status = error.response.status;
-			let json: V2Envelope<unknown> | null = null;
-			try {
-				json = await error.response.json();
-			} catch {
-				// Body is not JSON
-			}
+			// ky has already read the body, so error.response.json() would fail here.
+			// It is a string or undefined when the body is not JSON.
+			const json = error.data as Partial<V2Envelope<unknown>> | undefined;
 
 			if (json?.errors) {
 				throw new ApiError(json.errors, status);

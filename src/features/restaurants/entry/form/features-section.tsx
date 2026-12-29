@@ -1,5 +1,11 @@
 import type { LucideIcon } from "lucide-react";
-import { ChevronDown, LayoutPanelTop, PlugZap, Sparkles } from "lucide-react";
+import {
+	ChevronDown,
+	LayoutPanelTop,
+	PlugZap,
+	Sparkles,
+	Store,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
@@ -57,6 +63,38 @@ function FeatureCard({
 				</CollapsibleContent>
 			) : null}
 		</Collapsible>
+	);
+}
+
+function PercentageInput({
+	id,
+	label,
+	value,
+	onChange,
+	errors,
+}: {
+	id: string;
+	label: string;
+	value: number;
+	onChange: (value: number) => void;
+	errors: unknown[];
+}) {
+	return (
+		<div className="space-y-1">
+			<Label htmlFor={id}>{label}</Label>
+			<Input
+				id={id}
+				type="number"
+				min={0}
+				max={100}
+				step="0.01"
+				value={value}
+				onChange={(e) => onChange(Number(e.target.value))}
+			/>
+			{errors.length ? (
+				<p className="text-destructive text-xs">{errors.join(", ")}</p>
+			) : null}
+		</div>
 	);
 }
 
@@ -184,6 +222,85 @@ export const FeaturesSection = withForm({
 									</form.Field>
 								)}
 							</form.Field>
+						)}
+					</form.Field>
+
+					<form.Field name="features.native_pos.enabled">
+						{(enabledField) => (
+							<FeatureCard
+								title="Enable DinerzFlow POS"
+								description="Take orders and payments, run the kitchen screen and close shifts inside DinerzFlow."
+								icon={Store}
+								checked={enabledField.state.value ?? false}
+								onCheckedChange={enabledField.handleChange}
+							>
+								<div className="grid gap-4 md:grid-cols-2">
+									<form.Field name="features.native_pos.config.service_charge_rate">
+										{(field) => (
+											<PercentageInput
+												id={field.name}
+												label="Service charge (%), dine-in only"
+												value={field.state.value ?? 0}
+												onChange={field.handleChange}
+												errors={field.state.meta.errors}
+											/>
+										)}
+									</form.Field>
+									<form.Field name="features.native_pos.config.tax_rate">
+										{(field) => (
+											<PercentageInput
+												id={field.name}
+												label="Service tax / SST (%)"
+												value={field.state.value ?? 0}
+												onChange={field.handleChange}
+												errors={field.state.meta.errors}
+											/>
+										)}
+									</form.Field>
+								</div>
+								<form.Field name="features.native_pos.config.cash_rounding">
+									{(field) => (
+										<div className="flex items-center gap-3">
+											<Switch
+												id={field.name}
+												checked={field.state.value ?? true}
+												onCheckedChange={field.handleChange}
+											/>
+											<Label htmlFor={field.name}>
+												Round cash to the nearest 5 sen
+											</Label>
+										</div>
+									)}
+								</form.Field>
+								<form.Field name="features.native_pos.config.qr_ordering">
+									{(field) => (
+										<div className="flex items-center gap-3">
+											<Switch
+												id={field.name}
+												checked={field.state.value ?? false}
+												onCheckedChange={field.handleChange}
+											/>
+											<Label htmlFor={field.name}>
+												Let diners order from a QR code on the table
+											</Label>
+										</div>
+									)}
+								</form.Field>
+								<form.Field name="features.native_pos.config.qr_auto_accept">
+									{(field) => (
+										<div className="flex items-center gap-3">
+											<Switch
+												id={field.name}
+												checked={field.state.value ?? false}
+												onCheckedChange={field.handleChange}
+											/>
+											<Label htmlFor={field.name}>
+												Send QR orders to the kitchen without a staff check
+											</Label>
+										</div>
+									)}
+								</form.Field>
+							</FeatureCard>
 						)}
 					</form.Field>
 				</div>
