@@ -14,6 +14,7 @@ import {
 } from "@/server/api/restaurants";
 import {
 	DEFAULT_RESTAURANT_TIMEZONE,
+	nativePosFeatureConfigSchema,
 	type Restaurant,
 	type RestaurantFeatureName,
 	type RestaurantFormValues,
@@ -35,6 +36,7 @@ const FEATURE_NAMES: RestaurantFeatureName[] = [
 	"table_reservation",
 	"surprise_mechanics",
 	"pos_system_integration",
+	"native_pos",
 ];
 
 const navItems: FormNavItem[] = [
@@ -54,7 +56,11 @@ export function RestaurantForm({
 		table_reservation: false,
 		surprise_mechanics: false,
 		pos_system_integration: false,
+		native_pos: false,
 	});
+	const [initialNativePosConfig, setInitialNativePosConfig] = useState(
+		nativePosFeatureConfigSchema.parse({}),
+	);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -102,6 +108,10 @@ export function RestaurantForm({
 								| "xilnex"
 								| undefined) ?? "",
 					},
+				},
+				native_pos: {
+					enabled: false,
+					config: nativePosFeatureConfigSchema.parse({}),
 				},
 			},
 		} as RestaurantFormValues,
@@ -153,6 +163,11 @@ export function RestaurantForm({
 					String(initialPosConfig?.brand_name ?? "") !==
 						currentPosConfig.brand_name;
 
+				const nativePosConfig = validatedValue.features.native_pos.config;
+				const nativePosConfigChanged =
+					JSON.stringify(nativePosConfig) !==
+					JSON.stringify(initialNativePosConfig);
+
 				for (const feature of FEATURE_NAMES) {
 					const wasEnabled = initialFeatureStates[feature];
 					const enabled = validatedValue.features[feature].enabled;
@@ -164,6 +179,9 @@ export function RestaurantForm({
 								feature,
 								...(feature === "pos_system_integration"
 									? { config: currentPosConfig }
+									: {}),
+								...(feature === "native_pos"
+									? { config: nativePosConfig }
 									: {}),
 							});
 						} catch (error) {
@@ -206,6 +224,25 @@ export function RestaurantForm({
 							);
 						}
 					}
+
+					if (
+						feature === "native_pos" &&
+						enabled &&
+						wasEnabled &&
+						nativePosConfigChanged
+					) {
+						try {
+							await createRestaurantFeature({
+								restaurantId,
+								feature,
+								config: nativePosConfig,
+							});
+						} catch (error) {
+							throw new Error(
+								`Failed to update ${feature} config: ${getErrorMessage(error)}`,
+							);
+						}
+					}
 				}
 
 				toast.success(
@@ -236,6 +273,7 @@ export function RestaurantForm({
 					table_reservation: false,
 					surprise_mechanics: false,
 					pos_system_integration: false,
+					native_pos: false,
 				};
 
 				for (const feature of featureStates.data) {
@@ -246,14 +284,22 @@ export function RestaurantForm({
 					);
 				}
 
-				setInitialFeatureStates(nextInitialState);
-
-				const response = await getRestaurantFeature({
-					restaurantId,
-					feature: "pos_system_integration",
-				});
+				const [response, nativePosResponse] = await Promise.all([
+					getRestaurantFeature({
+						restaurantId,
+						feature: "pos_system_integration",
+					}),
+					getRestaurantFeature({ restaurantId, feature: "native_pos" }),
+				]);
 
 				if (cancelled) return;
+
+				const nativePosConfig = nativePosFeatureConfigSchema.parse(
+					nativePosResponse.data.config ?? {},
+				);
+				setInitialNativePosConfig(nativePosConfig);
+				form.setFieldValue("features.native_pos.config", nativePosConfig);
+				setInitialFeatureStates(nextInitialState);
 
 				form.setFieldValue(
 					"features.pos_system_integration.enabled",
