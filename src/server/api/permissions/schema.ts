@@ -54,6 +54,9 @@ export const permissionKeySchema = z.enum([
 	"feature:table_reservation",
 	"feature:pos_system_integration",
 	"feature:surprise_mechanics",
+	"feature:native_pos",
+	"pos:operate",
+	"pos:manage",
 ]);
 
 export const restaurantPermissionRoleSchema = z.enum([

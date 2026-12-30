@@ -9,7 +9,8 @@ import {
 	SidebarRail,
 } from "@/components/ui/sidebar";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { useSystemPermissions } from "@/hooks/use-permissions";
+import { usePermissions, useSystemPermissions } from "@/hooks/use-permissions";
+import { posRestaurantIds } from "@/server/api/permissions";
 import { restaurantsQueryOptions } from "@/server/api/restaurants";
 import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 import { Header } from "./header";
@@ -21,6 +22,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 	const { session } = useAuth();
 	const { isBelowTablet } = useMediaQuery();
 	const { has: hasPermission } = useSystemPermissions();
+	const hasPos = posRestaurantIds(usePermissions().permissions).length > 0;
 
 	const { data: restaurantsResponse } = useQuery({
 		...restaurantsQueryOptions({
@@ -38,8 +40,9 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 				navMainItems,
 				hasPermission,
 				hasEligibleRestaurant,
+				hasPos,
 			),
-		[hasPermission, hasEligibleRestaurant],
+		[hasPermission, hasEligibleRestaurant, hasPos],
 	);
 	// const filteredToolsItems = useMemo(
 	// 	() =>

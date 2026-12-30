@@ -32,7 +32,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			location,
 		};
 	},
-	head: ({ loaderData }) => {
+	head: ({ loaderData, matches }) => {
 		const title = "DinerzFlow";
 		const description =
 			"The all-in-one restaurant management operating system.";
@@ -100,7 +100,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			links: [
 				{
 					rel: "manifest",
-					href: "/manifest.json",
+					// Installed from the till, the app opens straight into the till, full screen.
+					href: matches.some((match) => match.pathname.startsWith("/pos"))
+						? "/pos-manifest.json"
+						: "/manifest.json",
 				},
 				{
 					rel: "icon",

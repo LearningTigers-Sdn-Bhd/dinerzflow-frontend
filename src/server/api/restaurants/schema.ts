@@ -22,6 +22,7 @@ export const restaurantFeatureNameSchema = z.enum([
 	"table_reservation",
 	"surprise_mechanics",
 	"pos_system_integration",
+	"native_pos",
 ]);
 
 export const posSystemBrandNameSchema = z.enum([
@@ -35,6 +36,20 @@ export const posSystemFeatureConfigSchema = z.object({
 	brand_name: z.union([posSystemBrandNameSchema, z.literal("")]).default(""),
 });
 
+const percentageSchema = z
+	.number()
+	.min(0, "Must be 0 or more")
+	.max(100, "Must be 100 or less");
+
+export const nativePosFeatureConfigSchema = z.object({
+	service_charge_rate: percentageSchema.default(0),
+	tax_rate: percentageSchema.default(0),
+	cash_rounding: z.boolean().default(true),
+	qr_ordering: z.boolean().default(false),
+	qr_auto_accept: z.boolean().default(false),
+	qr_pay_first: z.boolean().default(false),
+});
+
 const restaurantFeatureFormSchema = z.object({
 	table_reservation: z.object({
 		enabled: z.boolean().default(false),
@@ -45,6 +60,10 @@ const restaurantFeatureFormSchema = z.object({
 	pos_system_integration: z.object({
 		enabled: z.boolean().default(false),
 		config: posSystemFeatureConfigSchema,
+	}),
+	native_pos: z.object({
+		enabled: z.boolean().default(false),
+		config: nativePosFeatureConfigSchema,
 	}),
 });
 

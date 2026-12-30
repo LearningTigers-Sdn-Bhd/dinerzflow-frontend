@@ -23,6 +23,7 @@ export type NavMainItem = {
 	url: string;
 	icon?: LucideIcon;
 	isActive?: boolean;
+	onClick?: () => void;
 	items?: {
 		title: string;
 		url: string;
@@ -60,6 +61,7 @@ export function NavMain({
 							<SidebarMenuItem key={item.title}>
 								<Link
 									to={item.url}
+									onClick={item.onClick}
 									activeOptions={{ exact: false, includeHash: false }}
 								>
 									{({ isActive }) => (

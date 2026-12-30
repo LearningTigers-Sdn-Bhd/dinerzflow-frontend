@@ -10,6 +10,7 @@ import {
 	Send,
 	Sparkles,
 	Star,
+	Store,
 	Ticket,
 	Users,
 	Webhook,
@@ -87,6 +88,14 @@ export function RestaurantsLayout({
 				icon: Send,
 			},
 		];
+
+		if (has("pos:manage")) {
+			items.push({
+				title: "POS Setup",
+				href: `/restaurants/${publicId}/pos`,
+				icon: Store,
+			});
+		}
 
 		if (has("feature:surprise_mechanics")) {
 			items.push({

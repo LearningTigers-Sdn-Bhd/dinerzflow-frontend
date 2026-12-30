@@ -5,7 +5,8 @@ import { useMemo } from "react";
 import { useAuth } from "@/components/provider/auth-provider";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { useSystemPermissions } from "@/hooks/use-permissions";
+import { usePermissions, useSystemPermissions } from "@/hooks/use-permissions";
+import { posRestaurantIds } from "@/server/api/permissions";
 import { restaurantsQueryOptions } from "@/server/api/restaurants";
 import { restaurantSearchDefaults } from "@/server/api/restaurants/schema";
 import {
@@ -21,6 +22,7 @@ export function MobileBottomNav() {
 	const { isBelowTablet } = useMediaQuery();
 	const { setOpenMobile } = useSidebar();
 	const { has: hasPermission } = useSystemPermissions();
+	const hasPos = posRestaurantIds(usePermissions().permissions).length > 0;
 
 	const { data: restaurantsResponse } = useQuery({
 		...restaurantsQueryOptions({
@@ -38,8 +40,9 @@ export function MobileBottomNav() {
 				mobilePrimaryItems,
 				hasPermission,
 				hasEligibleRestaurant,
+				hasPos,
 			),
-		[hasPermission, hasEligibleRestaurant],
+		[hasPermission, hasEligibleRestaurant, hasPos],
 	);
 
 	if (!session || !isBelowTablet) {
@@ -52,8 +55,8 @@ export function MobileBottomNav() {
 
 	return (
 		<nav className="fixed inset-x-0 bottom-0 z-40 border-border border-t bg-background/95 px-2 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:hidden">
-			<ul className="grid grid-cols-4 gap-1">
-				{mainItems.slice(0, 3).map((item) => (
+			<ul className="grid auto-cols-fr grid-flow-col gap-1">
+				{mainItems.map((item) => (
 					<li key={item.title}>
 						<Link to={item.url} activeOptions={{ exact: false }}>
 							{({ isActive }) => (

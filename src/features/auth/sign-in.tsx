@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { AlertCircle } from "lucide-react";
 import * as React from "react";
@@ -17,9 +18,15 @@ import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useLoginMutation } from "@/server/api/auth/query";
 import { loginSchema } from "@/server/api/auth/schema";
+import {
+	emptyPermissions,
+	permissionsQueryOptions,
+	startsAtTill,
+} from "@/server/api/permissions";
 
 export function SignInFeature() {
 	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 	const [error, setError] = React.useState<string | null>(null);
 	const loginMutation = useLoginMutation();
 
@@ -41,7 +48,10 @@ export function SignInFeature() {
 			try {
 				await loginMutation.mutateAsync(value);
 				toast.success("Signed in successfully!");
-				navigate({ to: "/dashboard" });
+				const permissions = await queryClient
+					.fetchQuery(permissionsQueryOptions)
+					.catch(() => emptyPermissions);
+				navigate({ to: startsAtTill(permissions) ? "/pos" : "/dashboard" });
 			} catch (_err) {
 				setError("Invalid email or password. Please try again.");
 			}
