@@ -48,6 +48,7 @@ export function ItemForm({
 	const save = useSavePosItem(publicId);
 	const [name, setName] = useState(item?.name ?? "");
 	const [price, setPrice] = useState(item ? String(item.price) : "");
+	const [translations, setTranslations] = useState(item?.translations ?? {});
 	const [category, setCategory] = useState(categoryId);
 	const [groups, setGroups] = useState<GroupDraft[]>(() =>
 		(item?.modifier_groups ?? []).map((group) => ({
@@ -123,6 +124,7 @@ export function ItemForm({
 							];
 						}),
 						name,
+						translations,
 						price,
 						pos_category_id: category,
 						is_available: item?.is_available ?? true,
@@ -149,6 +151,26 @@ export function ItemForm({
 						value={name}
 						onChange={(event) => setName(event.target.value)}
 					/>
+				</div>
+				<div className="grid grid-cols-2 gap-4">
+					{(["ms", "zh"] as const).map((language) => (
+						<div key={language} className="grid gap-1.5">
+							<Label htmlFor={`pos-item-${language}`}>
+								{language === "ms" ? "Malay" : "Chinese"} name (optional)
+							</Label>
+							<Input
+								id={`pos-item-${language}`}
+								lang={language}
+								value={translations[language] ?? ""}
+								onChange={(event) =>
+									setTranslations({
+										...translations,
+										[language]: event.target.value,
+									})
+								}
+							/>
+						</div>
+					))}
 				</div>
 				<div className="grid grid-cols-2 gap-4">
 					<div className="grid gap-1.5">

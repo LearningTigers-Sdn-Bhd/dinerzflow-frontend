@@ -25,7 +25,7 @@ import { usePosRegister } from "./use-pos-register";
 
 const PRINTER_KEY = ["pos-printer"];
 
-function useSetting(key: string) {
+export function useSetting(key: string) {
 	return useSyncExternalStore(
 		subscribeToSettings,
 		() => readSetting(key),
@@ -124,6 +124,47 @@ export function DeviceSetup({
 						</Button>
 					</div>
 				)}
+			</div>
+
+			<div className="grid justify-items-start gap-2 border-t pt-4">
+				<h3 className="font-medium">Customer screen</h3>
+				<p className="text-muted-foreground">
+					Shows the customer their items, the total and the change. Drag the
+					window to the second monitor, then press Full screen.
+				</p>
+				<Button
+					variant="outline"
+					onClick={() =>
+						window.open(
+							`/pos/display/${publicId}`,
+							"pos-customer-screen",
+							"popup,width=1024,height=768",
+						)
+					}
+				>
+					Open customer screen
+				</Button>
+			</div>
+
+			<div className="grid justify-items-start gap-2 border-t pt-4">
+				<h3 className="font-medium">Order status screen</h3>
+				<p className="text-muted-foreground">
+					Shows takeaway and walk-in numbers as Preparing or Ready to collect.
+					It also works on a TV or tablet: sign in there and open it from this
+					page.
+				</p>
+				<Button
+					variant="outline"
+					onClick={() =>
+						window.open(
+							`/pos/status/${publicId}`,
+							"pos-status-screen",
+							"popup,width=1280,height=720",
+						)
+					}
+				>
+					Open order status screen
+				</Button>
 			</div>
 
 			<div className="grid gap-2 border-t pt-4">

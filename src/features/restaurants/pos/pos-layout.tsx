@@ -1,22 +1,26 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Store } from "lucide-react";
 import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
-import { useRestaurantPermissionContext } from "@/hooks/use-permissions";
+import { posIngredientsQueryOptions } from "@/server/api/pos";
+import { enterFullscreen } from "./use-fullscreen";
 import { usePosLive } from "./use-pos-live";
 
 const TABS = [
-	{ name: "Terminal", path: "", manage: false },
-	{ name: "Kitchen", path: "/kitchen", manage: false },
-	{ name: "Orders", path: "/orders", manage: false },
-	{ name: "Shift", path: "/shift", manage: false },
-	{ name: "Menu", path: "/menu", manage: true },
-	{ name: "Stock", path: "/stock", manage: true },
-	{ name: "Table QR", path: "/table-qr", manage: true },
-	{ name: "E-invoice", path: "/einvoice", manage: true },
-	{ name: "Reports", path: "/reports", manage: true },
+	{ name: "Menu", path: "/menu" },
+	{ name: "Promotions", path: "/promotions" },
+	{ name: "Stock", path: "/stock" },
+	{ name: "Purchases", path: "/purchases" },
+	{ name: "Tables & QR", path: "/table-qr" },
+	{ name: "Payments", path: "/payments" },
+	{ name: "E-invoice", path: "/einvoice" },
+	{ name: "Reports", path: "/reports" },
 ];
 
+/** Back office of the POS. Selling happens in the full-screen till at /pos. */
 export function PosLayout({
 	publicId,
 	children,
@@ -24,19 +28,30 @@ export function PosLayout({
 	publicId: string;
 	children: ReactNode;
 }) {
-	const { has } = useRestaurantPermissionContext(publicId);
-	const canManage = has("pos:manage");
 	usePosLive(publicId);
+	const { data: ingredients = [] } = useQuery(
+		posIngredientsQueryOptions(publicId),
+	);
+	const low = ingredients.filter((ingredient) => ingredient.is_low).length;
 	const basePath: string = `/restaurants/${publicId}/pos`;
 
 	return (
 		<div className="flex w-full flex-col gap-6">
-			<Heading title="POS" icon={Store} />
+			<Heading title="POS setup" icon={Store}>
+				<Link
+					to="/pos/$publicId"
+					params={{ publicId }}
+					onClick={enterFullscreen}
+					className={buttonVariants({ className: "h-10" })}
+				>
+					Open till
+				</Link>
+			</Heading>
 			<nav
 				className="flex gap-6 overflow-x-auto border-border/60 border-b"
-				aria-label="POS sections"
+				aria-label="POS setup sections"
 			>
-				{TABS.filter((tab) => canManage || !tab.manage).map((tab) => (
+				{TABS.map((tab) => (
 					<Link
 						key={tab.name}
 						to={basePath + tab.path}
@@ -49,6 +64,11 @@ export function PosLayout({
 						}}
 					>
 						{tab.name}
+						{tab.name === "Stock" && low > 0 && (
+							<Badge variant="destructive" className="ml-2">
+								{low} low
+							</Badge>
+						)}
 					</Link>
 				))}
 			</nav>

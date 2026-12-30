@@ -89,9 +89,9 @@ export function RestaurantsLayout({
 			},
 		];
 
-		if (has("pos:operate")) {
+		if (has("pos:manage")) {
 			items.push({
-				title: "POS",
+				title: "POS Setup",
 				href: `/restaurants/${publicId}/pos`,
 				icon: Store,
 			});

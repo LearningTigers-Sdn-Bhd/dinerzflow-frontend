@@ -13,6 +13,7 @@ import {
 export function ModalForm({
 	children,
 	submitLabel,
+	cancelLabel = "Cancel",
 	destructive,
 	disabled,
 	close,
@@ -20,6 +21,7 @@ export function ModalForm({
 }: {
 	children: ReactNode;
 	submitLabel: string;
+	cancelLabel?: string;
 	destructive?: boolean;
 	disabled?: boolean;
 	close: () => void;
@@ -45,7 +47,7 @@ export function ModalForm({
 			{children}
 			<DialogFooter>
 				<Button variant="outline" onClick={close}>
-					Cancel
+					{cancelLabel}
 				</Button>
 				<Button
 					type="submit"
@@ -62,7 +64,15 @@ export function ModalForm({
 export type FieldConfig = {
 	name: string;
 	label: string;
-	type?: "text" | "money" | "count" | "quantity" | "email" | "tel" | "password";
+	type?:
+		| "text"
+		| "money"
+		| "count"
+		| "quantity"
+		| "email"
+		| "tel"
+		| "password"
+		| "time";
 	/** Shows a list to choose from instead of an input. */
 	options?: { value: string; label: string }[];
 	defaultValue?: string;
@@ -134,13 +144,16 @@ export function FieldInputs({
 export type FieldsPayload = {
 	fields: FieldConfig[];
 	submitLabel: string;
+	cancelLabel?: string;
 	destructive?: boolean;
 	onSubmit: (values: Record<string, string>) => Promise<unknown>;
+	/** Runs after this form closed, for example to open the next one. */
+	onDone?: () => void;
 };
 
 /** A short form, such as "reason" or "counted cash". */
 export function FieldsModal({
-	payload: { fields, submitLabel, destructive, onSubmit },
+	payload: { fields, submitLabel, cancelLabel, destructive, onSubmit, onDone },
 	close,
 }: ModalContentProps<FieldsPayload>) {
 	const [values, setValues] = useState<Record<string, string>>(() =>
@@ -151,10 +164,12 @@ export function FieldsModal({
 		<ModalForm
 			close={close}
 			submitLabel={submitLabel}
+			cancelLabel={cancelLabel}
 			destructive={destructive}
 			onSubmit={async () => {
 				await onSubmit(values);
 				close();
+				onDone?.();
 			}}
 		>
 			<div className="grid max-h-[60vh] gap-4 overflow-y-auto p-1">

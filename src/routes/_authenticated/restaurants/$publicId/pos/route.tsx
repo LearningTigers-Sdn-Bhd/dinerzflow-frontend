@@ -19,15 +19,15 @@ export const Route = createFileRoute(
 				restaurantQueryOptions(params.publicId),
 			),
 		]);
-		if (!hasRestaurantPermission(permissions, params.publicId, "pos:operate")) {
-			throw redirect({ to: "/restaurants/$publicId", params });
+		if (!hasRestaurantPermission(permissions, params.publicId, "pos:manage")) {
+			throw redirect({ to: "/pos/$publicId", params });
 		}
 		return { restaurant: restaurant.data };
 	},
 	head: ({ loaderData }) => ({
 		meta: [
 			{
-				title: `[POS] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
+				title: `[POS setup] ${loaderData?.restaurant?.name || "Restaurant"} | DinerzFlow`,
 			},
 		],
 	}),
@@ -46,7 +46,7 @@ function PosRouteComponent() {
 			{ label: "Dashboard", link: "/dashboard" },
 			{ label: "Restaurants", link: "/restaurants" },
 			{ label: name, link: `/restaurants/${publicId}` },
-			{ label: "POS", link: null },
+			{ label: "POS setup", link: null },
 		],
 		[name, publicId],
 	);

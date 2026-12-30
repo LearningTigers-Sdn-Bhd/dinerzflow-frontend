@@ -8,7 +8,13 @@ import { generateQRCode } from "@/lib/qr-code-utils";
 import { cn } from "@/lib/utils";
 import type { PosOrder } from "@/server/api/pos/schema";
 import { readSetting } from "./device";
-import { docketRows, type PrintRow, receiptRows } from "./print-rows";
+import {
+	docketRows,
+	type PrintableOrder,
+	type PrintRow,
+	receiptRows,
+	toTicket,
+} from "./print-rows";
 import { hasPrinter, printRows } from "./printer";
 
 const RECEIPT_CSS =
@@ -66,23 +72,46 @@ async function printReceipt(rows: PrintRow[]) {
 
 /** Prints the dishes that went to the kitchen just now, when this device is set up for it. */
 export async function printDocket(
-	before: PosOrder,
-	after: PosOrder,
+	before: Pick<PosOrder, "lines">,
+	after: PrintableOrder,
 	timezone: string,
 ) {
 	if (readSetting("dockets") !== "on") return;
 	const alreadySent = before.lines
 		.filter((line) => line.status !== "draft")
 		.map((line) => line.id);
-	const ids = after.lines
-		.filter((line) => line.status === "sent" && !alreadySent.includes(line.id))
-		.map((line) => line.id);
-	if (ids.length === 0) return;
+	const sent = after.lines.filter(
+		(line) => line.status === "sent" && !alreadySent.includes(line.id),
+	);
+	if (sent.length === 0) return;
 	try {
 		const time = formatToLocal(new Date().toISOString(), timezone);
-		await printRows(docketRows(after, ids, time));
+		await printRows(docketRows(toTicket(after), sent, time));
 	} catch (error) {
 		toast.error(`Kitchen docket not printed. ${(error as Error).message}`);
+	}
+}
+
+/** Tells the kitchen printer of this till to stop dishes that were voided just now. */
+export async function printCancelled(
+	before: PosOrder,
+	lineIds: number[],
+	timezone: string,
+) {
+	if (readSetting("dockets") !== "on") return;
+	const lines = before.lines.filter(
+		(line) =>
+			lineIds.includes(line.id) &&
+			(line.status === "sent" || line.status === "ready"),
+	);
+	if (lines.length === 0) return;
+	try {
+		const time = formatToLocal(new Date().toISOString(), timezone);
+		await printRows(docketRows(toTicket(before), lines, time, true));
+	} catch (error) {
+		toast.error(
+			`The kitchen was not told on paper. ${(error as Error).message}`,
+		);
 	}
 }
 
@@ -125,7 +154,7 @@ export function ReceiptView({ rows }: { rows: PrintRow[] }) {
 }
 
 export type ReceiptPayload = {
-	order: PosOrder;
+	order: PrintableOrder;
 	restaurantName: string;
 	timezone: string;
 };
@@ -139,7 +168,7 @@ export function ReceiptModal({
 		queryKey: ["pos-receipt-qr", order.id],
 		queryFn: () =>
 			generateQRCode(`${window.location.origin}/r/${order.id}`, 480),
-		enabled: isPaid,
+		enabled: isPaid && order.id !== "",
 		staleTime: Number.POSITIVE_INFINITY,
 	});
 	const rows = receiptRows({
@@ -149,6 +178,13 @@ export function ReceiptModal({
 		qrCode,
 	});
 
+	return <PrintModal payload={{ rows, isLoading }} close={close} />;
+}
+
+export function PrintModal({
+	payload: { rows, isLoading },
+	close,
+}: ModalContentProps<{ rows: PrintRow[]; isLoading?: boolean }>) {
 	return (
 		<>
 			<div className="max-h-[60vh] overflow-y-auto">

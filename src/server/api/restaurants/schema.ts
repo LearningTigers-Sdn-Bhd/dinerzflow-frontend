@@ -47,6 +47,7 @@ export const nativePosFeatureConfigSchema = z.object({
 	cash_rounding: z.boolean().default(true),
 	qr_ordering: z.boolean().default(false),
 	qr_auto_accept: z.boolean().default(false),
+	qr_pay_first: z.boolean().default(false),
 });
 
 const restaurantFeatureFormSchema = z.object({

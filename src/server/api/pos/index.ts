@@ -8,52 +8,82 @@ import {
 	adjustPosStockFn,
 	claimPosEinvoiceFn,
 	createPosOrderFn,
+	createPosPurchaseFn,
 	deletePosCategoryFn,
 	deletePosIngredientFn,
 	deletePosItemFn,
+	deletePosPromotionFn,
 	deletePosRegisterFn,
+	deletePosSupplierFn,
+	dismissPosVoidedLineFn,
+	findPosMemberFn,
 	getCurrentPosShiftFn,
 	getPosEinvoiceProfileFn,
 	getPosEinvoicesFn,
+	getPosFailedRefundsFn,
+	getPosGuestPaymentFn,
 	getPosGuestTableFn,
 	getPosIngredientsFn,
 	getPosKitchenFn,
 	getPosMenuFn,
+	getPosOnlinePaymentFn,
 	getPosOrdersFn,
+	getPosPaymentProfileFn,
+	getPosPromotionsFn,
 	getPosPublicReceiptFn,
+	getPosPurchasesFn,
 	getPosRegistersFn,
+	getPosReservationsFn,
 	getPosSalesReportFn,
+	getPosServedLinesFn,
 	getPosShiftsFn,
 	getPosStockMovementsFn,
+	getPosSuppliersFn,
 	getPosTableQrCodesFn,
+	getPosUnappliedPaymentsFn,
+	importPosMenuFn,
 	issuePosEinvoiceFn,
 	posEinvoiceActionFn,
+	posOnlinePaymentActionFn,
 	posOrderActionFn,
+	posPurchaseActionFn,
 	posShiftActionFn,
+	registerPosMemberFn,
 	removePosItemImageFn,
 	replacePosTableQrCodeFn,
 	savePosCategoryFn,
 	savePosEinvoiceProfileFn,
 	savePosIngredientFn,
 	savePosItemFn,
+	savePosPaymentProfileFn,
+	savePosPromotionFn,
 	savePosRegisterFn,
+	savePosSupplierFn,
 	sendPosGuestOrderFn,
 	setPosItemAvailabilityFn,
 	setPosItemImageFn,
+	startPosGuestPaymentFn,
+	startPosOnlinePaymentFn,
 	updatePosKitchenLineFn,
 } from "./functions";
 import type {
+	PosCategoryInput,
 	PosEinvoiceAction,
 	PosEinvoiceBuyer,
 	PosGuestLine,
 	PosIngredientInput,
 	PosItemInput,
-	PosKitchenLine,
+	PosOnlinePaymentAction,
 	PosOrder,
 	PosOrderAction,
+	PosOrderFilter,
 	PosOrderInput,
+	PosPromotionInput,
+	PosPurchaseAction,
+	PosPurchaseInput,
 	PosShiftAction,
 	PosStockAdjustment,
+	PosSupplierInput,
 } from "./schema";
 
 // Screens update at once over the live connection. This is the fallback when it is down.
@@ -62,15 +92,28 @@ const LIVE_INTERVAL = 15_000;
 export const posKeys = {
 	all: (restaurantId: string) => ["pos", restaurantId] as const,
 	menu: (restaurantId: string) => ["pos", restaurantId, "menu"] as const,
-	orders: (restaurantId: string, status: PosOrder["status"], page: number) =>
-		["pos", restaurantId, "orders", status, page] as const,
+	promotions: (restaurantId: string) =>
+		["pos", restaurantId, "promotions"] as const,
+	orders: (
+		restaurantId: string,
+		status: PosOrder["status"],
+		page: number,
+		filter: PosOrderFilter,
+	) => ["pos", restaurantId, "orders", status, page, filter] as const,
 	kitchen: (restaurantId: string) => ["pos", restaurantId, "kitchen"] as const,
+	reservations: (restaurantId: string) =>
+		["pos", restaurantId, "reservations"] as const,
+	served: (restaurantId: string) => ["pos", restaurantId, "served"] as const,
 	shift: (restaurantId: string, registerId?: number) =>
 		["pos", restaurantId, "shift", registerId] as const,
 	registers: (restaurantId: string) =>
 		["pos", restaurantId, "registers"] as const,
 	ingredients: (restaurantId: string) =>
 		["pos", restaurantId, "ingredients"] as const,
+	suppliers: (restaurantId: string) =>
+		["pos", restaurantId, "suppliers"] as const,
+	purchases: (restaurantId: string) =>
+		["pos", restaurantId, "purchases"] as const,
 	movements: (restaurantId: string, id: number) =>
 		["pos", restaurantId, "movements", id] as const,
 	qrCodes: (restaurantId: string) => ["pos", restaurantId, "qr"] as const,
@@ -78,6 +121,15 @@ export const posKeys = {
 		["pos", restaurantId, "einvoice-profile"] as const,
 	einvoices: (restaurantId: string, page: number) =>
 		["pos", restaurantId, "einvoices", page] as const,
+	paymentProfile: (restaurantId: string) =>
+		["pos", restaurantId, "payment-profile"] as const,
+	failedRefunds: (restaurantId: string) =>
+		["pos", restaurantId, "failed-refunds"] as const,
+	unapplied: (restaurantId: string) =>
+		["pos", restaurantId, "unapplied"] as const,
+	// Outside "pos", so other changes do not ask the gateway again.
+	onlinePayment: (id: string) => ["pos-online-payment", id] as const,
+	guestPayment: (id: string) => ["pos-guest-payment", id] as const,
 	guestTable: (token: string) => ["pos-guest", token] as const,
 	receipt: (orderId: string) => ["pos-receipt", orderId] as const,
 	shifts: (restaurantId: string) => ["pos", restaurantId, "shifts"] as const,
@@ -90,16 +142,26 @@ export const posMenuQueryOptions = (restaurantId: string) =>
 		queryKey: posKeys.menu(restaurantId),
 		queryFn: () => getPosMenuFn({ data: restaurantId }),
 		staleTime: 60_000,
+		// Prices and menus change by themselves when a promotion starts or ends.
+		refetchInterval: 60_000,
+	});
+
+export const posPromotionsQueryOptions = (restaurantId: string) =>
+	queryOptions({
+		queryKey: posKeys.promotions(restaurantId),
+		queryFn: () => getPosPromotionsFn({ data: restaurantId }),
 	});
 
 export const posOrdersQueryOptions = (
 	restaurantId: string,
 	status: PosOrder["status"] = "open",
 	page = 1,
+	filter: PosOrderFilter = {},
 ) =>
 	queryOptions({
-		queryKey: posKeys.orders(restaurantId, status, page),
-		queryFn: () => getPosOrdersFn({ data: { restaurantId, status, page } }),
+		queryKey: posKeys.orders(restaurantId, status, page, filter),
+		queryFn: () =>
+			getPosOrdersFn({ data: { restaurantId, status, page, ...filter } }),
 		refetchInterval: status === "open" ? LIVE_INTERVAL : false,
 	});
 
@@ -108,6 +170,20 @@ export const posKitchenQueryOptions = (restaurantId: string) =>
 		queryKey: posKeys.kitchen(restaurantId),
 		queryFn: () => getPosKitchenFn({ data: restaurantId }),
 		refetchInterval: LIVE_INTERVAL,
+	});
+
+export const posReservationsQueryOptions = (restaurantId: string) =>
+	queryOptions({
+		queryKey: posKeys.reservations(restaurantId),
+		queryFn: () => getPosReservationsFn({ data: restaurantId }),
+		// Bookings come from other pages, which do not announce their changes to the till.
+		refetchInterval: 60_000,
+	});
+
+export const posServedLinesQueryOptions = (restaurantId: string) =>
+	queryOptions({
+		queryKey: posKeys.served(restaurantId),
+		queryFn: () => getPosServedLinesFn({ data: restaurantId }),
 	});
 
 export const posShiftQueryOptions = (
@@ -129,6 +205,18 @@ export const posIngredientsQueryOptions = (restaurantId: string) =>
 	queryOptions({
 		queryKey: posKeys.ingredients(restaurantId),
 		queryFn: () => getPosIngredientsFn({ data: restaurantId }),
+	});
+
+export const posSuppliersQueryOptions = (restaurantId: string) =>
+	queryOptions({
+		queryKey: posKeys.suppliers(restaurantId),
+		queryFn: () => getPosSuppliersFn({ data: restaurantId }),
+	});
+
+export const posPurchasesQueryOptions = (restaurantId: string) =>
+	queryOptions({
+		queryKey: posKeys.purchases(restaurantId),
+		queryFn: () => getPosPurchasesFn({ data: restaurantId }),
 	});
 
 export const posStockMovementsQueryOptions = (
@@ -157,6 +245,50 @@ export const posEinvoicesQueryOptions = (restaurantId: string, page: number) =>
 		queryKey: posKeys.einvoices(restaurantId, page),
 		queryFn: () => getPosEinvoicesFn({ data: { restaurantId, page } }),
 		refetchInterval: LIVE_INTERVAL,
+	});
+
+const PAYMENT_CHECK_INTERVAL = 4_000;
+
+export const posPaymentProfileQueryOptions = (restaurantId: string) =>
+	queryOptions({
+		queryKey: posKeys.paymentProfile(restaurantId),
+		queryFn: () => getPosPaymentProfileFn({ data: restaurantId }),
+		staleTime: 60_000,
+	});
+
+export const posFailedRefundsQueryOptions = (restaurantId: string) =>
+	queryOptions({
+		queryKey: posKeys.failedRefunds(restaurantId),
+		queryFn: () => getPosFailedRefundsFn({ data: restaurantId }),
+	});
+
+export const posUnappliedPaymentsQueryOptions = (restaurantId: string) =>
+	queryOptions({
+		queryKey: posKeys.unapplied(restaurantId),
+		queryFn: () => getPosUnappliedPaymentsFn({ data: restaurantId }),
+	});
+
+export const posOnlinePaymentQueryOptions = (
+	restaurantId: string,
+	id: string,
+) =>
+	queryOptions({
+		queryKey: posKeys.onlinePayment(id),
+		queryFn: () => getPosOnlinePaymentFn({ data: { restaurantId, id } }),
+		refetchInterval: ({ state }) =>
+			!state.data || state.data.status === "pending"
+				? PAYMENT_CHECK_INTERVAL
+				: false,
+	});
+
+export const posGuestPaymentQueryOptions = (token: string, id: string) =>
+	queryOptions({
+		queryKey: posKeys.guestPayment(id),
+		queryFn: () => getPosGuestPaymentFn({ data: { token, id } }),
+		refetchInterval: ({ state }) =>
+			!state.data || state.data.status === "pending"
+				? PAYMENT_CHECK_INTERVAL
+				: false,
 	});
 
 export const posGuestTableQueryOptions = (token: string) =>
@@ -197,16 +329,46 @@ function usePosMutation<TVariables, TData>(
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn,
-		onSuccess: () =>
+		// Also after an error: when only the answer got lost, staff must see that it worked before they tap again.
+		onSettled: () =>
 			queryClient.invalidateQueries({ queryKey: posKeys.all(restaurantId) }),
 		onError: (error: Error) =>
 			toast.error(error.message || "Something went wrong"),
 	});
 }
 
+export const useFindPosMember = (restaurantId: string) =>
+	usePosMutation(restaurantId, (phone: string) =>
+		findPosMemberFn({ data: { restaurantId, phone } }),
+	);
+
+export const useRegisterPosMember = (restaurantId: string) =>
+	usePosMutation(restaurantId, (values: { phone: string; name: string }) =>
+		registerPosMemberFn({ data: { restaurantId, ...values } }),
+	);
+
 export const useSavePosCategory = (restaurantId: string) =>
-	usePosMutation(restaurantId, (values: { id?: number; name: string }) =>
-		savePosCategoryFn({ data: { restaurantId, ...values } }),
+	usePosMutation(
+		restaurantId,
+		(variables: { id?: number; values: PosCategoryInput }) =>
+			savePosCategoryFn({ data: { restaurantId, ...variables } }),
+	);
+
+export const useImportPosMenu = (restaurantId: string) =>
+	usePosMutation(restaurantId, (csv: string) =>
+		importPosMenuFn({ data: { restaurantId, csv } }),
+	);
+
+export const useSavePosPromotion = (restaurantId: string) =>
+	usePosMutation(
+		restaurantId,
+		(variables: { id?: number; values: Partial<PosPromotionInput> }) =>
+			savePosPromotionFn({ data: { restaurantId, ...variables } }),
+	);
+
+export const useDeletePosPromotion = (restaurantId: string) =>
+	usePosMutation(restaurantId, (id: number) =>
+		deletePosPromotionFn({ data: { restaurantId, id } }),
 	);
 
 export const useDeletePosCategory = (restaurantId: string) =>
@@ -264,10 +426,15 @@ export const usePosOrderAction = (restaurantId: string, orderId: string) =>
 		posOrderActionFn({ data: { restaurantId, orderId, action } }),
 	);
 
+export const useDismissPosVoidedLine = (restaurantId: string) =>
+	usePosMutation(restaurantId, (id: number) =>
+		dismissPosVoidedLineFn({ data: { restaurantId, id } }),
+	);
+
 export const useUpdatePosKitchenLine = (restaurantId: string) =>
 	usePosMutation(
 		restaurantId,
-		(variables: { id: number; status: PosKitchenLine["status"] }) =>
+		(variables: { id: number; status: "sent" | "ready" | "served" }) =>
 			updatePosKitchenLineFn({ data: { restaurantId, ...variables } }),
 	);
 
@@ -305,6 +472,28 @@ export const useAdjustPosStock = (restaurantId: string) =>
 			adjustPosStockFn({ data: { restaurantId, ...variables } }),
 	);
 
+export const useSavePosSupplier = (restaurantId: string) =>
+	usePosMutation(
+		restaurantId,
+		(variables: { id?: number; values: PosSupplierInput }) =>
+			savePosSupplierFn({ data: { restaurantId, ...variables } }),
+	);
+
+export const useDeletePosSupplier = (restaurantId: string) =>
+	usePosMutation(restaurantId, (id: number) =>
+		deletePosSupplierFn({ data: { restaurantId, id } }),
+	);
+
+export const useCreatePosPurchase = (restaurantId: string) =>
+	usePosMutation(restaurantId, (values: PosPurchaseInput) =>
+		createPosPurchaseFn({ data: { restaurantId, values } }),
+	);
+
+export const usePosPurchaseAction = (restaurantId: string) =>
+	usePosMutation(restaurantId, (action: PosPurchaseAction) =>
+		posPurchaseActionFn({ data: { restaurantId, action } }),
+	);
+
 export const useReplacePosTableQrCode = (restaurantId: string) =>
 	usePosMutation(restaurantId, (id: number) =>
 		replacePosTableQrCodeFn({ data: { restaurantId, id } }),
@@ -326,6 +515,31 @@ export const usePosEinvoiceAction = (restaurantId: string) =>
 	usePosMutation(restaurantId, (action: PosEinvoiceAction) =>
 		posEinvoiceActionFn({ data: { restaurantId, action } }),
 	);
+
+export const useSavePosPaymentProfile = (restaurantId: string) =>
+	usePosMutation(restaurantId, (values: Record<string, string | boolean>) =>
+		savePosPaymentProfileFn({ data: { restaurantId, values } }),
+	);
+
+export const useStartPosOnlinePayment = (restaurantId: string) =>
+	usePosMutation(
+		restaurantId,
+		(values: { order_id: string; amount: string; register_id?: number }) =>
+			startPosOnlinePaymentFn({ data: { restaurantId, ...values } }),
+	);
+
+export const usePosOnlinePaymentAction = (restaurantId: string) =>
+	usePosMutation(restaurantId, (action: PosOnlinePaymentAction) =>
+		posOnlinePaymentActionFn({ data: { restaurantId, action } }),
+	);
+
+export const useStartPosGuestPayment = (token: string) =>
+	useMutation({
+		mutationFn: (orderNumber: number) =>
+			startPosGuestPaymentFn({ data: { token, orderNumber } }),
+		onError: (error: Error) =>
+			toast.error(error.message || "Something went wrong"),
+	});
 
 export const useSendPosGuestOrder = (token: string) => {
 	const queryClient = useQueryClient();

@@ -1,17 +1,25 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { ModalContentProps } from "@/components/modal/modal-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { usePosOrderAction } from "@/server/api/pos";
 import {
+	posPaymentProfileQueryOptions,
+	usePosOrderAction,
+	useStartPosOnlinePayment,
+} from "@/server/api/pos";
+import {
+	MANUAL_PAYMENT_METHODS,
 	PAYMENT_METHODS,
+	type PosOnlinePayment,
 	type PosOrder,
 	type PosPaymentMethod,
 } from "@/server/api/pos/schema";
 import { equalShare, formatMoney, fromSen, roundCash, toSen } from "../money";
 import { usePosRegister } from "../use-pos-register";
 import { ModalForm } from "./form-modal";
+import { OnlinePayment } from "./online-payment";
 
 export type PaymentPayload = {
 	publicId: string;
@@ -34,10 +42,33 @@ export function PaymentModal({
 	// One key per opened dialog, so a retry after a dropped connection cannot charge twice.
 	const [idempotencyKey] = useState(() => crypto.randomUUID());
 
+	const { data: profile } = useQuery(posPaymentProfileQueryOptions(publicId));
+	const startOnline = useStartPosOnlinePayment(publicId);
+	const [online, setOnline] = useState<PosOnlinePayment | null>(null);
+	const methods =
+		profile?.enabled && toSen(order.balance) > 0
+			? PAYMENT_METHODS
+			: MANUAL_PAYMENT_METHODS;
+
 	const balance = toSen(order.balance);
 	const sum = toSen(amount) + toSen(tip);
 	const cashDue = cashRounding ? roundCash(sum) : sum;
 	const change = toSen(tendered) - cashDue;
+
+	if (online) {
+		return (
+			<OnlinePayment
+				publicId={publicId}
+				order={order}
+				payment={online}
+				onPaid={(updated) => {
+					close();
+					onPaid(updated, "online");
+				}}
+				onStop={() => setOnline(null)}
+			/>
+		);
+	}
 
 	return (
 		<ModalForm
@@ -45,9 +76,21 @@ export function PaymentModal({
 			submitLabel={
 				balance === 0
 					? "Close bill"
-					: `Take ${formatMoney((method === "cash" ? cashDue : sum) / 100)}`
+					: method === "online"
+						? `Show QR for ${formatMoney(amount)}`
+						: `Take ${formatMoney((method === "cash" ? cashDue : sum) / 100)}`
 			}
 			onSubmit={async () => {
+				if (method === "online") {
+					setOnline(
+						await startOnline.mutateAsync({
+							order_id: order.id,
+							amount,
+							register_id: register?.id,
+						}),
+					);
+					return;
+				}
 				const updated = await action.mutateAsync({
 					type: "pay",
 					payment_method: method,
@@ -67,7 +110,7 @@ export function PaymentModal({
 			</p>
 			<fieldset className="grid grid-cols-2 gap-2">
 				<legend className="sr-only">Payment method</legend>
-				{Object.entries(PAYMENT_METHODS).map(([value, label]) => (
+				{Object.entries(methods).map(([value, label]) => (
 					<Button
 						key={value}
 						variant={method === value ? "default" : "outline"}
@@ -104,7 +147,7 @@ export function PaymentModal({
 					))}
 				</div>
 			</div>
-			{balance > 0 && (
+			{balance > 0 && method !== "online" && (
 				<div className="grid gap-1.5">
 					<Label htmlFor="pos-tip">Tip (optional, on top of the bill)</Label>
 					<Input
@@ -140,6 +183,11 @@ export function PaymentModal({
 						)}
 					</p>
 				</div>
+			) : method === "online" ? (
+				<p className="text-muted-foreground text-sm">
+					DuitNow, FPX, card or e-wallet on the customer's own phone. The bill
+					closes when the money arrives.
+				</p>
 			) : (
 				<div className="grid gap-1.5">
 					<Label htmlFor="pos-reference">Reference (optional)</Label>

@@ -4,16 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { PosItem, PosModifier } from "@/server/api/pos/schema";
+import { GUEST_TEXT, type GuestText } from "../guest-language";
 import { formatMoney, toSen } from "../money";
 import { ModalForm } from "./form-modal";
 
 export type ModifierPayload = {
 	item: Omit<PosItem, "recipe">;
 	onAdd: (modifiers: PosModifier[], note: string) => Promise<unknown>;
+	/** Staff read English. Diners choose. */
+	text?: GuestText;
 };
 
 export function ModifierModal({
-	payload: { item, onAdd },
+	payload: { item, onAdd, text = GUEST_TEXT.en },
 	close,
 }: ModalContentProps<ModifierPayload>) {
 	const [chosen, setChosen] = useState<PosModifier[]>([]);
@@ -48,7 +51,8 @@ export function ModifierModal({
 	return (
 		<ModalForm
 			close={close}
-			submitLabel="Add to order"
+			submitLabel={text.addToOrder}
+			cancelLabel={text.cancel}
 			disabled={!isComplete}
 			onSubmit={async () => {
 				await onAdd(chosen, note);
@@ -60,8 +64,8 @@ export function ModifierModal({
 					<legend className="mb-2 font-medium">
 						{group.name}{" "}
 						<span className="font-normal text-muted-foreground text-xs">
-							{group.min > 0 ? `Choose at least ${group.min}` : "Optional"}
-							{group.max > 1 ? `, up to ${group.max}` : ""}
+							{group.min > 0 ? `${text.atLeast} ${group.min}` : text.optional}
+							{group.max > 1 ? `, ${text.upTo} ${group.max}` : ""}
 						</span>
 					</legend>
 					<div className="flex flex-wrap gap-2">
@@ -86,7 +90,7 @@ export function ModifierModal({
 				</fieldset>
 			))}
 			<div className="grid gap-1.5">
-				<Label htmlFor="pos-line-note">Note for the kitchen</Label>
+				<Label htmlFor="pos-line-note">{text.note}</Label>
 				<Input
 					id="pos-line-note"
 					value={note}

@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
 	Table,
 	TableBody,
@@ -14,6 +15,7 @@ import { useModal } from "@/hooks/use-modal";
 import { formatToLocal } from "@/lib/datetime";
 import {
 	posOrdersQueryOptions,
+	posShiftQueryOptions,
 	useIssuePosEinvoice,
 	usePosOrderAction,
 } from "@/server/api/pos";
@@ -41,8 +43,11 @@ function OrderRow({
 	const issue = useIssuePosEinvoice(restaurant.id);
 	const { register } = usePosRegister(restaurant.id);
 
-	const refundable = order.payments
-		.filter((payment) => !payment.refund_of_id)
+	const payments = order.payments.filter((payment) => !payment.refund_of_id);
+	const paidBy = new Set(
+		payments.map((payment) => PAYMENT_METHODS[payment.payment_method]),
+	);
+	const refundable = payments
 		.map((payment) => ({
 			...payment,
 			left: order.payments
@@ -84,11 +89,12 @@ function OrderRow({
 
 	return (
 		<TableRow>
-			<TableCell>#{order.number}</TableCell>
+			<TableCell className="font-medium">#{order.number}</TableCell>
 			<TableCell>{orderTitle(order)}</TableCell>
 			<TableCell>
 				{order.closed_at && formatToLocal(order.closed_at, restaurant.timezone)}
 			</TableCell>
+			<TableCell>{[...paidBy].join(", ") || "Free"}</TableCell>
 			<TableCell className="text-right tabular-nums">
 				{formatMoney(order.total)}
 				{toSen(order.refunded_amount) > 0 && (
@@ -98,9 +104,9 @@ function OrderRow({
 				)}
 			</TableCell>
 			<TableCell>
-				<div className="flex flex-wrap justify-end gap-2">
+				<div className="flex flex-wrap items-center justify-end gap-2">
 					<Button
-						size="sm"
+						className="h-10"
 						variant="outline"
 						onClick={() =>
 							open({
@@ -123,7 +129,7 @@ function OrderRow({
 					) : (
 						toSen(order.paid_amount) > toSen(order.refunded_amount) && (
 							<Button
-								size="sm"
+								className="h-10"
 								variant="outline"
 								onClick={() =>
 									open({
@@ -148,11 +154,13 @@ function OrderRow({
 						refundable.map((payment) => (
 							<Button
 								key={payment.id}
-								size="sm"
-								variant="destructive"
+								variant="outline"
+								className="h-10 text-destructive"
 								onClick={() => refund(payment)}
 							>
-								Refund {PAYMENT_METHODS[payment.payment_method]}
+								Refund
+								{refundable.length > 1 &&
+									` ${PAYMENT_METHODS[payment.payment_method]} ${formatMoney(payment.left / 100)}`}
 							</Button>
 						))}
 				</div>
@@ -169,60 +177,115 @@ export function OrdersPage({
 	canManage: boolean;
 }) {
 	const [page, setPage] = useState(1);
-	const { data, isPending, error } = useQuery(
-		posOrdersQueryOptions(restaurant.id, "paid", page),
-	);
+	const [showAll, setShowAll] = useState(false);
+	const [number, setNumber] = useState("");
+	const { register } = usePosRegister(restaurant.id);
+	const { data: shift, isError: isShiftUnknown } = useQuery({
+		...posShiftQueryOptions(restaurant.id, register?.id),
+		enabled: Boolean(register),
+	});
+	const inShift = Boolean(shift) && !showAll;
+	// A receipt number is looked up in every shift.
+	const filter = number ? { number } : inShift ? { shiftId: shift?.id } : {};
+	const { data, isPending, error } = useQuery({
+		...posOrdersQueryOptions(restaurant.id, "paid", page, filter),
+		enabled: shift !== undefined || isShiftUnknown,
+		placeholderData: keepPreviousData,
+	});
 
-	if (isPending) return <p className="text-muted-foreground">Loading...</p>;
-	if (error) return <p className="text-destructive">{error.message}</p>;
-	if (!data.data.length) {
-		return (
-			<p className="py-16 text-center text-muted-foreground">
-				Paid orders show up here.
-			</p>
-		);
-	}
+	const show = (all: boolean) => {
+		setShowAll(all);
+		setNumber("");
+		setPage(1);
+	};
 
 	return (
 		<div className="grid gap-4">
-			<Table>
-				<TableHeader>
-					<TableRow>
-						<TableHead>Order</TableHead>
-						<TableHead>Type</TableHead>
-						<TableHead>Paid at</TableHead>
-						<TableHead className="text-right">Total</TableHead>
-						<TableHead />
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{data.data.map((order) => (
-						<OrderRow
-							key={order.id}
-							restaurant={restaurant}
-							order={order}
-							canManage={canManage}
-						/>
-					))}
-				</TableBody>
-			</Table>
-			<div className="flex items-center justify-end gap-2 text-sm">
+			<div className="flex flex-wrap items-center gap-2">
 				<Button
-					variant="outline"
-					disabled={page === 1}
-					onClick={() => setPage(page - 1)}
+					className="h-11 px-4"
+					variant={inShift && !number ? "default" : "outline"}
+					aria-pressed={inShift && !number}
+					disabled={!shift}
+					onClick={() => show(false)}
 				>
-					Previous
+					This shift
 				</Button>
-				Page {page} of {data.meta?.totalPages ?? 1}
 				<Button
-					variant="outline"
-					disabled={page >= (data.meta?.totalPages ?? 1)}
-					onClick={() => setPage(page + 1)}
+					className="h-11 px-4"
+					variant={inShift || number ? "outline" : "default"}
+					aria-pressed={!inShift && !number}
+					onClick={() => show(true)}
 				>
-					Next
+					All orders
 				</Button>
+				<Input
+					className="ml-auto h-11 w-full sm:w-56"
+					inputMode="numeric"
+					placeholder="Find order number"
+					aria-label="Find order number"
+					value={number}
+					onChange={(event) => {
+						setNumber(event.target.value.replace(/\D/g, "").slice(0, 9));
+						setPage(1);
+					}}
+				/>
 			</div>
+			{error ? (
+				<p className="text-destructive">{error.message}</p>
+			) : isPending ? (
+				<p className="text-muted-foreground">Loading...</p>
+			) : data.data.length === 0 ? (
+				<p className="py-16 text-center text-muted-foreground">
+					{number
+						? `No paid order #${number}.`
+						: inShift
+							? "No paid orders in this shift yet."
+							: "Paid orders show up here."}
+				</p>
+			) : (
+				<>
+					<Table>
+						<TableHeader>
+							<TableRow>
+								<TableHead>Order</TableHead>
+								<TableHead>Type</TableHead>
+								<TableHead>Paid at</TableHead>
+								<TableHead>Paid by</TableHead>
+								<TableHead className="text-right">Total</TableHead>
+								<TableHead />
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{data.data.map((order) => (
+								<OrderRow
+									key={order.id}
+									restaurant={restaurant}
+									order={order}
+									canManage={canManage}
+								/>
+							))}
+						</TableBody>
+					</Table>
+					<div className="flex items-center justify-end gap-2 text-sm">
+						<Button
+							variant="outline"
+							disabled={page === 1}
+							onClick={() => setPage(page - 1)}
+						>
+							Previous
+						</Button>
+						Page {page} of {data.meta?.totalPages ?? 1}
+						<Button
+							variant="outline"
+							disabled={page >= (data.meta?.totalPages ?? 1)}
+							onClick={() => setPage(page + 1)}
+						>
+							Next
+						</Button>
+					</div>
+				</>
+			)}
 		</div>
 	);
 }

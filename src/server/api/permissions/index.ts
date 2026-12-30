@@ -41,5 +41,22 @@ export function hasRestaurantPermission(
 	);
 }
 
+/** Restaurants where this account may use the till. */
+export function posRestaurantIds(permissions: Permissions | undefined) {
+	return Object.entries(permissions?.restaurants ?? {})
+		.filter(([, entry]) => entry.permissions.includes("pos:operate"))
+		.map(([id]) => id);
+}
+
+/** Staff who only serve start at the till, not at the admin dashboard. */
+export function startsAtTill(permissions: Permissions) {
+	const entries = Object.values(permissions.restaurants);
+	return (
+		permissions.system.permissions.length === 0 &&
+		entries.every((entry) => entry.role === "member") &&
+		posRestaurantIds(permissions).length > 0
+	);
+}
+
 export type { PermissionKey, Permissions };
 export { emptyPermissions };

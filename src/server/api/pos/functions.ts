@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { OfflineSale } from "@/features/restaurants/pos/offline";
 import { apiRequest } from "@/server/lib/api-client";
 import {
 	getApiBaseUrl,
@@ -8,27 +9,43 @@ import {
 import type { PaginationMeta } from "@/server/lib/types";
 import type {
 	PosCategory,
+	PosCategoryInput,
 	PosEinvoice,
 	PosEinvoiceAction,
 	PosEinvoiceBuyer,
 	PosEinvoiceProfile,
+	PosFailedRefund,
 	PosGuestLine,
+	PosGuestPayment,
 	PosGuestTable,
 	PosIngredient,
 	PosIngredientInput,
 	PosItem,
 	PosItemInput,
 	PosKitchenLine,
+	PosMember,
+	PosOnlinePayment,
+	PosOnlinePaymentAction,
 	PosOrder,
 	PosOrderAction,
+	PosOrderFilter,
 	PosOrderInput,
+	PosPaymentProfile,
+	PosPromotion,
+	PosPromotionInput,
 	PosPublicReceipt,
+	PosPurchase,
+	PosPurchaseAction,
+	PosPurchaseInput,
 	PosRegister,
+	PosReservation,
 	PosSalesReport,
 	PosShift,
 	PosShiftAction,
 	PosStockAdjustment,
 	PosStockMovement,
+	PosSupplier,
+	PosSupplierInput,
 	PosTableQrCode,
 } from "./schema";
 
@@ -68,12 +85,14 @@ export const getPosMenuFn = createServerFn({ method: "GET" })
 	);
 
 export const savePosCategoryFn = createServerFn({ method: "POST" })
-	.inputValidator((d: { restaurantId: string; id?: number; name: string }) => d)
+	.inputValidator(
+		(d: { restaurantId: string; id?: number; values: PosCategoryInput }) => d,
+	)
 	.handler(
-		async ({ data: { restaurantId, id, name } }): Promise<PosCategory> =>
+		async ({ data: { restaurantId, id, values } }): Promise<PosCategory> =>
 			id
-				? write("PATCH", `categories/${id}`, restaurantId, { name })
-				: write("POST", "categories", restaurantId, { name }),
+				? write("PATCH", `categories/${id}`, restaurantId, values)
+				: write("POST", "categories", restaurantId, values),
 	);
 
 export const deletePosCategoryFn = createServerFn({ method: "POST" })
@@ -110,17 +129,59 @@ export const deletePosItemFn = createServerFn({ method: "POST" })
 		await write("DELETE", `items/${data.id}`, data.restaurantId);
 	});
 
+export const importPosMenuFn = createServerFn({ method: "POST" })
+	.inputValidator((d: { restaurantId: string; csv: string }) => d)
+	.handler(
+		async ({ data }): Promise<{ created: number; updated: number }> =>
+			write("POST", "menu-import", data.restaurantId, { csv: data.csv }),
+	);
+
+export const getPosPromotionsFn = createServerFn({ method: "GET" })
+	.inputValidator((restaurantId: string) => restaurantId)
+	.handler(
+		async ({ data }): Promise<PosPromotion[]> =>
+			(await read<PosPromotion[]>("promotions", data)).data ?? [],
+	);
+
+export const savePosPromotionFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(d: {
+			restaurantId: string;
+			id?: number;
+			values: Partial<PosPromotionInput>;
+		}) => d,
+	)
+	.handler(
+		async ({ data: { restaurantId, id, values } }): Promise<PosPromotion> =>
+			id
+				? write("PATCH", `promotions/${id}`, restaurantId, values)
+				: write("POST", "promotions", restaurantId, values),
+	);
+
+export const deletePosPromotionFn = createServerFn({ method: "POST" })
+	.inputValidator((d: { restaurantId: string; id: number }) => d)
+	.handler(async ({ data }): Promise<void> => {
+		await write("DELETE", `promotions/${data.id}`, data.restaurantId);
+	});
+
 // Orders
 export const getPosOrdersFn = createServerFn({ method: "GET" })
 	.inputValidator(
-		(d: { restaurantId: string; status: PosOrder["status"]; page: number }) =>
-			d,
+		(
+			d: {
+				restaurantId: string;
+				status: PosOrder["status"];
+				page: number;
+			} & PosOrderFilter,
+		) => d,
 	)
 	.handler(
 		async ({ data }): Promise<{ data: PosOrder[]; meta?: PaginationMeta }> => {
 			const result = await read<PosOrder[]>("orders", data.restaurantId, {
 				status: data.status,
 				page: String(data.page),
+				...(data.shiftId && { shift_id: String(data.shiftId) }),
+				...(data.number && { number: data.number }),
 			});
 			return { data: result.data ?? [], meta: result.meta };
 		},
@@ -154,7 +215,10 @@ export const posOrderActionFn = createServerFn({ method: "POST" })
 			case "remove_line":
 				return send("DELETE", `/lines/${data.action.line_id}`);
 			case "move":
+			case "guests":
 				return send("PATCH", "");
+			case "member":
+				return send("PUT", "/member");
 			case "discount":
 			case "voucher":
 				return send("PUT", "/discount");
@@ -166,10 +230,169 @@ export const posOrderActionFn = createServerFn({ method: "POST" })
 				return send("POST", "/refunds");
 			case "fire":
 			case "split":
+			case "merge":
 			case "void":
 				return send("POST", `/${type}`);
 		}
 	});
+
+// Online payment
+export const getPosPaymentProfileFn = createServerFn({ method: "GET" })
+	.inputValidator((restaurantId: string) => restaurantId)
+	.handler(
+		async ({ data }): Promise<PosPaymentProfile> =>
+			(await read<PosPaymentProfile>("payment-profile", data)).data,
+	);
+
+export const savePosPaymentProfileFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(d: { restaurantId: string; values: Record<string, string | boolean> }) =>
+			d,
+	)
+	.handler(
+		async ({ data }): Promise<PosPaymentProfile> =>
+			write("PATCH", "payment-profile", data.restaurantId, data.values),
+	);
+
+export const getPosUnappliedPaymentsFn = createServerFn({ method: "GET" })
+	.inputValidator((restaurantId: string) => restaurantId)
+	.handler(
+		async ({ data }): Promise<PosOnlinePayment[]> =>
+			(await read<PosOnlinePayment[]>("online-payments", data)).data ?? [],
+	);
+
+export const getPosFailedRefundsFn = createServerFn({ method: "GET" })
+	.inputValidator((restaurantId: string) => restaurantId)
+	.handler(
+		async ({ data }): Promise<PosFailedRefund[]> =>
+			(await read<PosFailedRefund[]>("online-refunds", data)).data ?? [],
+	);
+
+export const startPosOnlinePaymentFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(d: {
+			restaurantId: string;
+			order_id: string;
+			amount: string;
+			register_id?: number;
+		}) => d,
+	)
+	.handler(
+		async ({ data: { restaurantId, ...body } }): Promise<PosOnlinePayment> =>
+			write("POST", "online-payments", restaurantId, body),
+	);
+
+export const getPosOnlinePaymentFn = createServerFn({ method: "GET" })
+	.inputValidator((d: { restaurantId: string; id: string }) => d)
+	.handler(
+		async ({ data }): Promise<PosOnlinePayment> =>
+			(
+				await read<PosOnlinePayment>(
+					`online-payments/${encodeURIComponent(data.id)}`,
+					data.restaurantId,
+				)
+			).data,
+	);
+
+export const posOnlinePaymentActionFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(d: { restaurantId: string; action: PosOnlinePaymentAction }) => d,
+	)
+	.handler(
+		async ({
+			data: { restaurantId, action },
+			// Only the answers about payments are read, not the one of refund_handled.
+		}): Promise<PosOnlinePayment> => {
+			const id = encodeURIComponent(action.id);
+			const path = `online-payments/${id}`;
+			switch (action.type) {
+				case "cancel":
+					return write("DELETE", path, restaurantId);
+				case "retry":
+					return write("POST", `${path}/retry`, restaurantId);
+				case "handled":
+					return write("POST", `${path}/handled`, restaurantId, {
+						reason: action.reason,
+					});
+				case "refund_handled":
+					return write("POST", `online-refunds/${id}/handled`, restaurantId, {
+						reason: action.reason,
+						payment_method: action.payment_method,
+						register_id: action.register_id,
+					});
+			}
+		},
+	);
+
+export const startPosGuestPaymentFn = createServerFn({ method: "POST" })
+	.inputValidator((d: { token: string; orderNumber: number }) => d)
+	.handler(
+		async ({ data }): Promise<PosGuestPayment> =>
+			(
+				await apiRequest.post<PosGuestPayment>(
+					publicUrl(`tables/${encodeURIComponent(data.token)}/payments`),
+					{
+						headers: getJsonHeaders(),
+						json: { order_number: data.orderNumber },
+					},
+				)
+			).data,
+	);
+
+export const getPosGuestPaymentFn = createServerFn({ method: "GET" })
+	.inputValidator((d: { token: string; id: string }) => d)
+	.handler(
+		async ({ data }): Promise<PosGuestPayment> =>
+			(
+				await apiRequest.get<PosGuestPayment>(
+					publicUrl(
+						`tables/${encodeURIComponent(data.token)}/payments/${encodeURIComponent(data.id)}`,
+					),
+					{ headers: getJsonHeaders() },
+				)
+			).data,
+	);
+
+// Offline
+/** Fails when either our own server or the API cannot be reached. */
+export const pingPosFn = createServerFn({ method: "GET" }).handler(
+	async (): Promise<true> => {
+		const response = await fetch(`${getApiBaseUrl()}/up`, {
+			signal: AbortSignal.timeout(4000),
+		});
+		if (!response.ok) throw new Error("The server is not available");
+		return true;
+	},
+);
+
+export const sendPosOfflineSaleFn = createServerFn({ method: "POST" })
+	.inputValidator((d: { restaurantId: string; sale: OfflineSale }) => d)
+	.handler(
+		async ({ data }): Promise<PosOrder> =>
+			write("POST", "offline-sales", data.restaurantId, data.sale),
+	);
+
+// Members
+// POST, so the phone number stays out of the address of our own server.
+export const findPosMemberFn = createServerFn({ method: "POST" })
+	.inputValidator((d: { restaurantId: string; phone: string }) => d)
+	.handler(
+		async ({ data }): Promise<PosMember | null> =>
+			(
+				await read<PosMember | null>("members", data.restaurantId, {
+					phone: data.phone,
+				})
+			).data ?? null,
+	);
+
+export const registerPosMemberFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(d: { restaurantId: string; phone: string; name: string }) => d,
+	)
+	.handler(
+		async ({ data: { restaurantId, ...values } }): Promise<PosMember> =>
+			write("POST", "members", restaurantId, values),
+	);
 
 // Kitchen
 export const getPosKitchenFn = createServerFn({ method: "GET" })
@@ -179,12 +402,33 @@ export const getPosKitchenFn = createServerFn({ method: "GET" })
 			(await read<PosKitchenLine[]>("kitchen-lines", data)).data ?? [],
 	);
 
+export const getPosServedLinesFn = createServerFn({ method: "GET" })
+	.inputValidator((restaurantId: string) => restaurantId)
+	.handler(
+		async ({ data }): Promise<PosKitchenLine[]> =>
+			(await read<PosKitchenLine[]>("kitchen-lines/served", data)).data ?? [],
+	);
+
+export const dismissPosVoidedLineFn = createServerFn({ method: "POST" })
+	.inputValidator((d: { restaurantId: string; id: number }) => d)
+	.handler(
+		async ({ data }): Promise<PosKitchenLine> =>
+			write("POST", `kitchen-lines/${data.id}/dismiss`, data.restaurantId),
+	);
+
+export const getPosReservationsFn = createServerFn({ method: "GET" })
+	.inputValidator((restaurantId: string) => restaurantId)
+	.handler(
+		async ({ data }): Promise<PosReservation[]> =>
+			(await read<PosReservation[]>("reservations", data)).data ?? [],
+	);
+
 export const updatePosKitchenLineFn = createServerFn({ method: "POST" })
 	.inputValidator(
 		(d: {
 			restaurantId: string;
 			id: number;
-			status: PosKitchenLine["status"];
+			status: "sent" | "ready" | "served";
 		}) => d,
 	)
 	.handler(
@@ -234,7 +478,12 @@ export const posShiftActionFn = createServerFn({ method: "POST" })
 					"POST",
 					`shifts/${action.shift_id}/movements`,
 					restaurantId,
-					{ kind: action.kind, amount: action.amount, reason: action.reason },
+					{
+						kind: action.kind,
+						amount: action.amount,
+						reason: action.reason,
+						idempotency_key: action.idempotency_key,
+					},
 				);
 		}
 	});
@@ -340,6 +589,57 @@ export const adjustPosStockFn = createServerFn({ method: "POST" })
 				`ingredients/${data.id}/movements`,
 				data.restaurantId,
 				data.values,
+			),
+	);
+
+// Purchasing
+export const getPosSuppliersFn = createServerFn({ method: "GET" })
+	.inputValidator((restaurantId: string) => restaurantId)
+	.handler(
+		async ({ data }): Promise<PosSupplier[]> =>
+			(await read<PosSupplier[]>("suppliers", data)).data ?? [],
+	);
+
+export const savePosSupplierFn = createServerFn({ method: "POST" })
+	.inputValidator(
+		(d: { restaurantId: string; id?: number; values: PosSupplierInput }) => d,
+	)
+	.handler(
+		async ({ data: { restaurantId, id, values } }): Promise<PosSupplier> =>
+			id
+				? write("PATCH", `suppliers/${id}`, restaurantId, values)
+				: write("POST", "suppliers", restaurantId, values),
+	);
+
+export const deletePosSupplierFn = createServerFn({ method: "POST" })
+	.inputValidator((d: { restaurantId: string; id: number }) => d)
+	.handler(async ({ data }): Promise<void> => {
+		await write("DELETE", `suppliers/${data.id}`, data.restaurantId);
+	});
+
+export const getPosPurchasesFn = createServerFn({ method: "GET" })
+	.inputValidator((restaurantId: string) => restaurantId)
+	.handler(
+		async ({ data }): Promise<PosPurchase[]> =>
+			(await read<PosPurchase[]>("purchase-orders", data)).data ?? [],
+	);
+
+export const createPosPurchaseFn = createServerFn({ method: "POST" })
+	.inputValidator((d: { restaurantId: string; values: PosPurchaseInput }) => d)
+	.handler(
+		async ({ data }): Promise<PosPurchase> =>
+			write("POST", "purchase-orders", data.restaurantId, data.values),
+	);
+
+export const posPurchaseActionFn = createServerFn({ method: "POST" })
+	.inputValidator((d: { restaurantId: string; action: PosPurchaseAction }) => d)
+	.handler(
+		async ({ data: { restaurantId, action } }): Promise<PosPurchase> =>
+			write(
+				"POST",
+				`purchase-orders/${action.id}/${action.type}`,
+				restaurantId,
+				action.type === "receive" ? { lines: action.lines } : {},
 			),
 	);
 

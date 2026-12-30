@@ -11,6 +11,7 @@ import {
 import type { PosTableQrCode } from "@/server/api/pos/schema";
 import type { Restaurant } from "@/server/api/restaurants/schema";
 import { printHtml } from "./receipt";
+import { TableSetup } from "./table-setup";
 
 const PRINT_CSS =
 	"@page{margin:10mm}body{font-family:sans-serif;display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin:0}figure{margin:0;border:1px dashed #999;padding:5mm;text-align:center;break-inside:avoid}img{width:100%}b{display:block;font-size:18px}";
@@ -80,15 +81,20 @@ export function TableQrPage({ restaurant }: { restaurant: Restaurant }) {
 
 	return (
 		<div className="grid gap-6">
+			<TableSetup publicId={restaurant.id} />
 			{!isOn && (
 				<p className="rounded-lg border border-warning/40 bg-warning/20 p-3 text-sm">
 					QR ordering is off, so these codes do not work yet. Switch it on in
 					the restaurant settings, under DinerzFlow POS.
 				</p>
 			)}
+			<p className="text-muted-foreground text-sm">
+				Guests can order after staff open their table: tap the table on the
+				till. This stops people who only have a photo of the code.
+			</p>
 			{codes.length === 0 ? (
 				<p className="py-12 text-center text-muted-foreground">
-					Add tables in the Terminal tab first.
+					Add a section, then its tables.
 				</p>
 			) : (
 				<>

@@ -300,6 +300,20 @@ export const FeaturesSection = withForm({
 										</div>
 									)}
 								</form.Field>
+								<form.Field name="features.native_pos.config.qr_pay_first">
+									{(field) => (
+										<div className="flex items-center gap-3">
+											<Switch
+												id={field.name}
+												checked={field.state.value ?? false}
+												onCheckedChange={field.handleChange}
+											/>
+											<Label htmlFor={field.name}>
+												Hold QR orders until they are paid at the counter
+											</Label>
+										</div>
+									)}
+								</form.Field>
 							</FeatureCard>
 						)}
 					</form.Field>

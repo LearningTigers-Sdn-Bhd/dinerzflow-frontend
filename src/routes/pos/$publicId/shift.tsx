@@ -4,9 +4,7 @@ import { ShiftPage } from "@/features/restaurants/pos/shift-page";
 import { useRestaurantPermissionContext } from "@/hooks/use-permissions";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 
-export const Route = createFileRoute(
-	"/_authenticated/restaurants/$publicId/pos/shift",
-)({
+export const Route = createFileRoute("/pos/$publicId/shift")({
 	component: PosShiftPageRoute,
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { PosOrder } from "@/server/api/pos/schema";
-import { docketRows, receiptRows } from "./print-rows";
+import type { PosOrder, PosShift } from "@/server/api/pos/schema";
+import { docketRows, receiptRows, shiftRows, toTicket } from "./print-rows";
 
 const line = {
 	id: 1,
@@ -63,7 +63,13 @@ describe("print rows", () => {
 	});
 
 	it("sends the kitchen only the new dishes", () => {
-		const rows = flat(docketRows(order, [1], "12:00"));
+		const rows = flat(
+			docketRows(
+				toTicket(order),
+				order.lines.filter((line) => [1].includes(line.id)),
+				"12:00",
+			),
+		);
 		expect(rows).toEqual([
 			"Table A1",
 			"Order #7 · 12:00",
@@ -72,5 +78,48 @@ describe("print rows", () => {
 			"  + Egg",
 			"  ! No peanuts",
 		]);
+		expect(
+			flat(docketRows(toTicket(order), order.lines, "12:00", true))[0],
+		).toBe("CANCELLED");
+	});
+
+	it("prints a shift, and only shows what the drawer should hold when the server sent it", () => {
+		const shift = {
+			register: { id: 1, name: "Till 1" },
+			opening_cash: "100.0",
+			counted_cash: "145.0",
+			closing_note: null,
+			opened_by: "Aisyah",
+			closed_by: "Ben",
+			payments: [{ payment_method: "card", received: "30.0", refunded: "5.0" }],
+			movements: [{ id: 1, kind: "paid_out", amount: "5.0", reason: "Ice" }],
+			created_at: "a",
+			closed_at: "b",
+		} as unknown as PosShift;
+		const print = (shown: PosShift) =>
+			flat(
+				shiftRows({
+					shift: shown,
+					restaurantName: "Kopitiam",
+					formatTime: (time) => time,
+				}),
+			);
+		expect(print(shift)).toEqual(
+			expect.arrayContaining([
+				"Card|RM 30.00",
+				"  Refunded|-RM 5.00",
+				"Cash out: Ice|-RM 5.00",
+				"Counted cash|RM 145.00",
+			]),
+		);
+		expect(print(shift).join()).not.toMatch(/Expected|Difference/);
+		expect(
+			print({ ...shift, expected_cash: "150.0", variance: "-5.0" }),
+		).toEqual(
+			expect.arrayContaining([
+				"Expected cash|RM 150.00",
+				"Difference|-RM 5.00",
+			]),
+		);
 	});
 });

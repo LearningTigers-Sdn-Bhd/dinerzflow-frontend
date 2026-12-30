@@ -4,9 +4,7 @@ import { OrdersPage } from "@/features/restaurants/pos/orders-page";
 import { useRestaurantPermissionContext } from "@/hooks/use-permissions";
 import { restaurantQueryOptions } from "@/server/api/restaurants";
 
-export const Route = createFileRoute(
-	"/_authenticated/restaurants/$publicId/pos/orders",
-)({
+export const Route = createFileRoute("/pos/$publicId/orders")({
 	component: PosOrdersRoute,
 });
 
